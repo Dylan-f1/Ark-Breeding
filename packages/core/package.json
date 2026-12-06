@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./species-data": "./src/species-data.ts",
+    "./taming-data": "./src/taming-data.ts",
     "./data/*": "./data/*"
   },
   "scripts": {

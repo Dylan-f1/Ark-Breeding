@@ -1,14 +1,41 @@
 # État du projet
 
-Mis à jour le 15/11/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
 
-- **Objectif en cours** : import des dinos apprivoisés cassé par le patch 97 du jeu (D-40, branche
-  `fix/import-nourriture-asa`, prête, en attente du commit de Dylan puis de la PR vers dev). Ensuite :
-  déclinaison de la direction C aux autres pages, puis la partie « style Dododex » (calculateur
-  d'apprivoisement, spec dans `docs/DODODEX.md`, qui s'appuiera sur les corrections maison).
+- **Objectif en cours** : calculateur d'apprivoisement « notre Dododex » (D-41 à écrire au CDC, PR
+  dédiée v1.23, quand Dylan valide la spec de `docs/DODODEX.md`). Branche
+  `feature/D-41-calculateur-apprivoisement` (depuis dev, rien de commité). Fait au 06/12/2026 :
+  - cœur : données d'ASB (`packages/core/data/taming-asa.json`), formules (`src/taming.ts`),
+    taux d'apprivoisement dans `ServerSettings` (optionnels, hors empreinte, figée par un test), lecture
+    du Game.ini ; 8 cas du wiki d'ARK et couverture du catalogue (181 espèces : 113 calculables, 16 à
+    méthode spéciale, 52 sans données) ;
+  - page publique `/apprivoiser` (`routes/taming.tsx`, `components/taming/`) : espèce, niveau, taux
+    (ceux de la tribu si connecté), élixir sanguin, apprivoisement éveillé, nourritures, mise KO. Données
+    calculées au pré-rendu (79 Ko, les fichiers ASB n'arrivent pas dans le navigateur), lien partageable
+    `?espece=…&niveau=…`. Dispositions choisies par Dylan le 06/12/2026 après essai de 3 variantes par
+    élément : saisie en phrase (« Apprivoiser un Rex de niveau 150 »), nourritures en liste avec barre
+    de durée et détail à droite, mise KO par choix de l'arme. Les cartes, le tableau et les autres
+    variantes sont retirés ;
+  - onglet « Apprivoiser » (sidebar et barre mobile : 5 onglets une fois connecté, à valider sur
+    téléphone), formulaire des 4 taux dans la page Tribu (sans recalcul de bibliothèque quand l'empreinte
+    ne change pas), crédits ASB et wiki dans les mentions légales, pré-rendu et sitemap.
+  - Vérifié : typecheck, 85 tests, build (avant la refonte de la page), e2e API, page vue à l'écran à
+    1440 px, 375 et 768 px sans débordement sur 7 espèces dont la plus longue, console propre.
+  - Critique Impeccable du 06/12/2026 (24/40, rapport dans `.impeccable/critique/`), 3 P1 traités le
+    jour même : verdict narcotiques (une phrase avec la quantité, frise apprivoisement / sommeil,
+    choix entre narcotiques, baies, biotoxines et champignons acerbes, forme C choisie par Dylan),
+    liste des espèces en deux groupes avec impasse utile (lien wiki), mobile (réponse remontée, liste
+    sans défileur interne). Accessibilité et anti-IA passés.
+  P2 traités (06/12/2026) : niveau vide ou hors 1-600 signalé (vide : pas de résultat ; au-delà de 600 : calcul à 600),
+    lien complet (éveillée, élixir, arme, visée, taux saisis à la main), titres h2 20 px > h3 18 px, panneaux à coins coupés
+    (`components/taming/panel.ts`) et étiquettes carrées, pas de liste quand il n'y a qu'une nourriture.
+  **Reste** : 5e onglet mobile à valider, D-41 au CDC, valeurs à la main pour les
+  52 espèces sans données (par valeur, avec accord), comparaison kibble avec le jeu, test du formulaire
+  des taux en tribu connectée (non testé), noms de nourriture en français (restés en anglais).
+- **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
 - **Livré** : refonte « Console de tribu » sur main le 01/11/2026 (PR #40, avec #39) ; correctif de
   l'erreur React #418 sur les URL inconnues dans dev (PR #41).
 - **Fait** :
@@ -21,9 +48,16 @@ Mis à jour le 15/11/2026. Le journal des décisions est le cahier des charges (
   - débordements mobiles corrigés (arbre généalogique, en-tête) ;
   - plusieurs serveurs (D-37) : une tribu par serveur, serveur affiché dans le menu et choisi à la
     création de la tribu (intégré à la refonte, testé en local avec une tribu supprimée ensuite).
+- **À faire (audit ponytail du 05/12/2026)** : sauvegarde de 100 exports d'un coup (101 paramètres
+  pour D1, limite 100 : baisser `MAX_CREATURES_PER_SAVE` à 90, branche `fix/` à part, EF-06) ;
+  lancer les tests e2e dans le workflow de déploiement ; test de la ré-importation d'un dino
+  existant ; purge des sessions expirées dans la tâche quotidienne ; fichier `_headers`.
 - **Bloqué / en attente de Dylan** :
-  - D-40 : commit signé (GPG) de la branche `fix/import-nourriture-asa`, puis PR. Confirmé aux
-    jumelles Tek par Dylan sur le Thylacoleo et sur le loup sinistre (les six niveaux exacts) ;
+  - onglet de plus sur mobile (5 au lieu de 4), valeurs à saisir à la main pour les espèces sans données, comparaison avec le
+    jeu (kibble : 614 s calculées contre 384 s au wiki ASE, à trancher en jeu) ;
+  - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
+    (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
+    déclinaison du design page par page ;
   - D-39 (Astral retirés du catalogue) : mis de côté localement (`git stash list`, « D-39 en attente de
     commit GPG »), à reprendre sur la branche `feature/astral-non-apprivoisables` avec
     `git stash pop --index` ;
