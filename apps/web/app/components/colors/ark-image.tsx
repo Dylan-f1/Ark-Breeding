@@ -116,11 +116,14 @@ export function ArkCreatureImage({
   speciesName,
   regions,
   className,
+  quiet = false,
 }: {
   /** ASB display name of the species ("Rex", "Therizinosaur"…). */
   speciesName: string;
   regions: RegionColor[];
   className?: string;
+  /** No « loading » or « no image » message: the page does not depend on the picture. */
+  quiet?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -157,7 +160,7 @@ export function ArkCreatureImage({
         role="img"
         aria-label={`${speciesName} aux couleurs : ${regions.map((r) => `${r.name} ${r.color?.name ?? "—"}`).join(", ")}`}
       />
-      {state !== "ready" && (
+      {state !== "ready" && !quiet && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">
           {state === "loading" ? "Chargement de l'image…" : "Pas encore d'image pour cette espèce."}
         </p>

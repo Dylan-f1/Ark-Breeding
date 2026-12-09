@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FoodPicker, foodRows } from "~/components/taming/food-results";
 import { Knockout } from "~/components/taming/knockout";
-import { TamingForm } from "~/components/taming/taming-form";
+import { MAX_LEVEL, TamingForm } from "~/components/taming/taming-form";
 import { fetchCurrentTribe } from "~/lib/api";
 import { SITE_URL } from "~/lib/site";
 import type { Route } from "./+types/taming";
@@ -31,7 +31,6 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-const MAX_LEVEL = 600;
 
 const RATE_KEYS = ["tamingSpeed", "foodDrain", "wildFoodDrain", "torporDrain"] as const;
 
@@ -47,6 +46,8 @@ function parseRates(text: string | null): TamingRates | null {
 interface TamingEntry {
   id: string;
   label: string;
+  /** ASB display name, which keys the pictures. */
+  imageName: string;
   support: TamingSupport;
   /** Only for calculable species: the others carry no number at all. */
   data: TamingSpecies | null;
@@ -62,7 +63,7 @@ export async function loader() {
   const species: TamingEntry[] = buildCatalog(ASA_SPECIES).map((e) => {
     const data = findTamingSpecies(e.raw.blueprintPath);
     const support = data ? tamingSupport(data) : "missing";
-    return { id: e.id, label: e.label, support, data: support === "calculable" ? data! : null };
+    return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null };
   });
   return { species, foods: DEFAULT_FOODS as FoodTable };
 }
@@ -79,7 +80,6 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const [source, setSource] = useState("Taux officiels (×1)");
   const [awakeChoice, setAwakeChoice] = useState(false);
   const [elixir, setElixir] = useState(false);
-  const [weapon, setWeapon] = useState<string | null>(null);
   const [aimed, setAimed] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -90,7 +90,6 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     if (level && /^\d{1,3}$/.test(level)) setLevelText(level);
     setAwakeChoice(params.get("eveillee") === "1");
     setElixir(params.get("elixir") === "1");
-    setWeapon(params.get("arme"));
     setAimed(params.get("viser") === "1");
     // rates typed by hand travel in the link and win over the tribe's
     const typed = parseRates(params.get("taux"));
@@ -111,27 +110,24 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const typedLevel = Number.parseInt(levelText, 10);
-  const noLevel = !(typedLevel >= 1);
-  const levelProblem = noLevel ? "Entre un niveau entre 1 et 600." : typedLevel > MAX_LEVEL ? `Le niveau maximum est ${MAX_LEVEL}.` : null;
-  const level = Math.min(MAX_LEVEL, Math.max(1, typedLevel || 1));
+  // never an error: an empty or out-of-range level is brought back to the nearest one the page can compute
+  const level = Math.min(MAX_LEVEL, Math.max(1, Number.parseInt(levelText, 10) || 1));
   const manualRates = source === "Taux saisis ici" ? ratesTuple(rates).join(",") : null;
   useEffect(() => {
     if (!ready) return;
     const next: Record<string, string> = { espece: speciesId, niveau: String(level) };
     if (awakeChoice) next.eveillee = "1";
     if (elixir) next.elixir = "1";
-    if (weapon) next.arme = weapon;
     if (aimed) next.viser = "1";
     if (manualRates) next.taux = manualRates;
     setParams(next, { replace: true, preventScrollReset: true });
-  }, [ready, speciesId, level, awakeChoice, elixir, weapon, aimed, manualRates, setParams]);
+  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, setParams]);
 
   const entry = species.find((s) => s.id === speciesId)!;
   const data = entry.data;
   const awake = !!data && (tamedAwake(data) || (awakeChoice && !!data.nonViolent));
   const asleep = data && !awake ? secondsUntilWakingUp(data, level, totalTorpor(data, level), rates) : 0;
-  const options = useMemo(() => species.map((s) => ({ id: s.id, label: s.label, unavailable: s.support !== "calculable" })), [species]);
+  const options = useMemo(() => species.map((s) => ({ id: s.id, label: s.label, imageName: s.imageName, unavailable: s.support !== "calculable" })), [species]);
   const rows = useMemo(
     () => (data ? foodRows(data, foods, level, rates, { awake, sanguineElixir: elixir }) : []),
     [data, foods, level, rates, awake, elixir],
@@ -142,8 +138,7 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold">Calculateur d'apprivoisement</h1>
         <p className="text-muted-foreground">
-          Nourriture, durée, narcotiques et nombre de coups pour la mise KO, selon le niveau de la créature et les taux de ton
-          serveur.
+          Dis ce que tu apprivoises et son niveau : on te dit quoi lui donner et de quoi la garder endormie.
         </p>
       </div>
 
@@ -153,6 +148,7 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
         onSpecies={setSpeciesId}
         levelText={levelText}
         onLevelText={setLevelText}
+        level={level}
         rates={rates}
         source={source}
         onRates={(r, label) => {
@@ -166,13 +162,7 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
         onElixir={setElixir}
       />
 
-      {levelProblem && (
-        <p role="alert" className="text-sm text-mut">
-          {levelProblem}
-        </p>
-      )}
-
-      {noLevel && entry.support === "calculable" ? null : entry.support === "calculable" && data ? (
+      {entry.support === "calculable" && data ? (
         <>
           <section className="space-y-3" aria-labelledby="nourriture">
             <h2 id="nourriture" className="text-xl font-semibold">
@@ -183,43 +173,38 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
                 Pas de KO : la créature reste éveillée, donne-lui la nourriture jusqu'à la fin de la jauge.
               </p>
             )}
-            <FoodPicker rows={rows} species={data} awake={awake} asleep={asleep} />
+            <FoodPicker rows={rows} species={data} awake={awake} asleep={asleep} imageName={entry.imageName} />
           </section>
 
-          {!awake && <Knockout species={data} level={level} rates={rates} weapon={weapon} onWeapon={setWeapon} aimed={aimed} onAimed={setAimed} />}
+          {!awake && <Knockout species={data} level={level} rates={rates} aimed={aimed} onAimed={setAimed} />}
         </>
       ) : (
         <Unavailable support={entry.support} label={entry.label} />
       )}
 
       <p className="text-xs text-muted-foreground">
-        Valeurs et formules d'ARK Smart Breeding (licence MIT), contrôlées sur les tableaux du wiki d'ARK. Les durées de kibble
-        restent à confirmer en jeu.
+        Calculs tirés d'ARK Smart Breeding (licence MIT) et relus sur le wiki d'ARK. Les croquettes : à tester en jeu avant de
+        t'y fier.
       </p>
     </div>
   );
 }
 
-/** F7: no figure for a species without reliable values. */
+/** F7: no figure for a species without reliable values: one quiet line, and the way to the wiki. */
 function Unavailable({ support, label }: { support: TamingSupport; label: string }) {
   return (
-    <div role="status" className="space-y-2 border border-dashed p-4 text-sm">
-      <p className="font-medium">{label} : pas de calcul pour l'instant.</p>
-      <p className="text-muted-foreground">
-        {support === "special"
-          ? "Cette créature ne s'apprivoise ni en la mettant KO ni en la nourrissant éveillée : sa méthode est propre à l'espèce (un œuf à voler, par exemple)."
-          : "Les valeurs de cette créature manquent encore dans nos données, et la page n'affiche pas de chiffre inventé."}
-      </p>
-      <p>
-        <a
-          href={`https://ark.wiki.gg/wiki/Special:Search?search=${encodeURIComponent(label)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary underline underline-offset-4"
-        >
-          Voir la méthode sur le wiki d'ARK<span className="sr-only"> (nouvel onglet)</span>
-        </a>
-      </p>
-    </div>
+    <p role="status" className="text-sm text-muted-foreground">
+      {support === "special"
+        ? `${label} ne s'apprivoise ni en la mettant KO ni en la nourrissant éveillée : sa méthode est propre à l'espèce (un œuf à voler, par exemple).`
+        : `${label} : on ne sait pas encore la calculer, les valeurs manquent dans nos données et on n'invente pas de chiffre.`}{" "}
+      <a
+        href={`https://ark.wiki.gg/wiki/Special:Search?search=${encodeURIComponent(label)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary underline underline-offset-4"
+      >
+        Voir le wiki d'ARK<span className="sr-only"> (nouvel onglet)</span>
+      </a>
+    </p>
   );
 }

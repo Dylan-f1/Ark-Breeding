@@ -32,6 +32,12 @@ Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (
   P2 traités (06/12/2026) : niveau vide ou hors 1-600 signalé (vide : pas de résultat ; au-delà de 600 : calcul à 600),
     lien complet (éveillée, élixir, arme, visée, taux saisis à la main), titres h2 20 px > h3 18 px, panneaux à coins coupés
     (`components/taming/panel.ts`) et étiquettes carrées, pas de liste quand il n'y a qu'une nourriture.
+  Choix de design de Dylan (09/12/2026, page de choix `/apprivoiser/choix` supprimée) : 1 A fiche créature avec le niveau sur
+    toute la largeur (curseur, − et +) ; 2 A bascule KO / éveillée, élixir, vitesse d'apprivoisement visible ; 3 liste actuelle ;
+    4 A jauge d'efficacité ; 5 B état « Suffisant / Trop court » et marge, avec les quatre objets (narcotiques, baies, biotoxines,
+    champignons) ; 6 C quatre quantités affichées ; 7 A tableau de toutes les armes ; 8 C une ligne ; 9 B pas d'erreur de niveau ;
+    10 B ton de joueur ; 11 A créature en filigrane. Appliqués dans `taming-form.tsx`, `food-results.tsx`, `knockout.tsx`,
+    `creature.tsx`. Retiré du lien : l'arme.
   **Reste** : 5e onglet mobile à valider, D-41 au CDC, valeurs à la main pour les
   52 espèces sans données (par valeur, avec accord), comparaison kibble avec le jeu, test du formulaire
   des taux en tribu connectée (non testé), noms de nourriture en français (restés en anglais).

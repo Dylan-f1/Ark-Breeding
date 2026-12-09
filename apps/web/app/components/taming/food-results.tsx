@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { formatDuration } from "~/lib/species-page";
 import { cn } from "~/lib/utils";
+import { TamingCreature } from "./creature";
 import { PANEL_CUT } from "./panel";
 
 // D-35: square tags, like the interface of the game (the shadcn badge is a pill)
@@ -53,57 +54,37 @@ const NARCOTICS = [
   ["bioToxins", "biotoxines"],
 ] as const;
 
-type NarcoticKey = (typeof NARCOTICS)[number][0];
-
-/** Does the knocked-out creature sleep long enough to eat everything? Same scale for both durations; if not, which item keeps it asleep. */
-function Verdict({ r, asleep, stock, onStock }: { r: FoodResult; asleep: number; stock: NarcoticKey; onStock: (k: NarcoticKey) => void }) {
+/** Does the knocked-out creature sleep long enough to eat everything? A state and a margin; if not, every item that keeps it asleep, with its quantity. */
+function Verdict({ r, asleep }: { r: FoodResult; asleep: number }) {
   const short = r.torporNeeded > 0;
   const margin = Math.abs(asleep - r.seconds);
-  const label = NARCOTICS.find(([key]) => key === stock)![1];
-  const line = short
-    ? `Elle se réveille ${formatDuration(margin)} avant la fin : prévois ${n(r[stock])} ${label}.`
-    : asleep > 0
-      ? `Elle dort assez longtemps, avec ${formatDuration(margin)} de marge : pas de narcotiques.`
-      : "Pas de narcotiques nécessaires.";
-  const longest = Math.max(asleep, r.seconds, 1);
-  const bar = (name: string, seconds: number, tone: string) => (
-    <div className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-3 text-sm">
-      <span className="text-muted-foreground">{name}</span>
-      <span aria-hidden="true" className="block h-2 bg-muted">
-        <span className={cn("block h-2", tone)} style={{ width: `${Math.max(1, (seconds / longest) * 100)}%` }} />
-      </span>
-      <span className="tabular-nums whitespace-nowrap">{formatDuration(seconds)}</span>
-    </div>
-  );
   return (
-    <div className={cn("space-y-3 border-l-2 pl-4", short ? "border-mut" : "border-clean")}>
-      <p className="font-medium">{line}</p>
-      <div className="space-y-1.5">
-        {bar("Apprivoisement", r.seconds, short ? "bg-mut" : "bg-clean")}
-        {bar("Sommeil après KO", asleep, "bg-primary")}
-      </div>
-      {short && (
-        <fieldset className="space-y-1.5">
-          <legend className="mb-1.5 text-sm text-muted-foreground">Avec quoi la garder endormie ?</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {NARCOTICS.map(([key, name]) => (
-              <label key={key} className="block">
-                <input
-                  type="radio"
-                  name="narcotique"
-                  value={key}
-                  checked={stock === key}
-                  onChange={() => onStock(key)}
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-10 items-center justify-between gap-3 rounded-md border border-input px-3 text-sm peer-checked:border-primary peer-checked:bg-primary/12 peer-checked:text-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 hover:border-foreground">
-                  <span className="first-letter:uppercase">{name}</span>
-                  <span className="font-semibold tabular-nums">{n(r[key])}</span>
-                </span>
-              </label>
-            ))}
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <span className={cn("inline-flex rounded-sm px-2 py-0.5 text-xs font-medium tracking-wide uppercase text-background", short ? "bg-mut" : "bg-clean")}>
+          {short ? "Trop court" : "Suffisant"}
+        </span>
+        {asleep > 0 && (
+          <div>
+            <p className="text-sm text-muted-foreground">{short ? "Elle se réveille trop tôt de" : "Elle dort plus longtemps que le repas de"}</p>
+            <p className="text-3xl font-semibold whitespace-nowrap tabular-nums">{formatDuration(margin)}</p>
           </div>
-        </fieldset>
+        )}
+      </div>
+      {short ? (
+        <>
+          <p className="text-sm text-muted-foreground">De quoi la garder endormie : un seul de ces objets suffit.</p>
+          <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+            {NARCOTICS.map(([key, name]) => (
+              <div key={key} className="bg-card p-3">
+                <dt className="text-sm text-muted-foreground first-letter:uppercase">{name}</dt>
+                <dd className="text-2xl font-semibold tabular-nums">{n(r[key])}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      ) : (
+        <p className="text-sm">Tu peux la laisser dormir : rien à prévoir, ni narcotiques, ni baies, ni biotoxines, ni champignons.</p>
       )}
     </div>
   );
@@ -115,11 +96,12 @@ interface Props {
   awake: boolean;
   /** Seconds a creature stays asleep once fully knocked out (for the verdict). */
   asleep: number;
+  /** Name of the species in the picture index, for the watermark behind the detail. */
+  imageName: string;
 }
 
 /** A list of foods with a bar for the time; the one picked (the fastest at first) is detailed on the right. */
-export function FoodPicker({ rows, species, awake, asleep }: Props) {
-  const [stock, setStock] = useState<NarcoticKey>("narcotics");
+export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
   const trusted = hasTrustedEffectiveness(species);
   const [pick, setPick] = useState<string | null>(null);
   const current = rows.find((r) => r.name === pick) ?? rows.find((r) => r.fastest) ?? rows[0];
@@ -162,7 +144,11 @@ export function FoodPicker({ rows, species, awake, asleep }: Props) {
           )}
         </div>
       )}
-      <div aria-live="polite" className={cn("order-first space-y-5 bg-card p-5 lg:order-none", PANEL_CUT)}>
+      <div aria-live="polite" className={cn("relative order-first overflow-hidden bg-card p-5 lg:order-none", PANEL_CUT)}>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-8 opacity-15">
+          <TamingCreature name={imageName} className="size-56 max-w-none" />
+        </div>
+        <div className="relative space-y-5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 translate="no" className="text-lg font-semibold">
             {current.name}
@@ -185,12 +171,22 @@ export function FoodPicker({ rows, species, awake, asleep }: Props) {
             <p className="text-4xl font-semibold whitespace-nowrap tabular-nums">{formatDuration(r.seconds)}</p>
           </div>
         </div>
-        <p className="text-sm">
-          Efficacité <b className="tabular-nums">{trusted ? percent(r.effectiveness) : "à confirmer"}</b>
-          <span className="text-muted-foreground"> · </span>
-          Niveaux bonus <b className="tabular-nums">{trusted ? `+${n(r.bonusLevels)}` : "à confirmer"}</b>
-        </p>
-        {!awake && <Verdict r={r} asleep={asleep} stock={stock} onStock={setStock} />}
+        {trusted ? (
+          <div>
+            <p className="flex justify-between gap-3 text-sm">
+              <span>Efficacité</span>
+              <b className="tabular-nums">{percent(r.effectiveness)}</b>
+            </p>
+            <span aria-hidden="true" className="block h-3 bg-muted">
+              <span className="block h-3 bg-clean" style={{ width: `${Math.min(100, Math.max(1, r.effectiveness * 100))}%` }} />
+            </span>
+            <p className="mt-1 text-sm text-muted-foreground">+{n(r.bonusLevels)} niveaux bonus à l'apprivoisement</p>
+          </div>
+        ) : (
+          <p className="text-sm">Efficacité et niveaux bonus : à confirmer.</p>
+        )}
+        {!awake && <Verdict r={r} asleep={asleep} />}
+        </div>
       </div>
     </div>
   );
