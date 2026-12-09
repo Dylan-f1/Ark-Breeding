@@ -1,4 +1,5 @@
 import type { TamingRates } from "@ark-breeding/core";
+import { useEffect, useState } from "react";
 import { TamingCreature } from "~/components/taming/creature";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { Input } from "~/components/ui/input";
@@ -91,7 +92,7 @@ export function TamingForm(p: TamingFormProps) {
     <div className="space-y-4">
       <div className={cn("space-y-4 bg-card p-5", PANEL_CUT)}>
         <div className="flex items-center gap-4 sm:gap-5">
-          {current && <TamingCreature name={current.imageName} className="size-20 shrink-0 sm:size-28" />}
+          {current && <TamingCreature name={current.imageName} className="size-14 shrink-0 sm:size-28" />}
           <div className="min-w-0 flex-1 space-y-2">
             <div>
               <label htmlFor="espece" className="text-sm tracking-wide text-muted-foreground uppercase">
@@ -156,27 +157,50 @@ export function TamingForm(p: TamingFormProps) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-        {p.canAwake && (
-          <div role="group" aria-label="Méthode" className="inline-flex overflow-hidden rounded-md border border-input">
-            <button type="button" aria-pressed={!p.awakeChoice} onClick={() => p.onAwake(false)} className={cn("min-h-10 px-3 sm:min-h-8", !p.awakeChoice && "bg-primary/12 text-primary")}>
-              Mise KO
-            </button>
-            <button type="button" aria-pressed={p.awakeChoice} onClick={() => p.onAwake(true)} className={cn("min-h-10 border-l border-input px-3 sm:min-h-8", p.awakeChoice && "bg-primary/12 text-primary")}>
-              Éveillée
-            </button>
-          </div>
-        )}
-        <label className="flex min-h-10 items-center gap-2 sm:min-h-0">
-          <input type="checkbox" checked={p.elixir} onChange={(e) => p.onElixir(e.target.checked)} className="size-5 accent-(--primary) sm:size-4" />
-          Élixir sanguin
-        </label>
-        <div className="flex items-center gap-2">
-          <Label htmlFor="taux-tamingSpeed">Vitesse d'apprivoisement ×</Label>
-          <RateInput f={RATE_FIELDS[0]} rates={p.rates} onRates={p.onRates} className="h-9 w-20" />
-        </div>
-      </div>
-      <RatesEditor rates={p.rates} source={p.source} onRates={p.onRates} />
+      <Options {...p} />
     </div>
+  );
+}
+
+/** On a phone the options fold into one line that says what is on; from sm up they are always shown. */
+function Options(p: TamingFormProps) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 640px)");
+    const sync = () => wide.matches && setOpen(true);
+    sync();
+    wide.addEventListener("change", sync);
+    return () => wide.removeEventListener("change", sync);
+  }, []);
+  const on = [p.awakeChoice && "éveillée", p.elixir && "élixir", p.rates.tamingSpeed !== 1 && `vitesse ×${p.rates.tamingSpeed.toLocaleString("fr-FR")}`].filter(Boolean);
+  return (
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="max-sm:border max-sm:px-3 max-sm:py-2">
+      <summary className="cursor-pointer py-1 text-sm sm:hidden">
+        Options <span className="text-muted-foreground">· {on.length ? on.join(", ") : "aucune active"}</span>
+      </summary>
+      <div className="mt-3 space-y-4 sm:mt-0">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          {p.canAwake && (
+            <div role="group" aria-label="Méthode" className="inline-flex overflow-hidden rounded-md border border-input">
+              <button type="button" aria-pressed={!p.awakeChoice} onClick={() => p.onAwake(false)} className={cn("min-h-10 px-3 sm:min-h-8", !p.awakeChoice && "bg-primary/12 text-primary")}>
+                Mise KO
+              </button>
+              <button type="button" aria-pressed={p.awakeChoice} onClick={() => p.onAwake(true)} className={cn("min-h-10 border-l border-input px-3 sm:min-h-8", p.awakeChoice && "bg-primary/12 text-primary")}>
+                Éveillée
+              </button>
+            </div>
+          )}
+          <label className="flex min-h-10 items-center gap-2 sm:min-h-0">
+            <input type="checkbox" checked={p.elixir} onChange={(e) => p.onElixir(e.target.checked)} className="size-5 accent-(--primary) sm:size-4" />
+            Élixir sanguin
+          </label>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="taux-tamingSpeed">Vitesse d'apprivoisement ×</Label>
+            <RateInput f={RATE_FIELDS[0]} rates={p.rates} onRates={p.onRates} className="h-9 w-20" />
+          </div>
+        </div>
+        <RatesEditor rates={p.rates} source={p.source} onRates={p.onRates} />
+      </div>
+    </details>
   );
 }

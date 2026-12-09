@@ -134,7 +134,35 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
     <div className={cn("grid gap-4", rows.length > 1 && "lg:grid-cols-[minmax(0,20rem)_1fr]")}>
       {/* a list of one food is just the detail again */}
       {rows.length > 1 && (
-        <div className="border py-1 lg:max-h-[32rem] lg:overflow-y-auto">
+        <label className="block space-y-1 text-sm lg:hidden">
+          <span className="text-muted-foreground">Nourriture</span>
+          <select
+            translate="no"
+            value={current.name}
+            onChange={(e) => setPick(e.target.value)}
+            className="h-11 w-full rounded-md border bg-background px-2 text-base [&>*]:bg-card"
+          >
+            <optgroup label="Nourritures">
+              {confirmed.map((r) => (
+                <option key={r.name} value={r.name}>
+                  {r.name} · {formatDuration(r.result.seconds)}
+                </option>
+              ))}
+            </optgroup>
+            {kibble.length > 0 && (
+              <optgroup label="Croquettes · à confirmer">
+                {kibble.map((r) => (
+                  <option key={r.name} value={r.name}>
+                    {r.name} · {formatDuration(r.result.seconds)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </label>
+      )}
+      {rows.length > 1 && (
+        <div className="hidden border py-1 lg:block lg:max-h-[32rem] lg:overflow-y-auto">
           <ul>{confirmed.map(item)}</ul>
           {kibble.length > 0 && (
             <>
@@ -144,9 +172,9 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
           )}
         </div>
       )}
-      <div aria-live="polite" className={cn("relative order-first overflow-hidden bg-card p-5 lg:order-none", PANEL_CUT)}>
+      <div aria-live="polite" className={cn("relative overflow-hidden bg-card p-5", PANEL_CUT)}>
         <div aria-hidden="true" className="pointer-events-none absolute -right-6 -bottom-8 opacity-15">
-          <TamingCreature name={imageName} className="size-56 max-w-none" />
+          <TamingCreature name={imageName} paw={false} className="size-56 max-w-none" />
         </div>
         <div className="relative space-y-5">
         <div className="flex flex-wrap items-center gap-2">

@@ -38,6 +38,10 @@ Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (
     champignons) ; 6 C quatre quantités affichées ; 7 A tableau de toutes les armes ; 8 C une ligne ; 9 B pas d'erreur de niveau ;
     10 B ton de joueur ; 11 A créature en filigrane. Appliqués dans `taming-form.tsx`, `food-results.tsx`, `knockout.tsx`,
     `creature.tsx`. Retiré du lien : l'arme.
+  Choix téléphone de Dylan (09/12/2026, page `/apprivoiser/choix` supprimée) : formulaire = actuel sur ordinateur et C sur
+    téléphone (petite image, options repliées en une ligne qui dit ce qui est actif) ; nourriture = menu « Nourriture » sur
+    téléphone, liste à partir de 1024 px ; images = patte grise quand l'espèce n'a pas d'image (2 espèces calculables sur 113).
+    Reste à faire sur téléphone : tester sur un vrai écran.
   **Reste** : 5e onglet mobile à valider, D-41 au CDC, valeurs à la main pour les
   52 espèces sans données (par valeur, avec accord), comparaison kibble avec le jeu, test du formulaire
   des taux en tribu connectée (non testé), noms de nourriture en français (restés en anglais).

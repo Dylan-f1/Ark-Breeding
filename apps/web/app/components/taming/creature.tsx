@@ -1,4 +1,5 @@
 import type { ArkColor } from "@ark-breeding/core";
+import { PawPrint } from "lucide-react";
 import { ArkCreatureImage } from "~/components/colors/ark-image";
 import type { RegionColor } from "~/components/colors/regions";
 
@@ -9,7 +10,16 @@ const NEUTRAL: RegionColor[] = [
   { index: 2, name: "Ventre", color: { id: 3, name: "Sable" } as ArkColor, hex: "#c9b37e" },
 ];
 
-/** The species as it looks in the game; nothing at all when it has no picture. */
-export function TamingCreature({ name, className }: { name: string; className?: string }) {
-  return <ArkCreatureImage speciesName={name} regions={NEUTRAL} className={className} quiet />;
+const PAW = (
+  <span
+    aria-hidden="true"
+    className="absolute inset-0 grid place-items-center bg-muted text-muted-foreground [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]"
+  >
+    <PawPrint className="size-1/2" />
+  </span>
+);
+
+/** The species as it looks in the game; a grey paw when it has no picture (`paw={false}`: nothing). */
+export function TamingCreature({ name, className, paw = true }: { name: string; className?: string; paw?: boolean }) {
+  return <ArkCreatureImage speciesName={name} regions={NEUTRAL} className={className} quiet missing={paw ? PAW : undefined} />;
 }
