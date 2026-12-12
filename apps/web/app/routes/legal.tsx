@@ -60,6 +60,14 @@ export default function Legal() {
           </a>
           , distribué sous la licence MIT ci-dessous.
         </p>
+        <p>
+          Le calculateur d'apprivoisement reprend aussi d'ASB ses valeurs (nourritures, affinités, torpeur) et ses formules, que
+          nous avons contrôlées sur les tableaux du{" "}
+          <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
+            wiki d'ARK
+          </a>
+          . La licence ci-dessous les couvre.
+        </p>
         <pre className="overflow-x-auto rounded-md border bg-muted p-4 text-xs whitespace-pre-wrap">{asbLicense}</pre>
         <p>
           Les images des créatures, coloriées région par région comme dans ASB, viennent de{" "}

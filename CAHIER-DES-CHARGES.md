@@ -3,7 +3,7 @@ titre: Ark-breeding (nom provisoire)
 sous_titre: Cahier des charges
 client: Projet personnel public — joueurs d'ARK Survival Ascended
 agence: Dylan (seul)
-version: "1.22"
+version: "1.23"
 statut: Validé par le chef d'équipe
 date: 2026-10-12
 auteur: Dylan Fernandes
@@ -36,6 +36,7 @@ confidentialite: Document de projet — diffusable
 | v1.19 | 01/11/2026 | D-37 : jouer sur plusieurs serveurs, une tribu par serveur | Dylan, rédaction assistée par Claude |
 | v1.20 | 02/11/2026 | D-38 : toutes les meilleures stats en case teintée, chemin de DinoExports à côté de l'import | Dylan, rédaction assistée par Claude |
 | v1.22 | 15/11/2026 | D-40 : bonus de nourriture fixe depuis le patch 97 du jeu (corrections maison des données d'ASB), niveaux inconnus plutôt qu'un import refusé | Dylan, rédaction assistée par Claude |
+| v1.23 | 12/12/2026 | D-41 : calculateur d'apprivoisement (EF-29), avancé de la liste des idées à la demande de Dylan | Dylan, rédaction assistée par Claude |
 
 ## §1 · Contexte
 
@@ -134,6 +135,7 @@ joueurs. Le MVP est construit pour le servir.
 - Bibliothèque, plan d'élevage, arbre généalogique, compteurs de mutations.
 - Aperçu 3D coloré des créatures (V1).
 - Pages publiques par espèce et page « Join us » des serveurs du chef de projet (V1).
+- Calculateur d'apprivoisement (nourriture, narcotiques, durée, mise KO) sur une page publique (V1, D-41).
 
 ### OUT — ce qu'on ne fera pas
 
@@ -195,6 +197,7 @@ joueurs. Le MVP est construit pour le servir.
 | EF-26 | Supprimer la tribu | Must | Given le propriétaire d'une tribu, When il confirme la suppression en saisissant le nom de la tribu, Then la tribu avec sa bibliothèque est supprimée, And chaque membre en est informé à sa connexion suivante | Dylan, cadrage du 12/10/2026 (D-04) |
 | EF-27 | Choisir les réglages d'un serveur partagé | Should | Given un serveur publié par un autre joueur, When un membre le choisit pour sa tribu, Then les extractions de la tribu utilisent ses réglages, And une modification du serveur s'applique à la tribu sans nouvelle saisie | Dylan, demande du 13/10/2026 (D-17) |
 | EF-28 | Publier les réglages de son serveur | Should | Given un joueur qui a saisi des réglages personnalisés, When il les publie sous un nom de 3 à 60 caractères, Then le serveur apparaît dans la liste des serveurs partagés, And seul ce joueur peut le modifier ou le retirer | Dylan, demande du 13/10/2026 (D-17) |
+| EF-29 | Calculer ce qu'il faut pour apprivoiser une créature sauvage | Should | Given un visiteur, connecté ou non, sur la page « Apprivoiser », When il choisit une espèce du catalogue et un niveau de 1 à 600, Then il lit pour chaque nourriture de l'espèce la quantité, la durée, l'efficacité et les niveaux bonus, And la torpeur à compenser (narcotiques, baies narcotiques, biotoxines, champignons acerbes) avec le temps avant le réveil, And le nombre de coups par arme pour la mise KO ; les quantités sont celles d'ARK Smart Breeding sur 8 cas de contrôle du wiki d'ARK (durées à 1 s près), et une espèce sans données fiables affiche une explication au lieu de chiffres | Dylan, demande du 14/11/2026 (D-41) |
 
 ## §6 · Exigences non fonctionnelles
 
@@ -313,7 +316,7 @@ MIT), pour ne développer que l'expérience multi-support, la tribu et l'extract
 | Priorité | Exigences | Effort (j) | Part de l'effort |
 | --- | --- | --- | --- |
 | Must | EF-01, EF-03 à EF-06, EF-08, EF-10 à EF-12, EF-14, EF-15, EF-17, EF-20, EF-23 à EF-26, ENF-01 à ENF-04, ENF-06, ENF-07, RSE-01 à RSE-03 | 30,5 | 58 % |
-| Should | EF-02, EF-07, EF-09, EF-13, EF-16, EF-18, EF-19, EF-22, EF-27, EF-28, ENF-05, RSE-04 | 21 | 40 % |
+| Should | EF-02, EF-07, EF-09, EF-13, EF-16, EF-18, EF-19, EF-22, EF-27, EF-28, EF-29, ENF-05, RSE-04 | 21 | 40 % |
 | Could | EF-21 | 1 | 2 % |
 | Won't | Paiement, publicité, statut des serveurs en direct (voir §4 OUT) | hors chiffrage | — |
 
@@ -365,7 +368,7 @@ libre de droits (R-03).
   glisser-déposer, bibliothèque, plan d'élevage, arbre, mutations, suppression de compte.
 - **V1** — les Should : email + mot de passe, surveillance du dossier, choix d'extraction
   ambiguë, probabilités, liaison des parents, pages espèces, page « Join us », aperçu 3D,
-  suppression des comptes inactifs.
+  suppression des comptes inactifs, calculateur d'apprivoisement.
 - **V2** — les Could et le LATER : export JSON, minuteurs, ASE, multilingue, application
   native.
 
@@ -493,6 +496,7 @@ pas le MVP.
 | D-37 | Plusieurs serveurs : une tribu par serveur où l'on joue (chacune a ses réglages, sa bibliothèque et ses minuteurs ; on change de tribu dans le menu du compte). Le menu et la barre latérale affichent le serveur de chaque tribu ; à la création d'une tribu, on peut choisir directement un serveur partagé | Dylan : « on peut avoir une survie sur Way of Survivors et une sur un autre serveur qui n'a pas les mêmes stats » | EF-03, EF-05, EF-27, D-35 | Dylan | 01/11/2026 | v1.19 |
 | D-38 | Remplace une partie de D-35 : toutes les meilleures stats sont en case teintée, même quand la majorité de la lignée partage la valeur. Le bouton « Importer des exports » garde à côté de lui la copie du chemin du dossier DinoExports (le site ne peut pas ouvrir le dossier, D-22) ; si la copie est refusée, le message affiche le chemin | Dylan : « pourquoi les cases ne sont pas toutes colorées mais les chiffres oui ? » ; « avec importer des exports on a plus le chemin » | D-22, D-28, D-35 | Dylan | 02/11/2026 | v1.20 |
 | D-40 | Corrections maison des données d'espèces d'ASB quand le jeu change avant lui (`packages/core/src/corrections.ts`). Depuis le patch 97 (06/11/2026), le bonus d'apprivoisement de la nourriture n'est plus multiplicatif (15 % × efficacité) mais un ajout fixe de 0,15 : c'est ce qui empêchait d'importer les dinos apprivoisés des 209 espèces concernées (loup sinistre, Thylacoleo, Ptéranodon…). Mesuré sur deux exports de Dylan relus aux jumelles Tek (Thylacoleo et loup sinistre : les 6 niveaux exacts pour chacun), et sur le Ptéranodon du signalement ASB n° 1422. La correction reconnaît les anciennes valeurs d'ASB et s'éteint toute seule quand ASB les corrige. L'empreinte n'est plus affinée par la nourriture quand celle-ci a un bonus fixe (une nourriture montée ressemble alors à un autre niveau sauvage). Filet de sécurité pour la prochaine mise à jour du jeu : si seules les stats d'efficacité (nourriture, mêlée) ne trouvent aucun niveau, elles restent inconnues (« ? ») et le dino s'importe quand même ; aucun niveau n'est deviné | Dylan : « pourquoi une rustine, on pourrait créer notre propre solution » ; relevés aux jumelles Tek | D-22, EF-05, EF-06, EF-08 | Dylan | 15/11/2026 | v1.22 |
+| D-41 | EF-29 : page publique « Apprivoiser » (onglet de la navigation, sans compte), calculs dans le navigateur. Les formules et les données d'apprivoisement viennent d'ASB (MIT, mêmes crédits dans les mentions légales) ; les données sont calculées au pré-rendu et ne chargent pas les fichiers d'ASB dans le navigateur. Contrôle : 8 cas du wiki d'ARK (quantités et narcotiques identiques, durées à 1 s près). Taux du serveur (vitesse d'apprivoisement, consommation de nourriture des dinos et des sauvages, usure du torpeur) ajoutés aux réglages de la tribu, saisis dans la page Tribu ou lus dans le Game.ini ; ils restent hors de l'empreinte des réglages, donc ne relancent aucun recalcul de la bibliothèque (EF-27). Connecté, les taux de la tribu s'appliquent ; sinon taux officiels, modifiables sur la page. Couverture du catalogue (181 espèces) : 113 calculables, 16 à méthode spéciale (Wyverns, Rock Drake… : méthode expliquée, aucun chiffre), 52 sans liste de nourriture dans ASB (message avec lien vers le wiki : aucune valeur n'est inventée ; en saisir à la main se fait espèce par espèce, avec l'accord de Dylan et la mention « à confirmer en jeu »). Temps des croquettes marqués « à confirmer en jeu » et jamais proposés comme le plus rapide. Noms de nourriture en français. Mise en page choisie par Dylan le 09/12/2026 sur des variantes (ordinateur et téléphone), dans la direction D-35 ; un onglet de plus dans la barre mobile (5 une fois connecté). Hors de cette version : minuteur d'apprivoisement, recettes de croquettes, espèces sans données | Dylan : « on fait toutes les features » ; choix de design des 09/12/2026 | EF-05, EF-27, D-25, D-35 | Dylan | 12/12/2026 | v1.23 |
 
 ### Points ouverts
 

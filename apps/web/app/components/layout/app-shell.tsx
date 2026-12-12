@@ -1,4 +1,4 @@
-import { BookOpen, Dna, Timer, Users } from "lucide-react";
+import { BookOpen, Dna, Drumstick, Timer, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { SiteFooter } from "~/components/layout/site-footer";
@@ -6,6 +6,7 @@ import { SiteFooter } from "~/components/layout/site-footer";
 const SECTIONS = [
   { to: "/bibliotheque", label: "Bibliothèque", Icon: BookOpen, signedIn: false },
   { to: "/especes", label: "Espèces", Icon: Dna, signedIn: false },
+  { to: "/apprivoiser", label: "Apprivoiser", Icon: Drumstick, signedIn: false },
   { to: "/minuteurs", label: "Minuteurs", Icon: Timer, signedIn: true },
   { to: "/tribu", label: "Tribu", Icon: Users, signedIn: true },
 ] as const;

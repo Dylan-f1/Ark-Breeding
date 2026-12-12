@@ -1,6 +1,7 @@
 // Server settings of a tribe (EF-05): stat multipliers + max wild level.
 
 import { z } from "zod";
+import { OFFICIAL_TAMING_RATES, type TamingRates } from "./taming";
 import { OFFICIAL_SERVER_MULTIPLIERS, type ServerMultipliers, type StatMultipliers } from "./species";
 import { STATS_COUNT } from "./stats";
 
@@ -8,7 +9,12 @@ export interface ServerSettings {
   multipliers: ServerMultipliers;
   /** Highest wild level (official ASA: 150). */
   maxWildLevel: number;
+  /** Taming rates (D-41). Absent = official. Not part of the fingerprint: they change no stored level. */
+  taming?: TamingRates;
 }
+
+/** The taming rates of these settings, official ones when the group is absent. */
+export const tamingRatesOf = (settings: ServerSettings): TamingRates => settings.taming ?? OFFICIAL_TAMING_RATES;
 
 export const OFFICIAL_SERVER_SETTINGS: ServerSettings = {
   multipliers: OFFICIAL_SERVER_MULTIPLIERS,
@@ -30,10 +36,21 @@ export const serverSettingsSchema = z.object({
     allowFlyerSpeedLeveling: z.boolean(),
   }),
   maxWildLevel: z.number().int().min(1).max(10_000),
+  taming: z
+    .object({
+      tamingSpeed: multiplier.positive(),
+      foodDrain: multiplier.positive(),
+      wildFoodDrain: multiplier.positive(),
+      torporDrain: multiplier.positive(),
+    })
+    .optional(),
 }) satisfies z.ZodType<ServerSettings>;
 
 export function isOfficialSettings(settings: ServerSettings): boolean {
-  return JSON.stringify(settings) === JSON.stringify(OFFICIAL_SERVER_SETTINGS);
+  return (
+    JSON.stringify({ ...settings, taming: undefined }) === JSON.stringify(OFFICIAL_SERVER_SETTINGS) &&
+    JSON.stringify(tamingRatesOf(settings)) === JSON.stringify(OFFICIAL_TAMING_RATES)
+  );
 }
 
 /** Index in StatMultipliers ([tamingAdd, tamingMult, levelDom, levelWild]) for each ini key prefix. */
@@ -51,6 +68,14 @@ const NUMBER_KEYS = {
   babymaturespeedmultiplier: "babyMatureSpeedMultiplier",
   egghatchspeedmultiplier: "eggHatchSpeedMultiplier",
   matingintervalmultiplier: "matingIntervalMultiplier",
+} as const;
+
+/** Taming rates (D-41), in Game.ini or GameUserSettings.ini. */
+const TAMING_KEYS = {
+  tamingspeedmultiplier: "tamingSpeed",
+  dinocharacterfooddrainmultiplier: "foodDrain",
+  wilddinocharacterfooddrainmultiplier: "wildFoodDrain",
+  wilddinotorpordrainmultiplier: "torporDrain",
 } as const;
 
 const BOOLEAN_KEYS = {
@@ -89,6 +114,10 @@ export function parseServerIni(text: string): { settings: ServerSettings; recogn
     if (lower in NUMBER_KEYS && Number.isFinite(value) && value > 0) {
       m[NUMBER_KEYS[lower as keyof typeof NUMBER_KEYS]] = value;
       recognized.push(key);
+    } else if (lower in TAMING_KEYS && Number.isFinite(value) && value > 0) {
+      settings.taming ??= { ...OFFICIAL_TAMING_RATES };
+      settings.taming[TAMING_KEYS[lower as keyof typeof TAMING_KEYS]] = value;
+      recognized.push(key);
     } else if (lower in BOOLEAN_KEYS) {
       m[BOOLEAN_KEYS[lower as keyof typeof BOOLEAN_KEYS]] = /^true$/i.test(raw);
       recognized.push(key);
@@ -117,7 +146,10 @@ function canonical(value: unknown): string {
  * change (e.g. its shared server was edited), the levels are recomputed.
  */
 export function settingsFingerprint(settings: ServerSettings): string {
-  const text = canonical(settings);
+  // the taming rates are left out: they do not change a stored level, and adding them must not
+  // have every tribe's library recomputed (D-41)
+  const { taming: _taming, ...extraction } = settings;
+  const text = canonical(extraction);
   let h = 0x811c9dc5; // FNV-1a
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
