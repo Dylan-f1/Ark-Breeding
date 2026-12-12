@@ -12,3 +12,4 @@ export * from "./breeding";
 export * from "./pedigree";
 export * from "./catalog";
 export * from "./timers";
+export * from "./taming";

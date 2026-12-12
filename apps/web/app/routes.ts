@@ -18,5 +18,6 @@ export default [
   layout("routes/public-layout.tsx", [
     route("especes", "routes/species-list.tsx"),
     route("especes/:slug", "routes/species-detail.tsx"),
+    route("apprivoiser", "routes/taming.tsx"),
   ]),
 ] satisfies RouteConfig;

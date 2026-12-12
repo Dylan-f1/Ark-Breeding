@@ -1,10 +1,13 @@
 import {
   OFFICIAL_SERVER_SETTINGS,
+  OFFICIAL_TAMING_RATES,
   STAT_DISPLAY_ORDER,
   STAT_NAMES_FR,
   isOfficialSettings,
   parseServerIni,
   serverSettingsSchema,
+  settingsFingerprint,
+  tamingRatesOf,
   type ServerSettings,
   type SharedServer,
   type StatMultipliers,
@@ -45,6 +48,14 @@ const NUMBER_FIELDS = [
   { key: "matingIntervalMultiplier", label: "Intervalle d'accouplement", ini: "MatingIntervalMultiplier" },
 ] as const;
 
+/** D-41: taming rates, read by the taming calculator (they change no stored level). */
+const TAMING_FIELDS = [
+  { key: "tamingSpeed", label: "Vitesse d'apprivoisement", ini: "TamingSpeedMultiplier" },
+  { key: "foodDrain", label: "Consommation de nourriture des dinos", ini: "DinoCharacterFoodDrainMultiplier" },
+  { key: "wildFoodDrain", label: "Consommation de nourriture des sauvages", ini: "WildDinoCharacterFoodDrainMultiplier" },
+  { key: "torporDrain", label: "Usure du torpeur des sauvages", ini: "WildDinoTorporDrainMultiplier" },
+] as const;
+
 const toText = (n: number) => String(n).replace(".", ",");
 const parse = (t: string) => Number.parseFloat(t.replace(",", "."));
 
@@ -67,8 +78,13 @@ export function ServerSettingsForm({ tribe, onSaved }: { tribe: TribeDetail; onS
     setBusy(true);
     try {
       await action();
-      const summary = await applySettingsToLibrary(settings);
-      toast.success(success, { description: recomputeSummary(summary), duration: summary.failed.length ? 15_000 : undefined });
+      // taming rates change no level: same fingerprint, nothing to recompute (and no D1 writes)
+      const summary =
+        tribe.levelsFingerprint === settingsFingerprint(settings) ? undefined : await applySettingsToLibrary(settings);
+      toast.success(success, {
+        description: summary && recomputeSummary(summary),
+        duration: summary?.failed.length ? 15_000 : undefined,
+      });
       setEditingServer(null);
       onSaved();
     } catch (e) {
@@ -331,6 +347,28 @@ function SettingsEditor({ draft, setDraft }: { draft: ServerSettings; setDraft: 
           </div>
         ))}
       </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Apprivoisement (calculateur)</legend>
+        <div className="grid gap-4 sm:grid-cols-4">
+          {TAMING_FIELDS.map((f) => (
+            <div key={f.key} className="space-y-1">
+              <Label htmlFor={`taming-${f.key}`} title={f.ini}>
+                {f.label}
+              </Label>
+              <Input
+                id={`taming-${f.key}`}
+                inputMode="decimal"
+                defaultValue={toText(tamingRatesOf(draft)[f.key])}
+                key={`${f.key}-${tamingRatesOf(draft)[f.key]}`}
+                onBlur={(e) =>
+                  setDraft((d) => ({ ...d, taming: { ...OFFICIAL_TAMING_RATES, ...d.taming, [f.key]: parse(e.target.value) } }))
+                }
+              />
+            </div>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="flex flex-wrap gap-6 text-sm">
         {(

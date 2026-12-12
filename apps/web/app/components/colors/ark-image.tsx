@@ -3,7 +3,7 @@
 // public/creatures: for each species a white base image and a mask whose key colours mark the 6
 // colour regions. manifest.json maps the species name to its files (the ASA render first).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "~/lib/utils";
 import type { RegionColor } from "./regions";
 
@@ -116,11 +116,17 @@ export function ArkCreatureImage({
   speciesName,
   regions,
   className,
+  quiet = false,
+  missing,
 }: {
   /** ASB display name of the species ("Rex", "Therizinosaur"…). */
   speciesName: string;
   regions: RegionColor[];
   className?: string;
+  /** No « loading » or « no image » message: the page does not depend on the picture. */
+  quiet?: boolean;
+  /** Shown in the picture's place when the species has no picture. */
+  missing?: ReactNode;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -157,7 +163,8 @@ export function ArkCreatureImage({
         role="img"
         aria-label={`${speciesName} aux couleurs : ${regions.map((r) => `${r.name} ${r.color?.name ?? "—"}`).join(", ")}`}
       />
-      {state !== "ready" && (
+      {state === "missing" && missing}
+      {state !== "ready" && !quiet && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground" role="status">
           {state === "loading" ? "Chargement de l'image…" : "Pas encore d'image pour cette espèce."}
         </p>

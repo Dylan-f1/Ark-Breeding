@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import { ASA_SPECIES } from "./species-data";
+import { buildCatalog } from "./catalog";
+import {
+  knockoutCounts,
+  OFFICIAL_TAMING_RATES,
+  tameWithFood,
+  tamingSupport,
+  hasTrustedEffectiveness,
+  type TamingSpecies,
+} from "./taming";
+import { DEFAULT_FOODS, findTamingSpecies } from "./taming-data";
+
+const species = (name: string) => {
+  const entry = buildCatalog(ASA_SPECIES).find((e) => e.label === name);
+  const taming = entry && findTamingSpecies(entry.raw.blueprintPath);
+  if (!taming) throw new Error(`no taming data for ${name}`);
+  return taming;
+};
+
+const seconds = (hms: string) => hms.split(":").reduce((t, n) => t * 60 + Number(n), 0);
+
+// Independent reference: the ARK wiki taming tables (ark.wiki.gg/wiki/Rex, /Triceratops, /Dodo),
+// official rates, read on 2026-12-05. They are ASE tables, given to us as a model summary of the
+// page, so they are a cross-check and not a proof: pieces are compared exactly, times to 1 s, torpor
+// items to 1 (ASB's own rounding). Columns: level, food, pieces, time, narcotics, narcoberries, bio toxins.
+type Row = [number, string, number, string, number, number, number];
+const WIKI: Record<string, Row[]> = {
+  Rex: [
+    [1, "Raw Mutton", 5, "0:10:00", 0, 0, 0],
+    [1, "Raw Prime Meat", 6, "0:12:00", 0, 0, 0],
+    [1, "Raw Meat", 18, "0:36:00", 1, 2, 1],
+    [30, "Raw Prime Meat", 14, "0:28:00", 0, 0, 0],
+    [30, "Raw Meat", 40, "1:20:00", 31, 139, 16],
+    [60, "Raw Mutton", 17, "0:34:00", 0, 0, 0],
+    [60, "Raw Meat", 63, "2:06:00", 93, 397, 47],
+    [150, "Raw Mutton", 35, "1:10:00", 0, 0, 0],
+    [150, "Raw Prime Meat", 44, "1:28:00", 0, 0, 0],
+    [150, "Raw Meat", 130, "4:20:00", 394, 1575, 197],
+  ],
+  Triceratops: [
+    [30, "Mejoberry", 63, "0:28:22", 4, 19, 2],
+    [30, "Berries", 94, "0:28:13", 4, 18, 2],
+    [150, "Mejoberry", 213, "1:35:52", 72, 328, 36],
+    [150, "Berries", 319, "1:35:43", 72, 327, 36],
+  ],
+  Dodo: [
+    [150, "Mejoberry", 32, "0:06:25", 3, 10, 2],
+    [150, "Berries", 48, "0:06:24", 3, 10, 2],
+  ],
+};
+
+describe("tameWithFood against the wiki tables", () => {
+  for (const [name, rows] of Object.entries(WIKI)) {
+    for (const [level, food, pieces, time, narcotics, narcoberries, bioToxins] of rows) {
+      it(`${name} level ${level} with ${food}`, () => {
+        const r = tameWithFood(species(name), DEFAULT_FOODS, level, food)!;
+        expect(r.pieces).toBe(pieces);
+        expect(Math.abs(r.seconds - seconds(time))).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.narcotics - narcotics)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.narcoberries - narcoberries)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.bioToxins - bioToxins)).toBeLessThanOrEqual(1);
+      });
+    }
+  }
+});
+
+// Kibble: same number of pieces as the wiki (Rex level 1: 3), but ASB's ASA data gives each piece a food
+// value of 85.25 where the ASE table implies about 53.3, so 614 s instead of the wiki's 384 s. Not settled
+// without the game (ASA may have changed kibble): the page marks kibble times « à confirmer en jeu ».
+it("Rex level 1 needs 3 Exceptional Kibble, as in the wiki", () => {
+  expect(tameWithFood(species("Rex"), DEFAULT_FOODS, 1, "Exceptional Kibble")!.pieces).toBe(3);
+});
+
+describe("knockoutCounts against the wiki", () => {
+  // hits: club, slingshot, bow, crossbow, dart, shocking dart (Rex L1, L150; Dodo L150)
+  const counts = (name: string, level: number) => {
+    const by = Object.fromEntries(knockoutCounts(species(name), level).map((w) => [w.id, w.count]));
+    return [by.club, by.slingshot, by.bow, by.crossbow, by.dart, by["shocking-dart"]];
+  };
+  it("Rex level 1", () => expect(counts("Rex", 1)).toEqual([155, 64, 18, 10, 8, 4]));
+  it("Rex level 150", () => expect(counts("Rex", 150)).toEqual([1541, 629, 172, 98, 70, 35]));
+  it("Dodo level 150", () => expect(counts("Dodo", 150)).toEqual([30, 13, 4, 2, 2, 1]));
+});
+
+describe("tameWithFood rules", () => {
+  const rex = () => species("Rex");
+
+  it("a faster taming speed divides the pieces (x5)", () => {
+    const rates = { ...OFFICIAL_TAMING_RATES, tamingSpeed: 5 };
+    const one = tameWithFood(rex(), DEFAULT_FOODS, 150, "Raw Meat")!;
+    const five = tameWithFood(rex(), DEFAULT_FOODS, 150, "Raw Meat", rates)!;
+    expect(five.pieces).toBe(Math.ceil(one.pieces / 5));
+  });
+
+  it("the Sanguine Elixir lowers the affinity needed by 30 %", () => {
+    const plain = tameWithFood(rex(), DEFAULT_FOODS, 150, "Raw Meat")!;
+    const elixir = tameWithFood(rex(), DEFAULT_FOODS, 150, "Raw Meat", OFFICIAL_TAMING_RATES, { sanguineElixir: true })!;
+    expect(elixir.pieces).toBeLessThan(plain.pieces);
+    expect(elixir.pieces).toBeGreaterThanOrEqual(Math.floor(plain.pieces * 0.7));
+  });
+
+  it("effectiveness stays between 0 and 1 and bonus levels follow it", () => {
+    const r = tameWithFood(rex(), DEFAULT_FOODS, 150, "Raw Meat")!;
+    expect(r.effectiveness).toBeGreaterThan(0);
+    expect(r.effectiveness).toBeLessThanOrEqual(1);
+    expect(r.bonusLevels).toBe(Math.floor((150 * r.effectiveness) / 2));
+  });
+
+  it("a food the species does not eat gives nothing", () => {
+    expect(tameWithFood(rex(), DEFAULT_FOODS, 30, "Mejoberry")).toBeNull();
+    expect(tameWithFood(rex(), DEFAULT_FOODS, 30, "Not a food")).toBeNull();
+  });
+
+  it("the Mantis eats every 3 minutes, whatever its level", () => {
+    const mantis = species("Mantis");
+    const foods = [...(mantis.eats ?? []), ...Object.keys(mantis.specialFoodValues ?? {})];
+    const r = foods.map((f) => tameWithFood(mantis, DEFAULT_FOODS, 100, f)).find((x) => x)!;
+    expect(r.seconds).toBe(r.pieces * 180);
+  });
+
+  it("level 600 stays finite", () => {
+    const r = tameWithFood(rex(), DEFAULT_FOODS, 600, "Raw Meat")!;
+    expect(Number.isFinite(r.seconds) && Number.isFinite(r.narcotics)).toBe(true);
+  });
+
+  it("awake taming needs no narcotics", () => {
+    const awake = Object.values(buildCatalog(ASA_SPECIES))
+      .map((e) => findTamingSpecies(e.raw.blueprintPath))
+      .find((s) => s && s.nonViolent && !s.violent && tamingSupport(s) === "calculable")!;
+    const food = awake.eats!.find((f) => tameWithFood(awake, DEFAULT_FOODS, 100, f, OFFICIAL_TAMING_RATES, { awake: true }))!;
+    const r = tameWithFood(awake, DEFAULT_FOODS, 100, food, OFFICIAL_TAMING_RATES, { awake: true })!;
+    expect([r.narcotics, r.narcoberries, r.bioToxins, r.torporNeeded]).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe("coverage of the catalog", () => {
+  const entries = buildCatalog(ASA_SPECIES);
+  const classify = (s: TamingSpecies | undefined) => (s ? tamingSupport(s) : "missing");
+
+  it("puts every species in exactly one category and lists them", () => {
+    const groups = { calculable: [] as string[], special: [] as string[], missing: [] as string[] };
+    for (const e of entries) groups[classify(findTamingSpecies(e.raw.blueprintPath))].push(e.label);
+    const total = groups.calculable.length + groups.special.length + groups.missing.length;
+    expect(total).toBe(entries.length);
+    expect(groups.calculable.length).toBeGreaterThan(100);
+  });
+
+  it("a calculable species has at least one food it can be tamed with", () => {
+    for (const e of entries) {
+      const s = findTamingSpecies(e.raw.blueprintPath);
+      if (!s || tamingSupport(s) !== "calculable") continue;
+      const ok = s.eats!.some((f) => tameWithFood(s, DEFAULT_FOODS, 50, f, OFFICIAL_TAMING_RATES, { awake: !s.violent }));
+      expect(ok, e.label).toBe(true);
+    }
+  });
+
+  it("effectiveness is only trusted when the species has an ineffectiveness", () => {
+    const acro = entries.find((e) => e.label === "Acrocanthosaurus");
+    const s = acro && findTamingSpecies(acro.raw.blueprintPath);
+    if (s) expect(hasTrustedEffectiveness(s)).toBe((s.tamingIneffectiveness ?? 0) > 0);
+  });
+});

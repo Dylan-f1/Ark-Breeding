@@ -6,16 +6,18 @@ import type { Config } from "@react-router/dev/config";
 
 const SITE_URL = (process.env.VITE_SITE_URL || "https://ark-breeding.df-dev.workers.dev").replace(/\/$/, "");
 const speciesPaths = ["/especes", ...buildCatalog(ASA_SPECIES).map((e) => `/especes/${e.slug}`)];
+// D-41: the taming calculator is a public page too
+const publicPaths = [...speciesPaths, "/apprivoiser"];
 
 export default {
   // Static build served by the API Worker. The public species pages are pre-rendered (EF-18,
   // ENF-05): crawlers get their content without running JavaScript.
   ssr: false,
-  prerender: speciesPaths,
+  prerender: publicPaths,
   // ENF-05: sitemap of the public pages, and where to find it
   async buildEnd({ reactRouterConfig }) {
     const client = join(reactRouterConfig.buildDirectory, "client");
-    const urls = ["/", "/mentions-legales", ...speciesPaths]
+    const urls = ["/", "/mentions-legales", ...publicPaths]
       .map((path) => `  <url><loc>${SITE_URL}${path === "/" ? "/" : path}</loc></url>`)
       .join("\n");
     await writeFile(

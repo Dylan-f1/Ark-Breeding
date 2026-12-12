@@ -18,9 +18,10 @@ async function fetchText(url) {
   return res.text();
 }
 
-const [base, asa, license] = await Promise.all([
+const [base, asa, foods, license] = await Promise.all([
   fetchText(`${VALUES}/values.json`).then(JSON.parse),
   fetchText(`${VALUES}/ASA-values.json`).then(JSON.parse),
+  fetchText(`${RAW}/ARKBreedingStats/json/tamingFoodData.json`).then(JSON.parse),
   fetchText(`${RAW}/LICENSE`),
 ]);
 
@@ -44,6 +45,11 @@ const isDomesticable = (s) =>
 const stripBlueprintSuffix = (bp) => (bp.endsWith("_C") ? bp.slice(0, -2) : bp);
 
 const species = [];
+// Taming calculator data (D-41), kept apart from the library data. Food lists are keyed by species
+// name, like Values.InitializeSpeciesAndColors() in ASB does.
+const taming = [];
+const TAMING_FIELDS = ["violent", "nonViolent", "tamingIneffectiveness", "affinityNeeded0", "affinityIncreasePL",
+  "torporDepletionPS0", "foodConsumptionBase", "foodConsumptionMult", "wakeAffinityMult", "wakeFoodDeplMult"];
 for (const override of asa.species) {
   if (!override.blueprintPath) continue;
   const merged = applyOverrides(structuredClone(baseByPath.get(override.blueprintPath) ?? { blueprintPath: override.blueprintPath }), override);
@@ -71,6 +77,22 @@ for (const override of asa.species) {
     ...(merged.breeding && { breeding: merged.breeding }),
     ...(merged.colors && { colorRegions: merged.colors.map((c) => c?.name ?? null) }),
   });
+
+  // same species as the library catalog (src/catalog.ts keeps the ones that breed)
+  if (merged.taming && merged.breeding) {
+    const t = merged.taming;
+    const food = foods.tamingFoodData[merged.name];
+    taming.push({
+      blueprintPath: merged.blueprintPath,
+      name: merged.name,
+      ...Object.fromEntries(TAMING_FIELDS.filter((k) => t[k] != null).map((k) => [k, t[k]])),
+      // total torpor of a wild creature: base value and increase per wild level (Torpidity, index 2)
+      torpor: merged.fullStatsRaw[2]?.slice(0, 2),
+      ...(merged.boneDamageAdjusters && { boneDamageAdjusters: merged.boneDamageAdjusters }),
+      ...(merged.immobilizedBy?.length && { immobilizedBy: merged.immobilizedBy }),
+      ...(food && { eats: food.eats, ...(food.specialFoodValues && { specialFoodValues: food.specialFoodValues }) }),
+    });
+  }
 }
 
 species.sort((a, b) => a.name.localeCompare(b.name) || a.blueprintPath.localeCompare(b.blueprintPath));
@@ -94,6 +116,17 @@ await writeFile(
     asaValuesVersion: asa.version,
     species,
     colors: [...colors.values()].sort((a, b) => a.id - b.id),
+  }),
+);
+await writeFile(
+  new URL("taming-asa.json", outDir),
+  JSON.stringify({
+    source: "ARK Smart Breeding (https://github.com/cadon/ARKStatsExtractor), MIT License",
+    asbRef: ref,
+    foodVersion: foods.version,
+    // values of the foods when a species has no special value for them
+    defaultFoods: foods.tamingFoodData.default.specialFoodValues,
+    species: taming,
   }),
 );
 await writeFile(new URL("ASB-LICENSE.txt", outDir), license);

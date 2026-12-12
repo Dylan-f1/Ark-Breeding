@@ -77,4 +77,37 @@ describe("empreinte des réglages", () => {
     expect(tribeSettingsSchema.safeParse(OFFICIAL_SERVER_SETTINGS).success).toBe(true);
     expect(tribeSettingsSchema.safeParse({ serverId: "pas-un-uuid" }).success).toBe(false);
   });
+
+  // Pinned: changing these hashes would make every tribe recompute its library (EF-27) and show a banner.
+  it("garde l'empreinte des réglages d'avant les taux d'apprivoisement (D-41)", () => {
+    const custom = structuredClone(OFFICIAL_SERVER_SETTINGS);
+    custom.multipliers.babyMatureSpeedMultiplier = 20;
+    custom.multipliers.statMultipliers[0] = [0.2, 0.5, 0.3, 1.5];
+    custom.maxWildLevel = 180;
+    expect(settingsFingerprint(OFFICIAL_SERVER_SETTINGS)).toBe("162bc841");
+    expect(settingsFingerprint(custom)).toBe("79a41b8f");
+  });
+
+  it("les taux d'apprivoisement ne changent pas l'empreinte et se lisent dans le Game.ini (D-41)", () => {
+    const { settings, recognized } = parseServerIni(
+      [
+        "TamingSpeedMultiplier=3",
+        "WildDinoTorporDrainMultiplier=0.5",
+        "DinoCharacterFoodDrainMultiplier=2",
+        "WildDinoCharacterFoodDrainMultiplier=1.5",
+      ].join("\n"),
+    );
+    expect(recognized).toHaveLength(4);
+    expect(settings.taming).toEqual({ tamingSpeed: 3, torporDrain: 0.5, foodDrain: 2, wildFoodDrain: 1.5 });
+    expect(settingsFingerprint(settings)).toBe(settingsFingerprint(OFFICIAL_SERVER_SETTINGS));
+    expect(isOfficialSettings(settings)).toBe(false);
+    expect(serverSettingsSchema.safeParse(settings).success).toBe(true);
+  });
+
+  it("réglages enregistrés sans taux d'apprivoisement : officiels, valides", () => {
+    expect(isOfficialSettings(OFFICIAL_SERVER_SETTINGS)).toBe(true);
+    expect(serverSettingsSchema.safeParse(OFFICIAL_SERVER_SETTINGS).success).toBe(true);
+    const official = { ...OFFICIAL_SERVER_SETTINGS, taming: { tamingSpeed: 1, foodDrain: 1, wildFoodDrain: 1, torporDrain: 1 } };
+    expect(isOfficialSettings(official)).toBe(true);
+  });
 });
