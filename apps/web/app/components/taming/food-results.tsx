@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { Badge } from "~/components/ui/badge";
 import { formatDuration } from "~/lib/species-page";
+import { foodLabel } from "~/lib/food-names";
 import { cn } from "~/lib/utils";
 import { TamingCreature } from "./creature";
 import { PANEL_CUT } from "./panel";
@@ -118,8 +119,8 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
         className={cn("block w-full border-l-2 px-3 py-2.5 text-left text-sm hover:bg-accent lg:py-1.5", row === current ? "border-primary bg-primary/10" : "border-transparent")}
       >
         <span className="flex justify-between gap-3">
-          <span translate="no" className={cn("min-w-0 break-words", row === current && "font-semibold")}>
-            {row.name}
+          <span className={cn("min-w-0 break-words", row === current && "font-semibold")}>
+            {foodLabel(row.name)}
           </span>
           <span className="shrink-0 tabular-nums whitespace-nowrap text-muted-foreground">{formatDuration(row.result.seconds)}</span>
         </span>
@@ -137,7 +138,6 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
         <label className="block space-y-1 text-sm lg:hidden">
           <span className="text-muted-foreground">Nourriture</span>
           <select
-            translate="no"
             value={current.name}
             onChange={(e) => setPick(e.target.value)}
             className="h-11 w-full rounded-md border bg-background px-2 text-base [&>*]:bg-card"
@@ -145,7 +145,7 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
             <optgroup label="Nourritures">
               {confirmed.map((r) => (
                 <option key={r.name} value={r.name}>
-                  {r.name} · {formatDuration(r.result.seconds)}
+                  {foodLabel(r.name)} · {formatDuration(r.result.seconds)}
                 </option>
               ))}
             </optgroup>
@@ -153,7 +153,7 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
               <optgroup label="Croquettes · à confirmer">
                 {kibble.map((r) => (
                   <option key={r.name} value={r.name}>
-                    {r.name} · {formatDuration(r.result.seconds)}
+                    {foodLabel(r.name)} · {formatDuration(r.result.seconds)}
                   </option>
                 ))}
               </optgroup>
@@ -178,8 +178,8 @@ export function FoodPicker({ rows, species, awake, asleep, imageName }: Props) {
         </div>
         <div className="relative space-y-5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 translate="no" className="text-lg font-semibold">
-            {current.name}
+          <h3 className="text-lg font-semibold">
+            {foodLabel(current.name)}
           </h3>
           {current.fastest && rows.length > 1 && <Badge className={TAG}>Le plus rapide</Badge>}
           {current.unconfirmed && (

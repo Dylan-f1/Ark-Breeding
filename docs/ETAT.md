@@ -42,9 +42,13 @@ Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (
     téléphone (petite image, options repliées en une ligne qui dit ce qui est actif) ; nourriture = menu « Nourriture » sur
     téléphone, liste à partir de 1024 px ; images = patte grise quand l'espèce n'a pas d'image (2 espèces calculables sur 113).
     Reste à faire sur téléphone : tester sur un vrai écran.
-  **Reste** : 5e onglet mobile à valider, D-41 au CDC, valeurs à la main pour les
-  52 espèces sans données (par valeur, avec accord), comparaison kibble avec le jeu, test du formulaire
-  des taux en tribu connectée (non testé), noms de nourriture en français (restés en anglais).
+  Fait le 12/12/2026 : noms de nourriture en français (`apps/web/app/lib/food-names.ts`, 79 noms, non relus dans le client
+  français du jeu ; un nom absent reste en anglais) ; formulaire des taux testé en tribu connectée en local (joueur de test
+  supprimé ensuite) : enregistré, relu par l'API, repris par le calculateur (« Taux de la tribu »), console propre.
+  CDC : EF-29 et D-41 écrits en v1.23 sur la branche `docs/D-41-cahier-des-charges` (PR dédiée, à valider par Dylan ; dossier
+  de travail `../Ark-breeding-cdc`, à retirer avec `git worktree remove` après la fusion).
+  **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
+  avec accord), comparaison kibble avec le jeu.
 - **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
 - **Livré** : refonte « Console de tribu » sur main le 01/11/2026 (PR #40, avec #39) ; correctif de
   l'erreur React #418 sur les URL inconnues dans dev (PR #41).
