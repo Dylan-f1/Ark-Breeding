@@ -5,9 +5,9 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
-- **Objectif en cours** : calculateur d'apprivoisement « notre Dododex » (D-41 à écrire au CDC, PR
-  dédiée v1.23, quand Dylan valide la spec de `docs/DODODEX.md`). Branche
-  `feature/D-41-calculateur-apprivoisement` (depuis dev, rien de commité). Fait au 06/12/2026 :
+- **Objectif en cours** : calculateur d'apprivoisement « notre Dododex » (EF-29, D-41), **en production** :
+  première version le 12/12/2026 (PR #48, #49 pour le CDC v1.23, #50), refonte de la page le 13/12/2026 (PR #51 et #52). Le
+  CDC v1.23 (EF-29, D-41) est sur main. Contenu livré, d'après la spec de `docs/DODODEX.md` :
   - cœur : données d'ASB (`packages/core/data/taming-asa.json`), formules (`src/taming.ts`),
     taux d'apprivoisement dans `ServerSettings` (optionnels, hors empreinte, figée par un test), lecture
     du Game.ini ; 8 cas du wiki d'ARK et couverture du catalogue (181 espèces : 113 calculables, 16 à
@@ -43,11 +43,11 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - Nourriture triée de la plus efficace à la moins efficace, à égalité la plus rapide d'abord, croquettes (efficacité non
     confirmée) en bas ; la première est choisie par défaut et le verdict la suit.
   - Armes renommées d'après le wiki d'ARK : la « fléchette électrique » est la fléchette tranquillisante améliorée du fusil à canon
-    long (442 de torpeur, le double de la fléchette tranquillisante) ; le nom français exact du jeu n'est pas confirmé. Pas d'arme
+    long (442 de torpeur, le double de la fléchette tranquillisante) ; « améliorée » confirmé par Dylan le 13/12/2026. Pas d'arme
     choisie encadrée (décision de Dylan : les cases KO ne se sélectionnent pas).
   - Vu à l'écran à 1600 px et 375 px (pas de débordement), cas éveillée, sans données, « Suffisant » et « Trop court ».
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
-  avec accord), comparaison kibble avec le jeu.
+  avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
 - **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
 - **Livré** : refonte « Console de tribu » sur main le 01/11/2026 (PR #40, avec #39) ; correctif de
   l'erreur React #418 sur les URL inconnues dans dev (PR #41).
