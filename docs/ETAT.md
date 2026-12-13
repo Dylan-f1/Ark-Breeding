@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
@@ -32,21 +32,20 @@ Mis à jour le 06/12/2026. Le journal des décisions est le cahier des charges (
   P2 traités (06/12/2026) : niveau vide ou hors 1-600 signalé (vide : pas de résultat ; au-delà de 600 : calcul à 600),
     lien complet (éveillée, élixir, arme, visée, taux saisis à la main), titres h2 20 px > h3 18 px, panneaux à coins coupés
     (`components/taming/panel.ts`) et étiquettes carrées, pas de liste quand il n'y a qu'une nourriture.
-  Choix de design de Dylan (09/12/2026, page de choix `/apprivoiser/choix` supprimée) : 1 A fiche créature avec le niveau sur
-    toute la largeur (curseur, − et +) ; 2 A bascule KO / éveillée, élixir, vitesse d'apprivoisement visible ; 3 liste actuelle ;
-    4 A jauge d'efficacité ; 5 B état « Suffisant / Trop court » et marge, avec les quatre objets (narcotiques, baies, biotoxines,
-    champignons) ; 6 C quatre quantités affichées ; 7 A tableau de toutes les armes ; 8 C une ligne ; 9 B pas d'erreur de niveau ;
-    10 B ton de joueur ; 11 A créature en filigrane. Appliqués dans `taming-form.tsx`, `food-results.tsx`, `knockout.tsx`,
-    `creature.tsx`. Retiré du lien : l'arme.
-  Choix téléphone de Dylan (09/12/2026, page `/apprivoiser/choix` supprimée) : formulaire = actuel sur ordinateur et C sur
-    téléphone (petite image, options repliées en une ligne qui dit ce qui est actif) ; nourriture = menu « Nourriture » sur
-    téléphone, liste à partir de 1024 px ; images = patte grise quand l'espèce n'a pas d'image (2 espèces calculables sur 113).
-    Reste à faire sur téléphone : tester sur un vrai écran.
-  Fait le 12/12/2026 : noms de nourriture en français (`apps/web/app/lib/food-names.ts`, 79 noms, non relus dans le client
-  français du jeu ; un nom absent reste en anglais) ; formulaire des taux testé en tribu connectée en local (joueur de test
-  supprimé ensuite) : enregistré, relu par l'API, repris par le calculateur (« Taux de la tribu »), console propre.
-  CDC : EF-29 et D-41 écrits en v1.23 sur la branche `docs/D-41-cahier-des-charges` (PR dédiée, à valider par Dylan ; dossier
-  de travail `../Ark-breeding-cdc`, à retirer avec `git worktree remove` après la fusion).
+  Refonte complète de la page `/apprivoiser` (demandée et validée par Dylan le 13/12/2026, page de choix temporaire supprimée,
+  anciens composants `taming-form.tsx` et `knockout.tsx` supprimés) : tableau de bord, colonne de saisie à gauche (fixe dès
+  1024 px), verdict en tête (étiquette Suffisant / Trop court, une phrase, quatre cases d'objets, des 0 quand rien n'est
+  nécessaire), nourriture et mise KO côte à côte dès 1280 px, menu « Nourriture » sous 1024 px, réglages (élixir, éveillée, taux)
+  sur une ligne qui se déplie, espèce sans calcul en panneau avec image grisée, vignette seule. Composants : `species-picker.tsx`,
+  `rail.tsx`, `panels.tsx`, `food-results.tsx` (calcul des lignes seulement), page `routes/taming.tsx`.
+  - Sélecteur d'espèce à recherche (sans accent, clavier, « Derniers choisis » gardés dans le navigateur) ; images seulement pour
+    les derniers choisis et les recherches de 8 résultats ou moins : 181 images teintées d'un coup bloquaient la page.
+  - Nourriture triée de la plus efficace à la moins efficace, à égalité la plus rapide d'abord, croquettes (efficacité non
+    confirmée) en bas ; la première est choisie par défaut et le verdict la suit.
+  - Armes renommées d'après le wiki d'ARK : la « fléchette électrique » est la fléchette tranquillisante améliorée du fusil à canon
+    long (442 de torpeur, le double de la fléchette tranquillisante) ; le nom français exact du jeu n'est pas confirmé. Pas d'arme
+    choisie encadrée (décision de Dylan : les cases KO ne se sélectionnent pas).
+  - Vu à l'écran à 1600 px et 375 px (pas de débordement), cas éveillée, sans données, « Suffisant » et « Trop court ».
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu.
 - **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
