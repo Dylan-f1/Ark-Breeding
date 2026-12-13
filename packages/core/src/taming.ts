@@ -200,8 +200,8 @@ export function secondsUntilWakingUp(species: TamingSpecies, level: number, torp
 /** Torpor one hit or shot adds, before the species' body-part multiplier (ASB KnockoutInfo). */
 export const KNOCKOUT_WEAPONS = [
   { id: "harpoon", label: "Harpon (carreaux tranquillisants)", torpor: 306 },
-  { id: "shocking-dart", label: "Fléchette électrique", torpor: 442 },
-  { id: "dart", label: "Fléchette tranquillisante", torpor: 221 },
+  { id: "shocking-dart", label: "Fléchette améliorée (fusil à canon long)", torpor: 442 },
+  { id: "dart", label: "Fléchette tranquillisante (fusil à canon long)", torpor: 221 },
   { id: "prod", label: "Aiguillon électrique", torpor: 226 },
   { id: "crossbow", label: "Arbalète", torpor: 157.5 },
   { id: "bow", label: "Arc", torpor: 90 },

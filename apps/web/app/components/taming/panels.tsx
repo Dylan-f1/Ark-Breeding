@@ -1,0 +1,264 @@
+import { hasTrustedEffectiveness, type FoodResult, type TamingSpecies } from "@ark-breeding/core";
+import { PawPrint } from "lucide-react";
+import type { ReactNode } from "react";
+import { PANEL_CUT } from "~/components/taming/panel";
+import { foodLabel } from "~/lib/food-names";
+import { formatDuration as fd } from "~/lib/species-page";
+import { cn } from "~/lib/utils";
+import { TamingCreature } from "./creature";
+import type { FoodRow } from "./food-results";
+
+const n = (v: number) => v.toLocaleString("fr-FR");
+const percent = (v: number) => `${(v * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
+
+export function Panel({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn("space-y-3 bg-card p-4", PANEL_CUT, className)}>
+      {title && <h2 className="text-xl font-semibold">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
+/** A short message in a panel (awake taming: no knock-out to prepare). */
+export function Notice({ children }: { children: ReactNode }) {
+  return (
+    <Panel>
+      <p className="text-lg">{children}</p>
+    </Panel>
+  );
+}
+
+/** An inventory slot of the game: what it is, then how many. */
+function Slot({ label, value, tone }: { label: string; value: string; tone?: "mut" | "clean" }) {
+  return (
+    <div className={cn("min-h-20 border bg-card p-3", PANEL_CUT)}>
+      <p className="text-sm text-muted-foreground first-letter:uppercase">{label}</p>
+      <p className={cn("text-3xl font-semibold tabular-nums", tone === "mut" && "text-mut", tone === "clean" && "text-clean")}>{value}</p>
+    </div>
+  );
+}
+
+// the four items are alternatives: any one of them alone keeps the creature asleep
+const NARCOTICS = [
+  ["narcoberries", "baies narcotiques"],
+  ["ascerbicMushrooms", "champignons acerbes"],
+  ["narcotics", "narcotiques"],
+  ["bioToxins", "biotoxines"],
+] as const;
+
+/** Does the knocked-out creature sleep long enough to eat everything? A state, one line, then the four items (0 when nothing is needed). */
+export function Verdict({ result, asleep }: { result: FoodResult; asleep: number }) {
+  const short = result.torporNeeded > 0;
+  const gap = fd(Math.abs(asleep - result.seconds));
+  return (
+    <Panel>
+      <div aria-live="polite" className="space-y-2">
+        <span className={cn("inline-flex rounded-sm px-2 py-0.5 text-xs font-medium tracking-wide uppercase text-background", short ? "bg-mut" : "bg-clean")}>
+          {short ? "Trop court" : "Suffisant"}
+        </span>
+        <p className="text-3xl leading-tight font-semibold">
+          {short ? "Elle se réveille avant la fin du repas : " : "Elle dort assez longtemps : "}
+          <span className={cn("whitespace-nowrap", short ? "text-mut" : "text-clean")}>{short ? `il manque ${gap}` : `${gap} de marge`}</span>
+        </p>
+        <p className="text-muted-foreground">
+          Le repas dure {fd(result.seconds)}, elle dort {fd(asleep)} sans narcotique.
+        </p>
+      </div>
+      <p className="text-sm text-muted-foreground">{short ? "Prévois l'un de ces objets, un seul suffit :" : "Rien à prévoir, aucun de ces objets n'est nécessaire :"}</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {NARCOTICS.map(([key, name]) => (
+          <Slot key={key} label={name} value={short ? n(result[key]) : "0"} tone={short ? "mut" : "clean"} />
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+/**
+ * Foods from the most to the least effective (the closer to 100 %, the better), the quickest first on a tie.
+ * The kibbles, whose effectiveness is not confirmed, come after, quickest first.
+ */
+export function rankRows(rows: FoodRow[]): FoodRow[] {
+  // tenth of a percent: the same figure on screen is a tie
+  const eff = (r: FoodRow) => Math.round(r.result.effectiveness * 1000);
+  const confirmed = rows.filter((r) => !r.unconfirmed).sort((a, b) => eff(b) - eff(a) || a.result.seconds - b.result.seconds);
+  const kibble = rows.filter((r) => r.unconfirmed).sort((a, b) => a.result.seconds - b.result.seconds);
+  return [...confirmed, ...kibble];
+}
+
+/** The food picked in the list: how many, how long, how well. */
+function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpecies; best: boolean }) {
+  const r = row.result;
+  const trusted = hasTrustedEffectiveness(species) && !row.unconfirmed;
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="text-lg font-semibold">
+          {foodLabel(row.name)}
+          {best && <span className="ml-2 text-sm font-normal text-primary">la plus efficace</span>}
+          {row.fastest && <span className="ml-2 text-sm font-normal text-primary">le plus rapide</span>}
+          {row.unconfirmed && <span className="ml-2 text-sm font-normal text-muted-foreground">à confirmer en jeu</span>}
+        </p>
+        <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-1">
+          <div>
+            <p className="text-sm text-muted-foreground">À donner</p>
+            <p className="text-5xl font-semibold tabular-nums">{n(r.pieces)}</p>
+          </div>
+          <div className="pb-1">
+            <p className="text-sm text-muted-foreground">Temps</p>
+            <p className="text-2xl font-semibold whitespace-nowrap tabular-nums">{fd(r.seconds)}</p>
+          </div>
+        </div>
+        {r.quantity > 1 && <p className="text-sm text-muted-foreground">par repas de {r.quantity}</p>}
+      </div>
+      {trusted ? (
+        <div>
+          <p className="flex justify-between gap-3 text-sm">
+            <span>Efficacité</span>
+            <b className="tabular-nums">{percent(r.effectiveness)}</b>
+          </p>
+          <span aria-hidden="true" className="block h-2.5 bg-muted">
+            <span className="block h-2.5 bg-clean" style={{ width: `${Math.min(100, Math.max(1, r.effectiveness * 100))}%` }} />
+          </span>
+          <p className="mt-1 text-sm text-muted-foreground">+{n(r.bonusLevels)} niveaux bonus à l'apprivoisement</p>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">Efficacité et niveaux bonus : à confirmer.</p>
+      )}
+    </div>
+  );
+}
+
+/** Foods from the quickest to the slowest, the kibbles (to confirm in the game) after; the one picked is detailed above. */
+export function FoodPanel({ rows, current, onPick, species, title }: { rows: FoodRow[]; current: FoodRow; onPick: (name: string) => void; species: TamingSpecies; title: string }) {
+  const confirmed = rows.filter((r) => !r.unconfirmed);
+  const kibble = rows.filter((r) => r.unconfirmed);
+  const longest = Math.max(...rows.map((r) => r.result.seconds));
+  const item = (row: FoodRow) => (
+    <li key={row.name} className="relative">
+      <button
+        type="button"
+        aria-pressed={row === current}
+        onClick={() => onPick(row.name)}
+        className={cn("flex min-h-11 w-full items-center justify-between gap-3 border-l-2 px-3 py-2 text-left text-sm hover:bg-accent lg:min-h-0", row === current ? "border-primary bg-primary/10 font-semibold" : "border-transparent")}
+      >
+        <span className="min-w-0 break-words">{foodLabel(row.name)}</span>
+        <span className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">{fd(row.result.seconds)}</span>
+      </button>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 block h-0.5 bg-muted">
+        <span className={cn("block h-0.5", row.fastest ? "bg-primary" : "bg-muted-foreground/50")} style={{ width: `${Math.max(2, (row.result.seconds / longest) * 100)}%` }} />
+      </span>
+    </li>
+  );
+  return (
+    <Panel title={title}>
+      {rows.length > 1 && (
+        // on a phone: a menu, as chosen on 09/12/2026; the list is for wide screens
+        <label className="block space-y-1 text-sm lg:hidden">
+          <span className="text-muted-foreground">Nourriture</span>
+          <select value={current.name} onChange={(e) => onPick(e.target.value)} className="h-11 w-full rounded-md border bg-background px-2 text-base [&>*]:bg-card">
+            <optgroup label="Nourritures">
+              {confirmed.map((r) => (
+                <option key={r.name} value={r.name}>
+                  {foodLabel(r.name)} · {fd(r.result.seconds)}
+                </option>
+              ))}
+            </optgroup>
+            {kibble.length > 0 && (
+              <optgroup label="Croquettes · à confirmer">
+                {kibble.map((r) => (
+                  <option key={r.name} value={r.name}>
+                    {foodLabel(r.name)} · {fd(r.result.seconds)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </label>
+      )}
+      <div aria-live="polite">
+        <FoodDetail row={current} species={species} best={current === confirmed[0]} />
+      </div>
+      {rows.length > 1 && (
+        <div className="hidden space-y-1 lg:block">
+          <p className="text-sm text-muted-foreground">Toutes les nourritures, de la plus efficace à la moins efficace</p>
+          <div className="border lg:max-h-72 lg:overflow-y-auto">
+            <ul>{confirmed.map(item)}</ul>
+            {kibble.length > 0 && (
+              <>
+                <p className="border-t px-3 pt-2 pb-1 text-xs tracking-wide text-muted-foreground uppercase">Croquettes, à confirmer en jeu</p>
+                <ul>{kibble.map(item)}</ul>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+interface KoProps {
+  counts: { id: string; label: string; count: number; torpor: number }[];
+  torpor: number;
+  asleep: number;
+  zone: number;
+  aimed: boolean;
+  onAimed: (v: boolean) => void;
+}
+
+/** Hits or shots with every weapon, as slots; then the torpor to reach and how long it lasts. */
+export function KoPanel({ counts, torpor, asleep, zone, aimed, onAimed }: KoProps) {
+  return (
+    <Panel title="Mise KO">
+      <ul className="grid grid-cols-2 gap-3">
+        {counts.map((c) => (
+          <li key={c.id}>
+            <Slot label={c.label} value={n(c.count)} />
+          </li>
+        ))}
+      </ul>
+      {zone > 1 && (
+        <label className="flex min-h-10 items-center gap-2 text-sm lg:min-h-0">
+          <input type="checkbox" checked={aimed} onChange={(e) => onAimed(e.target.checked)} className="size-5 accent-(--primary) lg:size-4" />
+          Viser la zone la plus sensible (×{zone.toLocaleString("fr-FR")})
+        </label>
+      )}
+      <p className="text-sm text-muted-foreground">
+        Torpeur à atteindre : <b className="text-base text-foreground tabular-nums">{n(Math.ceil(torpor))}</b>. Ensuite elle dort{" "}
+        <b className="text-base text-foreground tabular-nums">{fd(asleep)}</b> sans narcotique.
+      </p>
+      <p className="text-xs text-muted-foreground">Dégâts d'une arme sans bonus : ceux d'ARK Smart Breeding, à confirmer en jeu (qualité de l'arme, munitions).</p>
+    </Panel>
+  );
+}
+
+/** A species with no figure here: no data, or a method other than KO or feeding. */
+export function Unavailable({ special, label, imageName }: { special: boolean; label: string; imageName: string }) {
+  return (
+    <section role="status" className={cn("flex items-center gap-4 bg-card p-4", PANEL_CUT)}>
+      <div className="relative size-20 shrink-0">
+        <TamingCreature name={imageName} className="size-20 opacity-60 grayscale" />
+      </div>
+      <div className="space-y-2">
+        <p className="flex items-center gap-2 text-lg font-semibold">
+          <PawPrint aria-hidden="true" className="size-4 text-muted-foreground" />
+          {special ? "Méthode propre à l'espèce" : "Pas encore de calcul"}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {special
+            ? `${label} ne s'apprivoise ni en la mettant KO ni en la nourrissant éveillée (un œuf à voler, par exemple).`
+            : `${label} : les valeurs manquent dans nos données et on n'invente pas de chiffre.`}
+        </p>
+        <a
+          href={`https://ark.wiki.gg/wiki/Special:Search?search=${encodeURIComponent(label)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-10 items-center rounded-md border border-primary px-3 text-sm text-primary hover:bg-primary/10"
+        >
+          Ouvrir le wiki d'ARK<span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      </div>
+    </section>
+  );
+}
