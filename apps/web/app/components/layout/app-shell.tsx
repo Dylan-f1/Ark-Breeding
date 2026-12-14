@@ -61,7 +61,7 @@ export function AppShell({ signedIn, account }: { signedIn: boolean; account: Re
 
       {/* room for the phone tab bar under the content */}
       <div className="flex min-w-0 flex-col pb-16 md:pb-0">
-        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none md:px-6 lg:px-8">
+        <main id="contenu" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-6 outline-none md:px-6 lg:px-8">
           <Outlet />
         </main>
         <SiteFooter />

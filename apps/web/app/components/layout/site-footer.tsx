@@ -3,7 +3,7 @@ import { Link } from "react-router";
 export function SiteFooter() {
   return (
     <footer className="border-t text-xs text-muted-foreground">
-      <div className="mx-auto max-w-6xl space-y-1 px-4 py-6">
+      <div className="space-y-1 px-4 py-6 md:px-6 lg:px-8">
         <p>
           Site de fans non officiel, sans lien avec Studio Wildcard. ARK: Survival Ascended est une marque de Studio
           Wildcard.
