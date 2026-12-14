@@ -42,7 +42,8 @@ sql(
 async function call(who, method, path, body) {
   const res = await fetch(`${API}${path}`, {
     method,
-    headers: { ...(who ? { Cookie: `session=${tokens[who]}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+    // no keep-alive: a pooled socket left idle during a slow sql() is dropped by the server (ECONNRESET)
+    headers: { Connection: "close", ...(who ? { Cookie: `session=${tokens[who]}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
