@@ -1,5 +1,5 @@
 import type { HealthResponse } from "@ark-breeding/core";
-import { sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/d1";
 import { deleteInactiveAccounts } from "./accounts";
@@ -44,7 +44,10 @@ export default {
   fetch: app.fetch,
   // RSE-04: daily task (wrangler.jsonc "triggers")
   async scheduled(_controller, env) {
-    const deleted = await deleteInactiveAccounts(drizzle(env.DB, { schema }));
+    const db = drizzle(env.DB, { schema });
+    const deleted = await deleteInactiveAccounts(db);
     if (deleted) console.log(`RSE-04 : ${deleted} compte(s) inactif(s) supprimé(s)`);
+    // sessions only get deleted when their owner comes back: purge the abandoned ones
+    await db.delete(schema.sessions).where(lt(schema.sessions.expiresAt, new Date()));
   },
 } satisfies ExportedHandler<Bindings>;
