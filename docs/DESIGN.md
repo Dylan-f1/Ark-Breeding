@@ -55,6 +55,14 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
   ajout 25-26, espèces 27-29, accueil 30-32, connexion/invitation/compte/mentions 33-36, 404 et
   chargement 37). L'accueil garde pour l'instant le schéma banni par ANTI_IA (titre centré, bouton,
   cartes) : c'est le point 30.
+- **Envoi des retours d'une page de choix** (14/12/2026) : bouton principal « Envoyer à Claude »
+  (contour cyan, sans animation), « Copier mes retours » gardé en secours. En dev seulement, le plugin
+  Vite `apps/web/vite-plugins/retours.ts` (`apply: "serve"`, absent du build et du Worker) reçoit
+  `POST /__retours/<page>` (JSON `{ page, envoyeLe, retours: [{ point, titre, choix, commentaire }] }`,
+  200 Ko max) et écrit `.retours/<page>.json` à la racine du dépôt (fichier temporaire puis renommage)
+  plus un historique `<page>-<horodatage>.json` ; `.retours/` est ignoré par git. Tous les points
+  partent, un point sans choix vaut « Actuel ». Hors du serveur de dev, le message propose la copie.
+  Toute future page de choix réutilise le plugin en postant sous son propre nom.
 - Finition (validée par Dylan le 01/11/2026 sur ordinateur et téléphone) :
   - critique Impeccable traitée : import en bouton principal une fois la bibliothèque remplie, avec
     à côté la copie du chemin de DinoExports (D-38)

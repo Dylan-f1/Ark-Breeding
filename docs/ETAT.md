@@ -16,7 +16,9 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - **page de choix temporaire, à supprimer après le choix de Dylan** : `/choix-declinaison` (hors menu,
     noindex), un seul fichier `apps/web/app/routes/choix-declinaison.tsx` + une ligne « TEMPORAIRE » dans
     `apps/web/app/routes.ts`. 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
-    bouton « Copier mes retours » (`1 — B — commentaire`). Elle reprend la page de choix du plan
+    bouton « Copier mes retours » (`1 — B — commentaire`) et, en dev, « Envoyer à Claude » qui écrit
+    tous les points dans `.retours/choix-declinaison.json` (plugin Vite `apps/web/vite-plugins/retours.ts`,
+    serveur de dev seulement, à garder pour les futures pages de choix ; détail dans DESIGN.md). Elle reprend la page de choix du plan
     d'élevage commencée le 14/12/2026 (points 1 à 12, Rex d'exemple pour montrer les alertes) ; les
     points 13 à 37 montrent la bibliothèque, la tribu et les minuteurs du joueur connecté, sinon un
     exemple marqué comme tel ;

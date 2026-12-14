@@ -29,7 +29,7 @@ import {
   type TribeDetail,
   type TribeMember,
 } from "@ark-breeding/core";
-import { ArrowLeft, Copy, Timer, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Copy, Send, Timer, TriangleAlert } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ArkCreatureImage } from "~/components/colors/ark-image";
@@ -3476,6 +3476,8 @@ function EtatsPoints() {
 /* ------------------------------------------------------------------ page */
 
 const STORAGE_KEY = "choix-declinaison-v1";
+/** Nom de la page pour l'envoi direct : `.retours/choix-declinaison.json` (vite-plugins/retours.ts). */
+const PAGE_NAME = "choix-declinaison";
 const POINT_COUNT = 37;
 const SUMMARY: { id: string; page: string; points: [number, string][] }[] = [
   {
@@ -3510,6 +3512,8 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
   const [data, setData] = useState<Record<number, Feedback>>({});
   const [copied, setCopied] = useState<string | null>(null);
+  const [sending, setSending] = useState<"idle" | "busy" | "ok" | "error">("idle");
+  const [sendMsg, setSendMsg] = useState("");
   const [now] = useState(() => Date.now());
 
   // retours gardés dans le navigateur
@@ -3591,6 +3595,44 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
     }
     setCopied(text);
   }
+  const titles = new Map(SUMMARY.flatMap((g) => g.points.map(([n, t]) => [n, `${g.page} · ${t}`] as const)));
+  /** Tous les points, même ceux laissés sur « Actuel », écrits par le serveur de dev dans `.retours/`. */
+  async function sendToClaude() {
+    setSending("busy");
+    setSendMsg("Envoi en cours…");
+    const retours = Array.from({ length: POINT_COUNT }, (_, i) => i + 1).map((n) => ({
+      point: n,
+      titre: titles.get(n) ?? `Point ${n}`,
+      choix: data[n]?.choice ?? "Actuel",
+      commentaire: data[n]?.note?.trim() ?? "",
+    }));
+    try {
+      const res = await fetch(`/__retours/${PAGE_NAME}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page: PAGE_NAME, envoyeLe: new Date().toISOString(), retours }),
+      });
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; erreur?: string } | null;
+      if (res.ok && body?.ok) {
+        setSending("ok");
+        setSendMsg(`Envoyé — Claude a reçu ${retours.length} choix (${lines.length} avec un retour). Dis-lui dans le chat de les appliquer.`);
+      } else if (!body) {
+        setSending("error");
+        setSendMsg("Envoi impossible : cette page n'est pas servie par le serveur de dev (npm run dev). Utilise « Copier mes retours » et colle le texte dans le chat.");
+      } else {
+        setSending("error");
+        setSendMsg(`Envoi refusé par le serveur de dev : ${body.erreur ?? `erreur ${res.status}`}. Utilise « Copier mes retours » en attendant.`);
+      }
+    } catch {
+      setSending("error");
+      setSendMsg("Envoi impossible : le serveur de dev ne répond pas (est-il lancé ?). Utilise « Copier mes retours » et colle le texte dans le chat.");
+    }
+  }
+  const sendButton = (size?: "sm") => (
+    <Button type="button" size={size} disabled={sending === "busy"} aria-busy={sending === "busy"} onClick={() => void sendToClaude()}>
+      <Send aria-hidden /> {sending === "busy" ? "Envoi…" : "Envoyer à Claude"}
+    </Button>
+  );
   const realTimers = !!real && real.timers.length > 0;
 
   return (
@@ -3605,10 +3647,14 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
                   : {lines.length} point{lines.length > 1 ? "s" : ""} sur {POINT_COUNT} avec un retour
                 </span>
               </p>
-              <Button type="button" size="sm" disabled={!lines.length} onClick={() => void copy()}>
+              {sendButton("sm")}
+              <Button type="button" size="sm" variant="outline" disabled={!lines.length} onClick={() => void copy()}>
                 <Copy aria-hidden /> Copier mes retours
               </Button>
             </div>
+            {sending !== "idle" && sending !== "busy" && (
+              <p className={cn("border-t px-4 py-1.5 text-sm md:px-6", sending === "ok" ? "text-clean" : "text-destructive")}>{sendMsg}</p>
+            )}
           </div>
           <main className="space-y-14 px-4 [overflow-wrap:anywhere] py-6 md:px-6">
             <header className="space-y-3">
@@ -3616,7 +3662,8 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
               <p className="max-w-3xl text-muted-foreground">
                 Le thème, les panneaux à coins coupés, les titres étroits et les boutons en contour (D-35) sont déjà appliqués à toutes les pages : la colonne
                 « Actuel » les montre. Ici, seulement ce qui reste à trancher : la mise en page de chaque élément. Coche ton choix, écris ce que tu veux améliorer, puis
-                « Copier mes retours » et colle le texte dans le chat. Tout reste dans ton navigateur.
+                « Envoyer à Claude » : la session Claude reçoit tous les points (ceux sans choix comptent comme « Actuel ») et les applique.
+                « Copier mes retours » reste en secours, à coller dans le chat.
               </p>
               <div className="max-w-3xl space-y-1 border-l-4 border-gold bg-gold/10 px-3 py-2 text-sm">
                 <p>
@@ -3674,7 +3721,8 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
             <section aria-labelledby="retours" className="space-y-3 border-t-2 border-primary pt-4">
               <h2 id="retours" className="text-2xl leading-tight font-semibold [font-stretch:65%]">Mes retours</h2>
               <div className="flex flex-wrap gap-3">
-                <Button type="button" disabled={!lines.length} onClick={() => void copy()}>
+                {sendButton()}
+                <Button type="button" variant="outline" disabled={!lines.length} onClick={() => void copy()}>
                   <Copy aria-hidden /> Copier mes retours
                 </Button>
                 <Button
@@ -3696,6 +3744,9 @@ function Page({ speciesData, real }: { speciesData: SpeciesData; real: Route.Com
                   Tout effacer
                 </Button>
               </div>
+              <p role="status" aria-live="polite" className={cn("max-w-3xl text-sm", sending === "ok" ? "text-clean" : sending === "error" ? "text-destructive" : "text-muted-foreground")}>
+                {sendMsg}
+              </p>
               <label className="block max-w-3xl text-sm">
                 <span className="mb-1 block text-muted-foreground">Texte à coller dans le chat</span>
                 <textarea readOnly rows={Math.max(3, lines.length + 1)} value={copied ?? text} className="w-full border border-input bg-background px-3 py-2 font-mono text-sm" />
