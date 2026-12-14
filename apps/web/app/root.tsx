@@ -74,9 +74,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1 className="text-2xl font-semibold">{message}</h1>
-      <p>{details}</p>
+    <main className="w-full p-4 pt-16 md:px-6 lg:px-8">
+      <h1 className="text-4xl leading-none font-semibold [font-stretch:62%]">{message}</h1>
+      <p className="mt-2 text-muted-foreground">{details}</p>
       {stack && (
         <pre className="w-full overflow-x-auto p-4">
           <code>{stack}</code>

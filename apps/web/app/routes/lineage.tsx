@@ -10,14 +10,14 @@ import {
   type BreedingCandidate,
   type Creature,
 } from "@ark-breeding/core";
-import { ArrowLeft, Timer } from "lucide-react";
+import { Timer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, redirect, useNavigate, useSearchParams, type ShouldRevalidateFunction } from "react-router";
 import { toast } from "sonner";
-import { breedableStats, mutatedLevelsOf, wildPoints } from "~/components/library/species-table";
+import { breedableStats, mutatedLevelsOf, nameOf, wildPoints } from "~/components/library/species-table";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import { ApiError, createTimer, fetchLibrary } from "~/lib/api";
 import { libraryMutations, type MutationInfo } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
@@ -189,20 +189,18 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to={`/bibliotheque?espece=${params.speciesId}`}>
-            <ArrowLeft className="size-4" aria-hidden /> Bibliothèque
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold">Plan d'élevage : {option.label}</h1>
-        <p className="text-sm text-muted-foreground">
-          {species.raw.noGender
-            ? `${candidates.length} créatures disponibles`
-            : `${females} femelle${females > 1 ? "s" : ""} et ${males} mâle${males > 1 ? "s" : ""} disponibles`}
-          {" "}(non stérilisés)
-        </p>
-      </div>
+      <PageHeader
+        back={{ to: `/bibliotheque?espece=${params.speciesId}`, label: "Bibliothèque" }}
+        title={`Plan d'élevage : ${option.label}`}
+        subtitle={
+          <>
+            {species.raw.noGender
+              ? `${candidates.length} créatures disponibles`
+              : `${females} femelle${females > 1 ? "s" : ""} et ${males} mâle${males > 1 ? "s" : ""} disponibles`}{" "}
+            (non stérilisés)
+          </>
+        }
+      />
 
       <div className="space-y-1">
         <Button type="button" size="sm" variant={clean ? "default" : "outline"} aria-pressed={clean} onClick={toggleClean}>
@@ -243,48 +241,57 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
           Il faut au moins une femelle et un mâle disponibles pour proposer un couple.
         </p>
       ) : (
-        <ol className="space-y-4" aria-label="Meilleurs couples">
+        <ol className="grid gap-4 2xl:grid-cols-2" aria-label="Meilleurs couples">
           {plan.pairs.map((pair, i) => {
             const mother = byId.get(pair.motherId)!;
             const father = byId.get(pair.fatherId)!;
             const capped = [mother, father].filter((p) => total(p) >= MUTATION_LIMIT);
             const level = babyLevels(mother, father, pointsOf);
             const mutatedOnly = clean ? level.mutatedOnly.filter((s) => stats.includes(s)) : [];
+            // D-28, as in the Library: green when a parent carries the best value without mutation, amber when it only comes from a mutation
+            const tintOf = (s: number) => {
+              if (!pair.topStats.includes(s)) return null;
+              const holders = [mother, father].filter((p) => (pointsOf(p, s) ?? 0) === pair.bestPoints[s]);
+              return holders.some((p) => mutatedLevelsOf(p, s, counters?.get(p.id)) === 0) ? "clean" : "mut";
+            };
             return (
               <li key={`${pair.motherId}-${pair.fatherId}`}>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-muted-foreground">#{i + 1}</span>
-                      <span>
-                        <Link to={`/creature/${mother.id}`} className="underline-offset-2 hover:underline">
-                          {mother.name}
-                        </Link>
-                        {species.raw.noGender ? " × " : " ♀ × ♂ "}
-                        <Link to={`/creature/${father.id}`} className="underline-offset-2 hover:underline">
-                          {father.name}
-                        </Link>
-                      </span>
-                      <Badge variant="secondary" className="ml-auto">
-                        Score {percent(pair.score, 0)}
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
+                <Panel
+                  title={
+                    <>
+                      <span className="text-muted-foreground">#{i + 1}</span>{" "}
+                      <Link to={`/creature/${mother.id}`} className="underline-offset-2 hover:underline">
+                        {nameOf(mother)}
+                      </Link>
+                      {species.raw.noGender ? " × " : " ♀ × ♂ "}
+                      <Link to={`/creature/${father.id}`} className="underline-offset-2 hover:underline">
+                        {nameOf(father)}
+                      </Link>
+                    </>
+                  }
+                  actions={<Badge variant="secondary">Score {percent(pair.score, 0)}</Badge>}
+                  bodyClassName="space-y-3"
+                >
                     <ul className="flex flex-wrap gap-2" aria-label="Meilleures valeurs transmissibles">
                       {stats.map((s) => {
-                        const top = pair.topStats.includes(s);
+                        const tint = tintOf(s);
                         return (
                           <li
                             key={s}
                             className={cn(
-                              "rounded-md border px-2 py-1 text-sm tabular-nums",
-                              top && "border-clean/50 bg-clean/15 font-semibold text-clean",
+                              "border px-2 py-1 text-sm tabular-nums",
+                              tint === "clean" && "border-clean/50 bg-clean/15 font-semibold text-clean",
+                              tint === "mut" && "border-mut/50 bg-mut/15 font-semibold text-mut",
                             )}
                             title={`${STAT_NAMES_FR[s]} : ${pair.bestPoints[s]} points (meilleur de la lignée : ${plan.linePoints[s]})`}
                           >
                             {STAT_SHORT_NAMES_FR[s]} {pair.bestPoints[s]}
-                            {top && <span className="sr-only"> (meilleure valeur de la lignée)</span>}
+                            {tint && (
+                              <span className="sr-only">
+                                {" "}
+                                (meilleure valeur de la lignée{tint === "mut" ? ", venue d'une mutation" : ""})
+                              </span>
+                            )}
                           </li>
                         );
                       })}
@@ -322,12 +329,11 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
                     )}
                     {capped.length > 0 && (
                       <p className="text-sm text-destructive">
-                        {capped.map((p) => p.name).join(" et ")} {capped.length > 1 ? "ont" : "a"} atteint {MUTATION_LIMIT} mutations :
+                        {capped.map(nameOf).join(" et ")} {capped.length > 1 ? "ont" : "a"} atteint {MUTATION_LIMIT} mutations :
                         plus de mutation venant de {capped.length > 1 ? "ces parents" : "ce parent"}.
                       </p>
                     )}
-                  </CardContent>
-                </Card>
+                </Panel>
               </li>
             );
           })}

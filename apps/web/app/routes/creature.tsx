@@ -26,7 +26,7 @@ import { ExtractionChoices, useExtractionChoices } from "~/components/library/ex
 import { PedigreeTree } from "~/components/library/pedigree-tree";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Gauge, Panel, PageTitle } from "~/components/layout/page";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
@@ -96,26 +96,20 @@ export default function CreaturePage({ loaderData }: Route.ComponentProps) {
           </Link>
         </Button>
         <CreatureName name={creature.name} onSave={(name) => save({ name }, `Renommé en « ${name} ».`)} />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground">
           {species?.label ?? creature.speciesId} · {SEX_LABELS[creature.sex]} · niveau {creature.level} ·{" "}
           {KIND_LABELS[creature.kind]}
           {creature.tamingEffectiveness !== null && ` (efficacité ${percent(creature.tamingEffectiveness)})`}
           {creature.kind === "bred" && ` (imprégnation ${percent(creature.imprintingBonus)})`}
           {creature.neutered && " · stérilisé"}
         </p>
-        <Button asChild variant="outline" size="sm">
+        <Button asChild size="sm" className="mt-2">
           <Link to={`/lignee/${creature.speciesId}`}>Plan d'élevage de la lignée</Link>
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Stats</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
+        <Panel title="Stats" className="self-start" bodyClassName="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -148,8 +142,7 @@ export default function CreaturePage({ loaderData }: Route.ComponentProps) {
                 Plusieurs combinaisons de niveaux étaient possibles : la plus probable est affichée.
               </p>
             )}
-          </CardContent>
-        </Card>
+          </Panel>
 
         <div className="space-y-6">
           {speciesData && species && (
@@ -200,13 +193,7 @@ export default function CreaturePage({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Arbre généalogique</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <Panel title="Arbre généalogique" bodyClassName="space-y-4">
           <PedigreeTree creature={creature} creatures={creatures} />
           {children.length > 0 && (
             <p className="text-sm">
@@ -221,8 +208,7 @@ export default function CreaturePage({ loaderData }: Route.ComponentProps) {
               ))}
             </p>
           )}
-        </CardContent>
-      </Card>
+        </Panel>
     </div>
   );
 }
@@ -233,8 +219,8 @@ function CreatureName({ name, onSave }: { name: string; onSave(name: string): Pr
   const [text, setText] = useState(name);
   if (!editing)
     return (
-      <div className="flex items-center gap-2">
-        <h1 className="text-2xl font-semibold">{name}</h1>
+      <div className="flex min-w-0 items-center gap-2">
+        <PageTitle className="min-w-0">{name.trim() || "Sans nom"}</PageTitle>
         <Button
           variant="ghost"
           size="icon"
@@ -300,18 +286,12 @@ function ColorsCard({
   if (!regions.length) return null;
   const known = creature.colors.some((id) => id > 0);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Couleurs</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Panel title="Couleurs" bodyClassName="space-y-4">
         {known ? (
           <>
             <ArkCreatureImage speciesName={speciesName} regions={regions} className="mx-auto" />
             {mutated.length > 0 && (
-              <p className="rounded-md border border-mut/40 bg-mut/10 p-3 text-sm">
+              <p className="border-l-2 border-mut bg-mut/10 p-3 text-sm">
                 Mutation de couleur d'après ses parents :{" "}
                 {regions
                   .filter((r) => mutated.includes(r.index))
@@ -327,8 +307,7 @@ function ColorsCard({
             Couleurs inconnues : elles viennent du fichier d'export du jeu. Importe ce dino depuis DinoExports pour les voir.
           </p>
         )}
-      </CardContent>
-    </Card>
+      </Panel>
   );
 }
 
@@ -392,19 +371,12 @@ function ExtractionCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Niveaux à vérifier</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
+    <Panel title="Niveaux à vérifier" bodyClassName="space-y-3">
         <ExtractionChoices result={result} picked={choices.picked} onPick={choices.pick} onReset={choices.reset} />
         <Button size="sm" disabled={saving} onClick={() => void confirm()}>
           {saving ? "Enregistrement…" : "Valider cette répartition"}
         </Button>
-      </CardContent>
-    </Card>
+      </Panel>
   );
 }
 
@@ -434,15 +406,9 @@ function MutationsCard({
   const changed = mother !== String(creature.mutationsMother) || father !== String(creature.mutationsFather);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Mutations</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Panel title="Mutations" bodyClassName="space-y-4">
         {info.mutations.length > 0 && (
-          <p className="rounded-md border border-mut/40 bg-mut/10 p-3 text-sm">
+          <p className="border-l-2 border-mut bg-mut/10 p-3 text-sm">
             Mutation repérée d'après ses parents : {info.mutations.map(describeMutation).join(", ")}.
           </p>
         )}
@@ -467,12 +433,7 @@ function MutationsCard({
                 className="w-20 text-right tabular-nums"
               />
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div
-                className={cn("h-full", side.value >= MUTATION_LIMIT ? "bg-destructive" : "bg-primary")}
-                style={{ width: `${Math.min(100, (side.value / MUTATION_LIMIT) * 100)}%` }}
-              />
-            </div>
+            <Gauge value={side.value / MUTATION_LIMIT} tone={side.value >= MUTATION_LIMIT ? "danger" : "primary"} />
             {side.value >= MUTATION_LIMIT && (
               <p role="alert" className="flex items-center gap-1 text-sm text-destructive">
                 <TriangleAlert className="size-4" aria-hidden /> {side.value} mutations : limite de {MUTATION_LIMIT} atteinte de ce côté.
@@ -498,8 +459,7 @@ function MutationsCard({
             Enregistrer
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </Panel>
   );
 }
 
@@ -520,15 +480,9 @@ function ParentsCard(props: {
   ] as const;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Parents</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Panel title="Parents" bodyClassName="space-y-4">
         {props.suggestions.length > 0 && (
-          <div className="space-y-2 rounded-md border border-primary/40 bg-primary/10 p-3">
+          <div className="space-y-2 border-l-2 border-primary bg-primary/10 p-3">
             <p className="text-sm">
               {props.suggestions.length === 1 ? "Parents probables" : "Couples possibles"} d'après ses stats :
             </p>
@@ -582,7 +536,6 @@ function ParentsCard(props: {
             </div>
           );
         })}
-      </CardContent>
-    </Card>
+      </Panel>
   );
 }

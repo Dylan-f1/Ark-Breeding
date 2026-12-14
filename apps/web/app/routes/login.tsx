@@ -1,12 +1,6 @@
 import { redirect, useSearchParams } from "react-router";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import { DISCORD_LOGIN_URL, fetchCurrentUser } from "~/lib/api";
 import type { Route } from "./+types/login";
 
@@ -24,31 +18,22 @@ export default function Login() {
   const error = params.get("erreur");
 
   return (
-    <div className="mx-auto max-w-sm">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h1>Connexion</h1>
-          </CardTitle>
-          <CardDescription>
-            Connecte-toi pour retrouver ta bibliothèque et celle de ta tribu.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="space-y-6">
+      <PageHeader title="Connexion" subtitle="Connecte-toi pour retrouver ta bibliothèque et celle de ta tribu." />
+      <Panel bodyClassName="space-y-4 py-4">
           {error && (
             <p role="alert" className="text-sm text-destructive">
               La connexion avec Discord a échoué. Réessaie.
             </p>
           )}
           {/* Plain link: the API answers with a redirect to Discord, not JSON. */}
-          <Button asChild className="w-full">
+          <Button asChild className="w-full sm:w-auto">
             <a href={DISCORD_LOGIN_URL}>Se connecter avec Discord</a>
           </Button>
           <p className="text-xs text-muted-foreground">
             On ne récupère que ton pseudo et ton avatar Discord, jamais ton email.
           </p>
-        </CardContent>
-      </Card>
+      </Panel>
     </div>
   );
 }

@@ -17,7 +17,7 @@ import { useMemo, useState } from "react";
 import { Link, redirect, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
@@ -160,15 +160,14 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <form onSubmit={save} className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Ajouter une créature</h1>
-        <p className="text-sm text-muted-foreground">
-          Recopie les valeurs affichées dans l'inventaire du dino. Les niveaux se calculent pendant que tu tapes.
-        </p>
-      </div>
+    <form onSubmit={save} className="space-y-6">
+      <PageHeader
+        back={{ to: "/bibliotheque", label: "Bibliothèque" }}
+        title="Ajouter une créature"
+        subtitle="Recopie les valeurs affichées dans l'inventaire du dino. Les niveaux se calculent pendant que tu tapes."
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="space-y-1 sm:col-span-2">
           <Label htmlFor="espece">Espèce</Label>
           {speciesData ? (
@@ -199,13 +198,7 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
       </div>
 
       {species && (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Stats affichées en jeu</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <Panel title="Stats affichées en jeu" bodyClassName="space-y-3 xl:grid xl:grid-cols-2 xl:gap-x-10 xl:space-y-0 xl:gap-y-3">
             {stats.map((s) => {
               const choice = result?.results[s]?.[result.chosen[s]!];
               const failed = !!result && !result.valid && result.failedStats.includes(s);
@@ -236,7 +229,7 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
                 </div>
               );
             })}
-            <div aria-live="polite" className="pt-2 text-sm">
+            <div aria-live="polite" className="pt-2 text-sm xl:col-span-2">
               {result && !result.valid && (
                 <p className="text-destructive">{result.issues.map((i) => ISSUE_MESSAGES[i]).join(" ")}</p>
               )}
@@ -250,10 +243,11 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
               )}
             </div>
             {result?.valid && (
-              <ExtractionChoices result={result} picked={choices.picked} onPick={choices.pick} onReset={choices.reset} />
+              <div className="xl:col-span-2">
+                <ExtractionChoices result={result} picked={choices.picked} onPick={choices.pick} onReset={choices.reset} />
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </Panel>
       )}
 
       {species && (

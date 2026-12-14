@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import asbLicense from "@ark-breeding/core/data/ASB-LICENSE.txt?raw";
+import { PageHeader } from "~/components/layout/page";
 import type { Route } from "./+types/legal";
 
 export function meta({}: Route.MetaArgs) {
@@ -8,11 +9,11 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Legal() {
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
-      <h1 className="text-2xl font-semibold">Mentions légales et crédits</h1>
+    <article className="grid gap-x-10 gap-y-8 lg:grid-cols-2 2xl:grid-cols-3">
+      <PageHeader title="Mentions légales et crédits" className="col-span-full" />
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Site non officiel</h2>
+        <h2 className="text-2xl font-semibold [font-stretch:65%]">Site non officiel</h2>
         <p>
           Ark-breeding est un site de fans, sans lien avec Studio Wildcard ni Snail Games. ARK: Survival
           Ascended et ARK: Survival Evolved sont des marques de leurs propriétaires respectifs.
@@ -20,7 +21,7 @@ export default function Legal() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Éditeur et hébergement</h2>
+        <h2 className="text-2xl font-semibold [font-stretch:65%]">Éditeur et hébergement</h2>
         <p>
           Projet personnel open source :{" "}
           <a className="underline underline-offset-2" href="https://github.com/Dylan-f1/Ark-Breeding" rel="noreferrer" target="_blank">
@@ -32,7 +33,7 @@ export default function Legal() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Données personnelles</h2>
+        <h2 className="text-2xl font-semibold [font-stretch:65%]">Données personnelles</h2>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             À la connexion avec Discord, on enregistre uniquement ton identifiant, ton pseudo et ton avatar
@@ -51,8 +52,8 @@ export default function Legal() {
         </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Crédits</h2>
+      <section className="col-span-full space-y-2 [&>p]:max-w-[80ch]">
+        <h2 className="text-2xl font-semibold [font-stretch:65%]">Crédits</h2>
         <p>
           Les valeurs de stats des créatures et l'algorithme d'extraction des niveaux sont repris d'
           <a className="underline underline-offset-2" href="https://github.com/cadon/ARKStatsExtractor" rel="noreferrer" target="_blank">
@@ -68,7 +69,7 @@ export default function Legal() {
           </a>
           . La licence ci-dessous les couvre.
         </p>
-        <pre className="overflow-x-auto rounded-md border bg-muted p-4 text-xs whitespace-pre-wrap">{asbLicense}</pre>
+        <pre className="overflow-x-auto border bg-card p-4 text-xs whitespace-pre-wrap">{asbLicense}</pre>
         <p>
           Les images des créatures, coloriées région par région comme dans ASB, viennent de{" "}
           <a className="underline underline-offset-2" href="https://github.com/arkutils/species-images" rel="noreferrer" target="_blank">

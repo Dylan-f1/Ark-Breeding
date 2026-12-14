@@ -1,8 +1,7 @@
 import { buildCatalog } from "@ark-breeding/core";
-import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import { SITE_URL } from "~/lib/site";
 import { formatDuration, formatStat, speciesPageData } from "~/lib/species-page";
@@ -45,20 +44,20 @@ export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
   const { breeding } = species;
   return (
     <article className="space-y-6">
-      <div className="space-y-2">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to="/especes">
-            <ArrowLeft className="size-4" aria-hidden /> Toutes les espèces
-          </Link>
-        </Button>
-        <h1 className="text-3xl font-semibold">{species.label}</h1>
-        <p className="text-muted-foreground">
-          Stats et élevage dans ARK Survival Ascended
-          {species.origin && ` · ${species.origin}`}
-          {species.flyer && " · Volant"}
-          {species.noGender && " · Sans sexe"}
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
+      <div className="space-y-3">
+        <PageHeader
+          back={{ to: "/especes", label: "Toutes les espèces" }}
+          title={species.label}
+          subtitle={
+            <>
+              Stats et élevage dans ARK Survival Ascended
+              {species.origin && ` · ${species.origin}`}
+              {species.flyer && " · Volant"}
+              {species.noGender && " · Sans sexe"}
+            </>
+          }
+        />
+        <div className="flex flex-wrap gap-2">
           <Button asChild>
             <Link to={`/bibliotheque/ajouter?espece=${encodeURIComponent(species.id)}`}>Ajouter à mon élevage</Link>
           </Button>
@@ -69,13 +68,7 @@ export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Stats de base</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Panel title="Stats de base">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -103,17 +96,10 @@ export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
             <p className="mt-2 text-xs text-muted-foreground">
               Aux taux officiels. Niveau domestique : créature apprivoisée à 100 % d'efficacité.
             </p>
-          </CardContent>
-        </Card>
+          </Panel>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>Élevage</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Panel title="Élevage">
               {breeding ? (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                   <dt className="text-muted-foreground">{breeding.birth.kind === "egg" ? "Incubation" : "Gestation"}</dt>
@@ -137,17 +123,10 @@ export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
                 <p className="text-sm text-muted-foreground">Cette créature ne se reproduit pas.</p>
               )}
               <p className="mt-3 text-xs text-muted-foreground">Aux taux officiels (x1).</p>
-            </CardContent>
-          </Card>
+            </Panel>
 
           {species.colorRegions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <h2>Régions de couleur</h2>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+            <Panel title="Régions de couleur">
                 <ul className="space-y-1 text-sm">
                   {species.colorRegions.map((r) => (
                     <li key={r.index}>
@@ -155,8 +134,7 @@ export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-            </Card>
+              </Panel>
           )}
         </div>
       </div>

@@ -7,7 +7,7 @@ import { ServerSettingsForm } from "~/components/tribe/server-settings-form";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,15 +74,17 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
     run(() => transferTribe(m.userId), `${m.displayName} est maintenant propriétaire.`, "Le transfert a échoué.");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{tribe.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          {tribe.members.length} membre{tribe.members.length > 1 ? "s" : ""} · {tribe.creatureCount} créature
-          {tribe.creatureCount > 1 ? "s" : ""}
-          {tribe.isOwner && " · tu es propriétaire"}
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={tribe.name}
+        subtitle={
+          <>
+            {tribe.members.length} membre{tribe.members.length > 1 ? "s" : ""} · {tribe.creatureCount} créature
+            {tribe.creatureCount > 1 ? "s" : ""}
+            {tribe.isOwner && " · tu es propriétaire"}
+          </>
+        }
+      />
 
       {tribe.isOwner && (
         <form
@@ -103,14 +105,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
       )}
 
       {/* EF-04 / EF-25 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Inviter des joueurs</h2>
-          </CardTitle>
-          <CardDescription>Partage ce lien dans le Discord de ta tribu. Il est valable 7 jours.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <Panel title="Inviter des joueurs" description="Partage ce lien dans le Discord de ta tribu. Il est valable 7 jours." bodyClassName="space-y-3">
           {inviteUrl ? (
             <>
               <div className="flex gap-2">
@@ -143,16 +138,9 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
               <RefreshCw className="size-4" aria-hidden /> {inviteUrl ? "Régénérer le lien" : "Générer un nouveau lien"}
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </Panel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Membres</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Panel title="Membres">
           <ul className="divide-y">
             {tribe.members.map((m) => (
               <li key={m.userId} className="flex items-center gap-3 py-2">
@@ -160,8 +148,8 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
                   {m.avatarUrl && <AvatarImage src={m.avatarUrl} alt="" />}
                   <AvatarFallback>{m.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1">
-                  <p className="font-medium">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium break-words">
                     {m.displayName}
                     {m.userId === user.id && <span className="text-muted-foreground"> (toi)</span>}
                   </p>
@@ -190,32 +178,14 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </Panel>
 
       {/* EF-05 */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Réglages du serveur</h2>
-          </CardTitle>
-          <CardDescription>
-            Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les
-            sinon l'extraction échoue.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <Panel title="Réglages du serveur" description="Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les sinon l'extraction échoue.">
           <ServerSettingsForm key={`${tribe.server?.id ?? ""}-${JSON.stringify(tribe.settings)}`} tribe={tribe} onSaved={refresh} />
-        </CardContent>
-      </Card>
+        </Panel>
 
-      <Card className="border-destructive/50">
-        <CardHeader>
-          <CardTitle>
-            <h2>Zone sensible</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+      <Panel title="Zone sensible" tone="danger" bodyClassName="space-y-3">
           {tribe.isOwner ? (
             <form
               className="space-y-2"
@@ -230,7 +200,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
                   .catch(() => toast.error("La suppression a échoué."));
               }}
             >
-              <Label htmlFor="confirmer">
+              <Label htmlFor="confirmer" className="block [overflow-wrap:anywhere]">
                 Supprimer la tribu et ses {tribe.creatureCount} créatures. Tape « {tribe.name} » pour confirmer.
               </Label>
               <div className="flex gap-2">
@@ -261,8 +231,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
               Quitter la tribu
             </Button>
           )}
-        </CardContent>
-      </Card>
+        </Panel>
     </div>
   );
 }

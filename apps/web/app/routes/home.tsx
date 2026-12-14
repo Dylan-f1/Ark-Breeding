@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { Panel } from "~/components/layout/page";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
@@ -37,7 +37,7 @@ export default function Home() {
   return (
     <div className="space-y-12">
       <section className="space-y-4 py-8 text-center">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="text-4xl leading-none font-semibold [font-stretch:62%] sm:text-6xl">
           L'élevage ARK, sans prise de tête
         </h1>
         <p className="mx-auto max-w-2xl text-muted-foreground">
@@ -51,12 +51,9 @@ export default function Home() {
 
       <section aria-label="Fonctionnalités" className="grid gap-4 sm:grid-cols-2">
         {features.map((f) => (
-          <Card key={f.title}>
-            <CardHeader>
-              <CardTitle>{f.title}</CardTitle>
-              <CardDescription>{f.description}</CardDescription>
-            </CardHeader>
-          </Card>
+          <Panel key={f.title} title={f.title}>
+            <p className="text-muted-foreground">{f.description}</p>
+          </Panel>
         ))}
       </section>
     </div>

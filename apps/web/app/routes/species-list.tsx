@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { PageHeader } from "~/components/layout/page";
 import { SITE_URL } from "~/lib/site";
 import type { Route } from "./+types/species-list";
 
@@ -29,10 +30,7 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
   const shown = loaderData.species.filter((s) => !q || s.label.toLocaleLowerCase("fr").includes(q));
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Espèces d'ARK Survival Ascended</h1>
-        <p className="text-muted-foreground">{DESCRIPTION}</p>
-      </div>
+      <PageHeader title="Espèces d'ARK Survival Ascended" subtitle={DESCRIPTION} />
       <div className="max-w-sm space-y-1">
         <Label htmlFor="recherche-espece">Rechercher une espèce</Label>
         <Input
@@ -46,10 +44,10 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {shown.length} espèce{shown.length > 1 ? "s" : ""}
       </p>
-      <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-7">
         {shown.map((s) => (
           <li key={s.slug}>
-            <Link to={`/especes/${s.slug}`} className="block rounded-md border px-3 py-2 text-sm hover:bg-accent">
+            <Link to={`/especes/${s.slug}`} className="block border bg-card px-3 py-2 text-sm break-words hover:border-primary hover:bg-panel-2">
               {s.label}
             </Link>
           </li>
