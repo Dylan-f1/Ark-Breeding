@@ -5,6 +5,26 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
+- **Déclinaison du design D-35 à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`,
+  non commitée)** :
+  - appliqué directement (déjà tranché) : panneaux à coins coupés et titres étroits partout
+    (`components/layout/page.tsx` : `PageHeader`, `Panel`, `Gauge`), cartes shadcn retirées des pages,
+    jauges plates, vert/ambre D-28 sur le plan d'élevage, noms longs qui passent à la ligne ;
+  - **pleine largeur partout** (demande de Dylan du 14/12/2026) : largeurs maximales retirées de la
+    coquille, du pied de page, de la page d'erreur et de chaque page ; vérifié à 360, 375, 768, 1440,
+    1920 et 2560 px sans défilement horizontal ;
+  - **page de choix temporaire, à supprimer après le choix de Dylan** : `/choix-declinaison` (hors menu,
+    noindex), un seul fichier `apps/web/app/routes/choix-declinaison.tsx` + une ligne « TEMPORAIRE » dans
+    `apps/web/app/routes.ts`. 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
+    bouton « Copier mes retours » (`1 — B — commentaire`). Elle reprend la page de choix du plan
+    d'élevage commencée le 14/12/2026 (points 1 à 12, Rex d'exemple pour montrer les alertes) ; les
+    points 13 à 37 montrent la bibliothèque, la tribu et les minuteurs du joueur connecté, sinon un
+    exemple marqué comme tel ;
+  - vérifié : typecheck, 85 tests, build, captures 375/768/1440 sans débordement ; e2e : 54/54 avec
+    des connexions non réutilisées, mais `npm run test:e2e` tel quel coupe (ECONNRESET) après un
+    `wrangler d1 execute` : le fetch de Node 24 réutilise une connexion que workerd a fermée après
+    ~10 s d'inactivité (reproduit hors du test). À corriger dans le test, branche `fix/` à part.
+
 - **Objectif en cours** : calculateur d'apprivoisement « notre Dododex » (EF-29, D-41), **en production** :
   première version le 12/12/2026 (PR #48, #49 pour le CDC v1.23, #50), refonte de la page le 13/12/2026 (PR #51 et #52). Le
   CDC v1.23 (EF-29, D-41) est sur main. Contenu livré, d'après la spec de `docs/DODODEX.md` :
@@ -77,8 +97,8 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export JSON/CSV, multilingue).
-- **Prochaine action** : décliner la direction C aux autres pages (fiche d'un dino, plan
-  d'élevage, minuteurs, tribu, espèces), une page à la fois avec Dylan. Tester sur un vrai
+- **Prochaine action** : Dylan remplit la page de choix `/choix-declinaison` (37 points) et colle
+  ses retours ; appliquer ses choix page par page, puis supprimer la page de choix. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
   pages espèces publiques. Sans image : Astral Mammoth, Astral Rock Drake, Cat, Dire Polar Bear,
   Kirayli, Scorpion, Unicorn.
@@ -100,6 +120,6 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Design
 
-Pas encore de doc design : la refonte globale est à faire. Le site garde pour l'instant le thème
-shadcn par défaut. Avant la refonte, appliquer `~/.claude/studio/ANTI_IA.md` (références réelles,
-2–3 directions, choix de Dylan).
+Doc design : `docs/DESIGN.md`. Direction « Console de tribu » (D-35) en production sur la Bibliothèque
+et `/apprivoiser` ; thème, panneaux et titres déclinés à toutes les pages le 14/12/2026 ; la mise en
+page de chaque page attend les choix de Dylan sur `/choix-declinaison` (à supprimer ensuite).

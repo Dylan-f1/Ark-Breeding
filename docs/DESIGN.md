@@ -3,7 +3,7 @@
 Doc design du site : concept, références, typo, palette, signature. Les décisions datées vont au
 cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qui est proposé.
 
-## Où on en est (01/11/2026)
+## Où on en est (14/12/2026)
 
 **Direction C appliquée au vrai site** (branche `feature/refonte-design`), page clé : la Bibliothèque.
 
@@ -29,8 +29,32 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
     pas de marque pour un dino seul ;
   - couleurs en colonne ;
   - plus de liste des espèces sans dino en bas de page (D-36) : filtre Espèce et « Ajouter à la main ».
-- Les autres pages prennent le thème, la police et les boutons, sans refonte de leur mise en page
-  (déclinaison à faire).
+- Déclinaison à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`), ce qui
+  était déjà tranché par D-35 :
+  - pièces communes dans `components/layout/page.tsx` : `PageHeader` (lien de retour, titre étroit
+    `text-4xl` à 62 %, ligne grise, actions à droite, comme la Bibliothèque), `Panel` (coins coupés,
+    bandeau `panel-2` à filet cyan, filet rouge pour les zones sensibles), `Gauge` (jauge plate) ;
+  - les cartes shadcn (arrondies, ombrées) sont remplacées par `Panel` sur la fiche d'un dino, le plan
+    d'élevage, les minuteurs, la tribu, l'ajout à la main, la fiche espèce, l'accueil, la connexion,
+    l'invitation et le compte ; titres étroits aussi sur la liste des espèces, les mentions légales
+    et la page d'erreur ; pied de page aligné sur le contenu (`max-w-7xl`) ;
+  - plan d'élevage : la case des valeurs transmissibles suit D-28 (vert si un parent porte la valeur
+    sans mutation, ambre si elle ne vient que d'une mutation), comme la Bibliothèque ;
+  - noms longs : titres et noms passent à la ligne au lieu de déborder ; dino sans nom affiché « Sans nom ».
+  - **Pleine largeur (décision de Dylan, 14/12/2026 : « prends tout l'écran »)** : aucune page n'est
+    bornée en largeur ; le contenu occupe toute la place à côté de la barre latérale, à toutes les
+    tailles d'écran. Plus de `max-w-*`, `container` ou `mx-auto` sur la coquille ni sur les pages ; les
+    pages remplissent la place par des grilles (mentions légales en 2 à 3 colonnes, minuteurs jusqu'à
+    4 colonnes, couples du plan d'élevage sur 2 colonnes en très grand écran, saisie des stats sur
+    2 colonnes). Seule exception : un paragraphe de texte courant peut garder une ligne lisible
+    (`max-w-[80ch]` sur les paragraphes des crédits), pas sa page ni son panneau.
+  - Vérifié à 375, 768 et 1440 px sur 16 adresses (données de Batdark copiées en local) : aucun
+    défilement horizontal, console sans erreur hors le 404 attendu d'une invitation inexistante.
+- **Mise en page de chaque page : à trancher par Dylan** sur la page de choix temporaire
+  `/choix-declinaison` (37 points : plan d'élevage 1-12, fiche 13-17, minuteurs 18-20, tribu 21-24,
+  ajout 25-26, espèces 27-29, accueil 30-32, connexion/invitation/compte/mentions 33-36, 404 et
+  chargement 37). L'accueil garde pour l'instant le schéma banni par ANTI_IA (titre centré, bouton,
+  cartes) : c'est le point 30.
 - Finition (validée par Dylan le 01/11/2026 sur ordinateur et téléphone) :
   - critique Impeccable traitée : import en bouton principal une fois la bibliothèque remplie, avec
     à côté la copie du chemin de DinoExports (D-38)
@@ -74,7 +98,7 @@ Note 20/40, rapport dans `.impeccable/critique/`. Corrigé dans la maquette :
 - **Signal des meilleures** : aucune marque quand l'espèce n'a qu'un dino ; pas de fond teinté quand plus de la moitié de la lignée partage la valeur (chiffre vert seul).
 - **Plus proche du parfait** : étoile dorée dessinée (plus de caractère ★) avec le score écrit (« 4/6 ») ; ligne « Plus proche du parfait : nom, 4/6 » dans l'en-tête de l'espèce ; ces dinos passent en tête de leur lignée.
 - **Noms identiques** : le nom est l'en-tête de sa ligne, les cases à cocher annoncent sexe et niveau, la liste des meilleures dit « 11 dinos » sur une égalité et renvoie à la ligne quand il n'y en a qu'un.
-- **Tablette et mobile** : case et nom fixés à gauche quand le tableau défile ; menu en icônes seules de 721 à 1024 px ; barre d onglets en bas sous 720 px ; compteurs retirés sur mobile ; champs à 16 px (pas de zoom sur iPhone).
+- **Tablette et mobile** : case et nom fixés à gauche quand le tableau défile ; menu en icônes seules de 768 à 1023 px ; barre d'onglets en bas sous 768 px (corrigé le 14/12/2026 d'après le code) ; compteurs retirés sur mobile ; champs à 16 px (pas de zoom sur iPhone).
 
 Reste (P2, plus tard) : bandeau d'import en simple bouton, contour des champs à 3:1, placeholder à 4,5:1, cases de 24 px, lien d'évitement, légende du tableau.
 
