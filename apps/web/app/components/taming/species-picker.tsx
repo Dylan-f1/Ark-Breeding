@@ -9,7 +9,11 @@ export interface SpeciesOption {
   imageName: string;
   /** Species with no figure here (no data, or a method other than KO or feeding). */
   unavailable: boolean;
+  /** No calculation, but taming steps written from the wiki (D-42). */
+  steps?: boolean;
 }
+
+const STEPS_TITLE = "Autre méthode : étapes à suivre";
 
 const RECENT_KEY = "ark-taming-recent";
 const RECENT_MAX = 5;
@@ -55,14 +59,16 @@ export function SpeciesPicker({ options, value, onChange }: { options: SpeciesOp
       const hits = options.filter(match).sort((a, b) => Number(fold(b.label).startsWith(q)) - Number(fold(a.label).startsWith(q)) || byName(a, b));
       return [
         { title: "", items: hits.filter((o) => !o.unavailable) },
-        { title: "Sans calcul pour l'instant", items: hits.filter((o) => o.unavailable) },
+        { title: STEPS_TITLE, items: hits.filter((o) => o.steps) },
+        { title: "Sans calcul pour l'instant", items: hits.filter((o) => o.unavailable && !o.steps) },
       ];
     }
-    const recents = recent.map((id) => options.find((o) => o.id === id)).filter((o): o is SpeciesOption => !!o && !o.unavailable);
+    const recents = recent.map((id) => options.find((o) => o.id === id)).filter((o): o is SpeciesOption => !!o && (!o.unavailable || !!o.steps));
     return [
       { title: "Derniers choisis", items: recents },
       { title: "Toutes les espèces", items: options.filter((o) => !o.unavailable).sort(byName) },
-      { title: "Sans calcul pour l'instant", items: options.filter((o) => o.unavailable).sort(byName) },
+      { title: STEPS_TITLE, items: options.filter((o) => o.steps).sort(byName) },
+      { title: "Sans calcul pour l'instant", items: options.filter((o) => o.unavailable && !o.steps).sort(byName) },
     ];
   }, [options, query, recent]);
 
@@ -174,7 +180,7 @@ export function SpeciesPicker({ options, value, onChange }: { options: SpeciesOp
                       >
                         {showImages(g) && <TamingCreature name={o.imageName} className="size-8 shrink-0" />}
                         <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                        {o.unavailable && <span className="shrink-0 text-xs text-muted-foreground">sans calcul</span>}
+                        {o.unavailable && <span className="shrink-0 text-xs text-muted-foreground">{o.steps ? "étapes" : "sans calcul"}</span>}
                       </div>
                     );
                   })}

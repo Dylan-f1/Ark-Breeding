@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ASA_SPECIES } from "./species-data";
 import { buildCatalog } from "./catalog";
+import { speciesIdFromBlueprint } from "./creature";
 import {
   knockoutCounts,
   OFFICIAL_TAMING_RATES,
   tameWithFood,
+  tamingDisplay,
   tamingSupport,
   hasTrustedEffectiveness,
   type TamingSpecies,
 } from "./taming";
-import { DEFAULT_FOODS, findTamingSpecies } from "./taming-data";
+import { DEFAULT_FOODS, TAMING_METHODS, findTamingMethod, findTamingSpecies } from "./taming-data";
 
 const species = (name: string) => {
   const entry = buildCatalog(ASA_SPECIES).find((e) => e.label === name);
@@ -155,9 +157,59 @@ describe("coverage of the catalog", () => {
     }
   });
 
+  it("with the hand-written steps (D-42): 113 calculable, 24 with steps, 2 special, 42 missing", () => {
+    const groups: Record<string, string[]> = { calculable: [], steps: [], special: [], missing: [] };
+    for (const e of entries) groups[tamingDisplay(findTamingSpecies(e.raw.blueprintPath), findTamingMethod(e.id))]!.push(e.label);
+    expect(Object.values(groups).flat()).toHaveLength(entries.length);
+    expect(groups.calculable).toHaveLength(113);
+    expect(groups.steps).toHaveLength(24);
+    // the Astral creatures wait for D-39 (left out of the catalog)
+    expect(groups.special!.sort()).toEqual(["Astral Mammoth", "Astral Rock Drake"]);
+    expect(groups.missing).toHaveLength(42);
+  });
+
+  it("a method wins over ASB's values: Umbra is never computed", () => {
+    const umbra = entries.find((e) => e.label === "Umbra")!;
+    expect(tamingDisplay(findTamingSpecies(umbra.raw.blueprintPath), findTamingMethod(umbra.id))).toBe("steps");
+  });
+
   it("effectiveness is only trusted when the species has an ineffectiveness", () => {
     const acro = entries.find((e) => e.label === "Acrocanthosaurus");
     const s = acro && findTamingSpecies(acro.raw.blueprintPath);
     if (s) expect(hasTrustedEffectiveness(s)).toBe((s.tamingIneffectiveness ?? 0) > 0);
+  });
+});
+
+describe("hand-written taming steps (D-42)", () => {
+  const catalogIds = new Set(buildCatalog(ASA_SPECIES).map((e) => e.id));
+  const asbIds = new Set(ASA_SPECIES.map((s) => speciesIdFromBlueprint(s.blueprintPath)));
+
+  it("each method has its own id", () => {
+    expect(new Set(TAMING_METHODS.map((m) => m.id)).size).toBe(TAMING_METHODS.length);
+  });
+
+  it.each(TAMING_METHODS.map((m) => [m.name, m] as const))("%s: steps, a wiki source and the day it was read", (_, m) => {
+    if (m.kind === "not-tameable") expect(m.steps).toHaveLength(0);
+    else expect(m.steps.length).toBeGreaterThanOrEqual(3);
+    expect(m.summary.length).toBeGreaterThan(10);
+    expect(m.sources.length).toBeGreaterThan(0);
+    for (const s of m.sources) expect(s.url).toMatch(/^https:\/\/ark\.wiki\.gg\/wiki\/[^\s]+$/);
+    expect(m.consulted).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("a species of the catalog, or a new one that ASB does not have yet", () => {
+    for (const m of TAMING_METHODS) {
+      if (m.notInAsb) {
+        expect(asbIds.has(m.id), `${m.name} is in ASB now: move it to the catalog`).toBe(false);
+        expect(m.toConfirm, m.name).toBe(true);
+      } else expect(catalogIds.has(m.id), m.name).toBe(true);
+    }
+  });
+
+  it("the 11 creatures of Dragontopia have their steps", () => {
+    const dragontopia = TAMING_METHODS.filter((m) => m.notInAsb?.dlc === "Dragontopia" || ["Umbra", "Lumina", "Gargantar"].includes(m.name));
+    expect(dragontopia.map((m) => m.name).sort()).toEqual(
+      ["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"],
+    );
   });
 });
