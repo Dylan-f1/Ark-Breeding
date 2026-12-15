@@ -68,6 +68,18 @@ export default function Legal() {
           </a>
           . La licence ci-dessous les couvre.
         </p>
+        <p>
+          Les étapes d'apprivoisement des créatures qui ne se mettent pas KO (œufs à voler, mini-jeux, offrandes, créatures de
+          Dragontopia…) sont écrites avec nos mots d'après les pages du{" "}
+          <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
+            wiki d'ARK
+          </a>{" "}
+          (contributeurs d'ark.wiki.gg), citées sous chaque fiche. Le contenu du wiki est publié sous licence{" "}
+          <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="noreferrer" target="_blank">
+            Creative Commons BY-NC-SA 4.0
+          </a>{" "}
+          ; ces étapes sont partagées sous la même licence, sans usage commercial.
+        </p>
         <pre className="overflow-x-auto rounded-md border bg-muted p-4 text-xs whitespace-pre-wrap">{asbLicense}</pre>
         <p>
           Les images des créatures, coloriées région par région comme dans ASB, viennent de{" "}

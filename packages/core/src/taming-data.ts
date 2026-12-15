@@ -11,3 +11,6 @@ const byBlueprint = new Map((data.species as TamingSpecies[]).map((s) => [s.blue
 export const findTamingSpecies = (blueprintPath: string): TamingSpecies | undefined => byBlueprint.get(blueprintPath);
 
 export const TAMING_DATA_VERSION = { source: data.source, foodVersion: data.foodVersion };
+
+// Hand-written steps for the creatures tamed another way (D-42, ARK wiki, CC BY-NC-SA 4.0).
+export { TAMING_METHODS, findTamingMethod } from "./taming-methods";
