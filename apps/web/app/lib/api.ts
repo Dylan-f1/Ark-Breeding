@@ -136,6 +136,9 @@ export async function saveRecomputedLevels(creatures: LevelsUpdate[], fingerprin
   } while (i < creatures.length);
 }
 
+/** EF-21: a plain link, the server sends the file as a download. */
+export const ACCOUNT_EXPORT_URL = "/api/auth/account/export";
+
 /** EF-20 */
 export const deleteAccount = () =>
   request<void>("/auth/account", { method: "DELETE", body: JSON.stringify({ confirm: ACCOUNT_DELETION_WORD }) });
