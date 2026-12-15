@@ -21,6 +21,41 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   (ni apprivoisables ni reproductibles d'après le wiki) à retirer du catalogue si Dylan le décide ; Veilwyn sans
   données ni étapes alors que Malwyn et Solwyn en dépendent. e2e passés sur un port à part (8797, copie temporaire
   du test : 8787 était pris par un autre agent), avec une relance après deux coupures de connexion inactive.
+- **Nuit du 14/12/2026, sur la même branche (commité le 15/12/2026 : `ab86341`, `76a6fa5`)** : correctif D-28 du plan d'élevage (vert de la meilleure sans mutation
+  gardé quand une mutation la dépasse ; calcul partagé avec la Bibliothèque dans `packages/core`, 3 tests),
+  page Tribu en deux colonnes dès 1280 px et champs bornés (tribu, compte, ajout, parents de la fiche,
+  filtres de la bibliothèque, publication de serveur),
+  frise du point 19 de la page de choix (libellés à côté des barres, plus de texte coupé), corrections
+  d'accessibilité des passes Impeccable / mobile-native / web-design-guidelines (détail dans DESIGN.md).
+  Vérifié : typecheck, 88 tests (un premier passage lancé en même temps que le build a eu 3 échecs,
+  repassés seuls : 88/88), build, e2e tribus 61/61, 15 adresses × 6 largeurs (360 à 2560) sans
+  défilement horizontal ni erreur console (hors 404 attendu d'une invitation inexistante).
+  **À trancher par Dylan** : le compteur « N / M meilleures stats de la lignée » d'un couple suit
+  toujours le maximum de la lignée (mutations comprises), il peut donc annoncer moins de stats que de
+  cases vertes ; le score du plan (EF-12) n'a pas été touché.
+- **Déclinaison du design D-35 à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`)** :
+  - appliqué directement (déjà tranché) : panneaux à coins coupés et titres étroits partout
+    (`components/layout/page.tsx` : `PageHeader`, `Panel`, `Gauge`), cartes shadcn retirées des pages,
+    jauges plates, vert/ambre D-28 sur le plan d'élevage, noms longs qui passent à la ligne ;
+  - **pleine largeur partout** (demande de Dylan du 14/12/2026) : largeurs maximales retirées de la
+    coquille, du pied de page, de la page d'erreur et de chaque page ; vérifié à 360, 375, 768, 1440,
+    1920 et 2560 px sans défilement horizontal ;
+  - **choix de Dylan appliqués le 15/12/2026, page de choix supprimée** (détail dans DESIGN.md) ;
+    vérifié : typecheck, 88 tests, build, pages publiques vues à l'écran (accueil, connexion, espèces,
+    fiche Rex, mentions, 404) sans erreur console. **Pas vérifié** : les pages connectées (plan,
+    fiche, minuteurs, tribu, ajout, compte) à l'écran, faute de session dans le navigateur de
+    Claude, et le rendu téléphone. Commité le 15/12/2026 (`59f7296`).
+    Ancienne page `/choix-declinaison` : 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
+    bouton « Copier mes retours » (`1 — B — commentaire`) et, en dev, « Envoyer à Claude » qui écrit
+    tous les points dans `.retours/choix-declinaison.json` (plugin Vite `apps/web/vite-plugins/retours.ts`,
+    serveur de dev seulement, à garder pour les futures pages de choix ; détail dans DESIGN.md). Elle reprend la page de choix du plan
+    d'élevage commencée le 14/12/2026 (points 1 à 12, Rex d'exemple pour montrer les alertes) ; les
+    points 13 à 37 montrent la bibliothèque, la tribu et les minuteurs du joueur connecté, sinon un
+    exemple marqué comme tel ;
+  - vérifié : typecheck, 85 tests, build, captures 375/768/1440 sans débordement ; e2e : 54/54 avec
+    des connexions non réutilisées, mais `npm run test:e2e` tel quel coupe (ECONNRESET) après un
+    `wrangler d1 execute` : le fetch de Node 24 réutilise une connexion que workerd a fermée après
+    ~10 s d'inactivité (reproduit hors du test). À corriger dans le test, branche `fix/` à part.
 
 - **Objectif en cours** : calculateur d'apprivoisement « notre Dododex » (EF-29, D-41), **en production** :
   première version le 12/12/2026 (PR #48, #49 pour le CDC v1.23, #50), refonte de la page le 13/12/2026 (PR #51 et #52). Le
@@ -103,12 +138,13 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
     (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
     déclinaison du design page par page ;
-  - D-39 (Astral retirés du catalogue, CDC v1.25) : branche `feature/D-39-astral`, PR à valider ;
+  - D-39 (Astral retirés du catalogue, CDC v1.25) : fusionné dans `dev` (PR #60) ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export CSV, multilingue).
-- **Prochaine action** : décliner la direction C aux autres pages (fiche d'un dino, plan
-  d'élevage, minuteurs, tribu, espèces), une page à la fois avec Dylan. Tester sur un vrai
+- **Prochaine action** : fusionner la PR #58 dans `dev` (#56, #57, #59, #60 y sont déjà), puis `dev` → `main` ;
+  Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
+  ordinateur et téléphone. Ensuite : PR du CDC v1.26 pour D-43 (`docs/D-43-separation-asb.md`). Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
   pages espèces publiques. Sans image : Cat, Dire Polar Bear, Kirayli,
   Scorpion, Unicorn.
@@ -130,6 +166,6 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Design
 
-Pas encore de doc design : la refonte globale est à faire. Le site garde pour l'instant le thème
-shadcn par défaut. Avant la refonte, appliquer `~/.claude/studio/ANTI_IA.md` (références réelles,
-2–3 directions, choix de Dylan).
+Doc design : `docs/DESIGN.md`. Direction « Console de tribu » (D-35) en production sur la Bibliothèque
+et `/apprivoiser` ; thème, panneaux et titres déclinés à toutes les pages le 14/12/2026 ; la mise en
+page de chaque page choisie par Dylan le 15/12/2026 et appliquée (page de choix supprimée).

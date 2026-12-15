@@ -107,3 +107,43 @@ export function planBreeding(
   pairs.sort((x, y) => y.score - x.score || y.perfectChance - x.perfectChance || sumPoints(y) - sumPoints(x));
   return { linePoints, pairs: pairs.slice(0, limit), candidateCount: candidates.length };
 }
+
+/** A creature's stat as the line comparison sees it (EF-11, D-28): inheritable points, mutated or not. */
+export interface StatSample {
+  points: number;
+  /** The stat carries at least one mutated level. */
+  mutated: boolean;
+}
+
+/** D-28: best points per stat of a line, without any mutation and, only when higher, with mutations. */
+export interface LineBests {
+  clean: Map<number, number>;
+  mutated: Map<number, number>;
+}
+
+/**
+ * EF-11 / D-28: best points of each stat in a line, twice: among the stats without any mutation (the
+ * "perfect" clean creature) and, only when it beats it, with mutations. A null sample is an unknown
+ * level and counts for nothing. Shared by the Library and the breeding plan.
+ */
+export function lineBests<T>(stats: readonly number[], creatures: readonly T[], sample: (c: T, stat: number) => StatSample | null): LineBests {
+  const clean = new Map<number, number>();
+  const mutated = new Map<number, number>();
+  for (const s of stats)
+    for (const c of creatures) {
+      const v = sample(c, s);
+      if (!v || v.points <= 0) continue;
+      const target = v.mutated ? mutated : clean;
+      if (v.points > (target.get(s) ?? 0)) target.set(s, v.points);
+    }
+  // a mutated stat only counts when it beats the clean one
+  for (const [s, p] of mutated) if (p <= (clean.get(s) ?? 0)) mutated.delete(s);
+  return { clean, mutated };
+}
+
+/** D-28: "clean" (green) when the sample is the best without mutation, "mutated" (amber) when it is the best thanks to a mutation. */
+export function bestMark(bests: LineBests, stat: number, v: StatSample | null): "clean" | "mutated" | null {
+  if (!v || v.points <= 0) return null;
+  if (v.mutated) return bests.mutated.get(stat) === v.points ? "mutated" : null;
+  return bests.clean.get(stat) === v.points ? "clean" : null;
+}

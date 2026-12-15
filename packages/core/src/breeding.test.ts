@@ -188,3 +188,41 @@ describe("D-32 mutations de couleur", () => {
     expect(colorMutations([26, 34, 0, 0, 27, 23], [26, 30, 0, 0, 27, 23], [12, 34, 0, 0, 27, 23])).toEqual([]);
   });
 });
+
+describe("D-28 meilleures sans mutation et avec mutation (bibliothèque et plan d'élevage)", () => {
+  const S2: number[] = [Stat.Health, Stat.MeleeDamage];
+  type D = { id: string; points: number[]; mutated: number[] };
+  const line: D[] = [
+    { id: "Propre", points: [40, 30], mutated: [] },
+    { id: "Muté", points: [44, 28], mutated: [Stat.Health] },
+    { id: "Inconnu", points: [-1, 30], mutated: [] },
+  ];
+  const sample = (c: D, s: number) => {
+    const i = S2.indexOf(s);
+    return c.points[i]! < 0 ? null : { points: c.points[i]!, mutated: c.mutated.includes(s) };
+  };
+
+  it("Given une mutation qui dépasse la meilleure valeur sans mutation, When on cherche les meilleures, Then la meilleure sans mutation reste marquée en vert et la mutée en ambre", async () => {
+    const { lineBests, bestMark } = await import("./breeding");
+    const bests = lineBests(S2, line, sample);
+    expect(bests.clean.get(Stat.Health)).toBe(40);
+    expect(bests.mutated.get(Stat.Health)).toBe(44);
+    expect(bestMark(bests, Stat.Health, { points: 40, mutated: false })).toBe("clean");
+    expect(bestMark(bests, Stat.Health, { points: 44, mutated: true })).toBe("mutated");
+  });
+
+  it("Given une mutation qui ne dépasse pas la meilleure sans mutation, When on cherche les meilleures, Then elle n'est pas marquée", async () => {
+    const { lineBests, bestMark } = await import("./breeding");
+    const bests = lineBests(S2, [...line, { id: "Muté bas", points: [10, 29], mutated: [Stat.MeleeDamage] }], sample);
+    expect(bests.mutated.has(Stat.MeleeDamage)).toBe(false);
+    expect(bestMark(bests, Stat.MeleeDamage, { points: 29, mutated: true })).toBeNull();
+    expect(bestMark(bests, Stat.MeleeDamage, { points: 30, mutated: false })).toBe("clean");
+  });
+
+  it("Given un niveau inconnu, When on cherche les meilleures, Then il ne compte pas et n'est pas marqué", async () => {
+    const { lineBests, bestMark } = await import("./breeding");
+    const bests = lineBests(S2, line, sample);
+    expect(bestMark(bests, Stat.Health, null)).toBeNull();
+    expect(bestMark(bests, Stat.Health, { points: 0, mutated: false })).toBeNull();
+  });
+});

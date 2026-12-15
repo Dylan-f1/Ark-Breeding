@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { PageHeader, Panel } from "~/components/layout/page";
 import { ApiError, DISCORD_LOGIN_URL, fetchCurrentUser, fetchInvite, joinTribe } from "~/lib/api";
 import type { Route } from "./+types/join";
 
@@ -42,19 +42,15 @@ export default function Join({ loaderData, params }: Route.ComponentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h1>{invite ? `Rejoindre « ${invite.tribeName} »` : "Invitation introuvable"}</h1>
-          </CardTitle>
-          {invite && (
-            <CardDescription>
-              {invite.memberCount > 1 ? `${invite.memberCount} membres partagent déjà leur` : "1 membre partage déjà sa"} bibliothèque d'élevage.
-            </CardDescription>
-          )}
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <div className="space-y-6">
+      <PageHeader
+        title={invite ? `Rejoindre « ${invite.tribeName} »` : "Invitation introuvable"}
+        subtitle={
+          invite &&
+          `${invite.memberCount > 1 ? `${invite.memberCount} membres partagent déjà leur` : "1 membre partage déjà sa"} bibliothèque d'élevage.`
+        }
+      />
+      <Panel bodyClassName="space-y-4 py-4">
           {!invite ? (
             <p className="text-sm text-muted-foreground">Ce lien n'existe pas ou a été remplacé. Demande un nouveau lien à ta tribu.</p>
           ) : invite.alreadyMember ? (
@@ -67,22 +63,21 @@ export default function Join({ loaderData, params }: Route.ComponentProps) {
           ) : invite.expired ? (
             <p className="text-sm text-muted-foreground">Ce lien a expiré. Demande au propriétaire de la tribu d'en générer un nouveau.</p>
           ) : user ? (
-            <Button className="w-full" onClick={() => void join()} disabled={busy}>
+            <Button className="w-full sm:w-auto" onClick={() => void join()} disabled={busy}>
               {busy ? "Un instant…" : "Rejoindre la tribu"}
             </Button>
           ) : (
             <>
               <p className="text-sm text-muted-foreground">Connecte-toi pour rejoindre la tribu.</p>
-              <Button asChild className="w-full">
+              <Button asChild className="w-full sm:w-auto">
                 <a href={`${DISCORD_LOGIN_URL}?retour=${encodeURIComponent(`/rejoindre/${params.code}`)}`}>Se connecter avec Discord</a>
               </Button>
             </>
           )}
-          <Button asChild variant="ghost" className="w-full">
+          <Button asChild variant="ghost" className="w-full sm:w-auto">
             <Link to="/">Découvrir Ark-breeding</Link>
           </Button>
-        </CardContent>
-      </Card>
+      </Panel>
     </div>
   );
 }
