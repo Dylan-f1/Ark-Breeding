@@ -6,16 +6,17 @@ import {
   tamedAwake,
   totalTorpor,
   tamingRatesOf,
-  tamingSupport,
+  tamingDisplay,
   type FoodTable,
+  type TamingDisplay,
+  type TamingMethod,
   type TamingRates,
   type TamingSpecies,
-  type TamingSupport,
 } from "@ark-breeding/core";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { foodRows } from "~/components/taming/food-results";
-import { FoodPanel, KoPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
+import { FoodPanel, KoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
 import { MAX_LEVEL, TamingRail } from "~/components/taming/rail";
 import { fetchCurrentTribe } from "~/lib/api";
 import { SITE_URL } from "~/lib/site";
@@ -49,23 +50,31 @@ interface TamingEntry {
   label: string;
   /** ASB display name, which keys the pictures. */
   imageName: string;
-  support: TamingSupport;
+  support: TamingDisplay;
   /** Only for calculable species: the others carry no number at all. */
   data: TamingSpecies | null;
+  /** Steps written from the wiki, for the creatures tamed another way (D-42). */
+  method: TamingMethod | null;
+  /** Public species page (breeding times); null for a creature ASB does not have yet. */
+  slug: string | null;
 }
 
 // D-41: built at compile time (pre-rendered page). Only the catalog's species and, for those that
 // can be computed, their values reach the browser: ~100 kB instead of the 1 MB of ASB files.
 export async function loader() {
-  const [{ ASA_SPECIES }, { DEFAULT_FOODS, findTamingSpecies }] = await Promise.all([
+  const [{ ASA_SPECIES }, { DEFAULT_FOODS, TAMING_METHODS, findTamingMethod, findTamingSpecies }] = await Promise.all([
     import("@ark-breeding/core/species-data"),
     import("@ark-breeding/core/taming-data"),
   ]);
   const species: TamingEntry[] = buildCatalog(ASA_SPECIES).map((e) => {
     const data = findTamingSpecies(e.raw.blueprintPath);
-    const support = data ? tamingSupport(data) : "missing";
-    return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null };
+    const method = findTamingMethod(e.id) ?? null;
+    const support = tamingDisplay(data, method ?? undefined);
+    return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null, method, slug: e.slug };
   });
+  // D-42: creatures out in the game that ASB does not have yet (Dragontopia): steps only
+  for (const m of TAMING_METHODS)
+    if (m.notInAsb) species.push({ id: m.id, label: m.name, imageName: m.name, support: "steps", data: null, method: m, slug: null });
   return { species, foods: DEFAULT_FOODS as FoodTable };
 }
 
@@ -129,7 +138,10 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const data = entry.data;
   const awake = !!data && (tamedAwake(data) || (awakeChoice && !!data.nonViolent));
   const asleep = data && !awake ? secondsUntilWakingUp(data, level, totalTorpor(data, level), rates) : 0;
-  const options = useMemo(() => species.map((s) => ({ id: s.id, label: s.label, imageName: s.imageName, unavailable: s.support !== "calculable" })), [species]);
+  const options = useMemo(
+    () => species.map((s) => ({ id: s.id, label: s.label, imageName: s.imageName, unavailable: s.support !== "calculable", steps: s.support === "steps" })),
+    [species],
+  );
   const rows = useMemo(
     () => (data ? rankRows(foodRows(data, foods, level, rates, { awake, sanguineElixir: elixir })) : []),
     [data, foods, level, rates, awake, elixir],
@@ -187,6 +199,8 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
                 {!awake && <KoPanel counts={counts} torpor={totalTorpor(data, level)} asleep={asleep} zone={zone} aimed={aimed} onAimed={setAimed} />}
               </div>
             </>
+          ) : entry.method ? (
+            <MethodPanel method={entry.method} label={entry.label} imageName={entry.imageName} speciesSlug={entry.slug} />
           ) : (
             <Unavailable special={entry.support === "special"} label={entry.label} imageName={entry.imageName} />
           )}

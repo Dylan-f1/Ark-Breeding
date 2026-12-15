@@ -72,6 +72,53 @@ export function tamingSupport(species: TamingSpecies): TamingSupport {
 }
 
 /**
+ * How a creature is obtained when it is not knocked out and fed (D-42): the steps are written by
+ * hand from the ARK wiki (see `taming-methods.ts`), never computed.
+ */
+export type TamingMethodKind = "egg" | "minigame" | "offering" | "passive" | "altar" | "evolution" | "not-tameable";
+
+export interface TamingMethodSource {
+  /** Page title, shown as the link text. */
+  title: string;
+  url: string;
+}
+
+export interface TamingMethod {
+  /** Species id of the catalog (blueprint class, see speciesIdFromBlueprint). */
+  id: string;
+  /** English name, as in the game, ASB and the wiki. */
+  name: string;
+  kind: TamingMethodKind;
+  /** One sentence: what makes this taming different. */
+  summary: string;
+  /** What to do, in order. Empty only for a creature that cannot be tamed. */
+  steps: string[];
+  /** Traps to avoid. */
+  watchOut?: string[];
+  /** Written from a recent or contradictory wiki page: to check in game before trusting it. */
+  toConfirm: boolean;
+  sources: TamingMethodSource[];
+  /** Day the sources were read (YYYY-MM-DD). */
+  consulted: string;
+  /**
+   * The creature is out in the game but ARK Smart Breeding has no values for it yet: it is shown on
+   * the taming page only, not in the library (no stats to extract, no breeding times).
+   */
+  notInAsb?: { dlc: string; released: string };
+}
+
+/**
+ * What the taming page shows for a species. A hand-written method wins over ASB's values: ASB
+ * marks some mini-game tames (Umbra, Lumina…) as fed awake, which would give wrong numbers.
+ */
+export type TamingDisplay = TamingSupport | "steps";
+
+export function tamingDisplay(species: TamingSpecies | undefined, method: TamingMethod | undefined): TamingDisplay {
+  if (method) return "steps";
+  return species ? tamingSupport(species) : "missing";
+}
+
+/**
  * ASB leaves `tamingIneffectiveness` at 0 for some species that were never measured: the
  * effectiveness would then read 100 % whatever the food, so it is not shown for them.
  */
