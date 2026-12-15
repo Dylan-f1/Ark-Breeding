@@ -27,6 +27,7 @@ import {
   renameTribe,
   transferTribe,
 } from "~/lib/api";
+import { cn } from "~/lib/utils";
 import type { Route } from "./+types/tribe";
 
 export function meta({}: Route.MetaArgs) {
@@ -43,6 +44,13 @@ export async function clientLoader() {
     throw e;
   }
 }
+
+const TABS = [
+  { id: "membres", label: "Membres" },
+  { id: "serveur", label: "Serveur" },
+  { id: "sensible", label: "Zone sensible" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
@@ -69,6 +77,22 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
     window.confirm(`Exclure ${m.displayName} de la tribu ? Il perdra l'accès à la bibliothèque.`) &&
     run(() => excludeMember(m.userId), `${m.displayName} a été exclu.`, "L'exclusion a échoué.");
 
+  const regenerate = () =>
+    (!inviteUrl || window.confirm("L'ancien lien ne fonctionnera plus. Continuer ?")) &&
+    void run(regenerateInvite, "Nouveau lien créé, valable 7 jours.", "Le lien n'a pas pu être régénéré.");
+  const daysLeft = tribe.invite ? Math.max(0, Math.ceil((Date.parse(tribe.invite.expiresAt) - Date.now()) / 86_400_000)) : 0;
+
+  const [tab, setTab] = useState<TabId>("membres");
+  function onTabKey(e: React.KeyboardEvent) {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : null;
+    if (next === null) return;
+    e.preventDefault();
+    const t = TABS[(next + TABS.length) % TABS.length]!;
+    setTab(t.id);
+    document.getElementById(`onglet-${t.id}`)?.focus();
+  }
+
   const transfer = (m: TribeMember) =>
     window.confirm(`Donner la tribu à ${m.displayName} ? Tu redeviendras simple membre.`) &&
     run(() => transferTribe(m.userId), `${m.displayName} est maintenant propriétaire.`, "Le transfert a échoué.");
@@ -86,9 +110,48 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
         }
       />
 
-      {/* Full width (D-35), but no field stretched over the whole screen: from 1280 px the tribe
-          (name, invitation, members, sensitive zone) sits on the left, the server settings on the right */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-rows-[auto_auto_auto_auto_1fr] xl:items-start">
+      {/* D-35, point 23: one big button, the link is pasted in Discord (EF-04, EF-25) */}
+      <div className="max-w-xl space-y-1.5">
+        {inviteUrl ? (
+          <>
+            <Button
+              type="button"
+              className="h-12 w-full text-base"
+              onClick={() =>
+                navigator.clipboard.writeText(inviteUrl).then(
+                  () => toast.success("Lien copié : colle-le dans le Discord de ta tribu."),
+                  () => toast.message("Copie refusée par le navigateur. Voici le lien :", { description: inviteUrl, duration: 20_000 }),
+                )
+              }
+            >
+              <Copy aria-hidden /> Copier le lien d'invitation
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Valable encore {daysLeft} jour{daysLeft > 1 ? "s" : ""} (jusqu'au {dateFr(tribe.invite!.expiresAt)})
+              {tribe.isOwner && (
+                <>
+                  {" · "}
+                  <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={regenerate}>
+                    régénérer
+                  </button>
+                </>
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Le lien d'invitation a expiré.{!tribe.isOwner && " Demande au propriétaire d'en générer un nouveau."}
+            </p>
+            {tribe.isOwner && (
+              <Button type="button" variant="outline" size="sm" onClick={regenerate}>
+                <RefreshCw className="size-4" aria-hidden /> Générer un nouveau lien
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+
       {tribe.isOwner && (
         <form
           className="flex max-w-xl items-end gap-2"
@@ -107,43 +170,31 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
         </form>
       )}
 
-      {/* EF-04 / EF-25 */}
-      <Panel title="Inviter des joueurs" description="Partage ce lien dans le Discord de ta tribu. Il est valable 7 jours." bodyClassName="space-y-3">
-          {inviteUrl ? (
-            <>
-              <div className="flex max-w-2xl gap-2">
-                <Input readOnly value={inviteUrl} aria-label="Lien d'invitation" onFocus={(e) => e.target.select()} />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigator.clipboard.writeText(inviteUrl).then(() => toast.success("Lien copié."))}
-                >
-                  <Copy className="size-4" aria-hidden /> Copier
-                </Button>
-              </div>
-              <p className="text-sm text-muted-foreground">Expire le {dateFr(tribe.invite!.expiresAt)}.</p>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Le lien a expiré.{!tribe.isOwner && " Demande au propriétaire d'en générer un nouveau."}
-            </p>
-          )}
-          {tribe.isOwner && (
-            <Button
+      {/* D-35, point 21: tabs, the invitation stays above them */}
+      <div>
+        <div role="tablist" aria-label="Tribu" className="flex flex-wrap gap-1 border-b border-border" onKeyDown={onTabKey}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              id={`onglet-${t.id}`}
               type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                (!inviteUrl || window.confirm("L'ancien lien ne fonctionnera plus. Continuer ?")) &&
-                void run(regenerateInvite, "Nouveau lien créé, valable 7 jours.", "Le lien n'a pas pu être régénéré.")
-              }
+              role="tab"
+              aria-selected={tab === t.id}
+              aria-controls={`panneau-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                tab === t.id ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
             >
-              <RefreshCw className="size-4" aria-hidden /> {inviteUrl ? "Régénérer le lien" : "Générer un nouveau lien"}
-            </Button>
-          )}
-        </Panel>
-
-      <Panel title="Membres">
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div id={`panneau-${tab}`} role="tabpanel" aria-labelledby={`onglet-${tab}`} className="pt-4">
+      {tab === "membres" && (
+      <Panel title="Membres" className="max-w-4xl">
           <ul className="divide-y">
             {tribe.members.map((m) => (
               <li key={m.userId} className="flex items-center gap-3 py-2">
@@ -182,13 +233,17 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
             ))}
           </ul>
         </Panel>
+      )}
 
       {/* EF-05 */}
-      <Panel className="xl:col-start-2 xl:row-span-5 xl:row-start-1" title="Réglages du serveur" description="Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les sinon l'extraction échoue.">
+      {tab === "serveur" && (
+      <Panel title="Réglages du serveur" description="Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les sinon l'extraction échoue.">
           <ServerSettingsForm key={`${tribe.server?.id ?? ""}-${JSON.stringify(tribe.settings)}`} tribe={tribe} onSaved={refresh} />
         </Panel>
+      )}
 
-      <Panel title="Zone sensible" tone="danger" bodyClassName="space-y-3">
+      {tab === "sensible" && (
+      <Panel title="Zone sensible" tone="danger" className="max-w-3xl" bodyClassName="space-y-3">
           {tribe.isOwner ? (
             <form
               className="space-y-2"
@@ -235,6 +290,8 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
             </Button>
           )}
         </Panel>
+      )}
+        </div>
       </div>
     </div>
   );

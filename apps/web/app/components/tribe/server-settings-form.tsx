@@ -19,7 +19,6 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
-import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
   ApiError,
   deleteServer,
@@ -59,16 +58,12 @@ const TAMING_FIELDS = [
 const toText = (n: number) => String(n).replace(".", ",");
 const parse = (t: string) => Number.parseFloat(t.replace(",", "."));
 
-type Mode = "official" | "shared" | "custom";
-
 /**
  * EF-05 / EF-27 / EF-28: official preset, a server shared by another player, or the tribe's own
  * values (typed or pasted from the ini files, and publishable for others). Any change recomputes
  * the levels of the library.
  */
 export function ServerSettingsForm({ tribe, onSaved }: { tribe: TribeDetail; onSaved(): void }) {
-  const initialMode: Mode = tribe.server ? "shared" : isOfficialSettings(tribe.settings) ? "official" : "custom";
-  const [mode, setMode] = useState<Mode>(initialMode);
   const [draft, setDraft] = useState<ServerSettings>(structuredClone(tribe.settings));
   /** Set when the custom editor edits one of my shared servers instead of the tribe's settings. */
   const [editingServer, setEditingServer] = useState<{ id: string; name: string } | null>(null);
@@ -94,80 +89,100 @@ export function ServerSettingsForm({ tribe, onSaved }: { tribe: TribeDetail; onS
     }
   }
 
+  const valid = serverSettingsSchema.safeParse(draft).success;
+  const usesOfficial = !tribe.server && isOfficialSettings(tribe.settings);
+  // nothing typed or read yet: saving would only detach the tribe from its shared server (EF-27)
+  const unchanged = !editingServer && JSON.stringify(draft) === JSON.stringify(tribe.settings);
+  const step = (n: number, title: string, children: React.ReactNode, id?: string) => (
+    <li id={id} className="grid scroll-mt-4 grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-t border-border pt-3 first:border-t-0 first:pt-0">
+      <span className="text-3xl leading-none font-semibold text-primary [font-stretch:62%]" aria-hidden>
+        {n}
+      </span>
+      <div className="min-w-0 space-y-3">
+        <h3 className="text-lg leading-tight font-semibold [font-stretch:75%]">
+          <span className="sr-only">Étape {n} : </span>
+          {title}
+        </h3>
+        {children}
+      </div>
+    </li>
+  );
+
+  // D-35, point 24: three steps, in the order a player goes through them
   return (
-    <div className="space-y-4">
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        value={mode}
-        onValueChange={(v) => {
-          if (!v) return;
-          setMode(v as Mode);
-          setEditingServer(null);
-        }}
-        className="flex-wrap"
-      >
-        <ToggleGroupItem value="official">Serveur officiel</ToggleGroupItem>
-        <ToggleGroupItem value="shared">Serveur partagé</ToggleGroupItem>
-        <ToggleGroupItem value="custom">Réglages personnalisés</ToggleGroupItem>
-      </ToggleGroup>
-
-      {mode === "official" && (
-        <Button
-          type="button"
-          disabled={busy || (!tribe.server && isOfficialSettings(tribe.settings))}
-          onClick={() => void run(() => saveServerSettings(OFFICIAL_SERVER_SETTINGS), OFFICIAL_SERVER_SETTINGS, "Réglages officiels enregistrés.")}
-        >
-          {busy ? "Enregistrement et recalcul…" : "Utiliser les réglages officiels"}
-        </Button>
+    <ol className="space-y-5">
+      {step(
+        1,
+        "Choisir un serveur partagé",
+        <>
+          <SharedServerPicker
+            tribe={tribe}
+            busy={busy}
+            onFollow={(s) => void run(() => followServer(s.id), s.settings, `Ta tribu suit maintenant « ${s.name} ».`)}
+            onEdit={(s) => {
+              setDraft(structuredClone(s.settings));
+              setEditingServer({ id: s.id, name: s.name });
+              document.getElementById("etape-valeurs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            onRemove={(s) =>
+              window.confirm(`Retirer « ${s.name} » de la liste ? Les tribus qui le suivent gardent une copie de ses réglages.`) &&
+              void run(() => deleteServer(s.id), tribe.settings, `« ${s.name} » a été retiré.`)
+            }
+          />
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+            {usesOfficial ? "Ta tribu utilise les réglages officiels." : "Tu joues sur un serveur officiel ?"}
+            {!usesOfficial && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void run(() => saveServerSettings(OFFICIAL_SERVER_SETTINGS), OFFICIAL_SERVER_SETTINGS, "Réglages officiels enregistrés.")}
+              >
+                {busy ? "Enregistrement et recalcul…" : "Utiliser les réglages officiels"}
+              </Button>
+            )}
+          </p>
+        </>,
       )}
-
-      {mode === "shared" && (
-        <SharedServerPicker
-          tribe={tribe}
-          busy={busy}
-          onFollow={(s) => void run(() => followServer(s.id), s.settings, `Ta tribu suit maintenant « ${s.name} ».`)}
-          onEdit={(s) => {
-            setDraft(structuredClone(s.settings));
-            setEditingServer({ id: s.id, name: s.name });
-            setMode("custom");
-          }}
-          onRemove={(s) =>
-            window.confirm(`Retirer « ${s.name} » de la liste ? Les tribus qui le suivent gardent une copie de ses réglages.`) &&
-            void run(() => deleteServer(s.id), tribe.settings, `« ${s.name} » a été retiré.`)
-          }
-        />
-      )}
-
-      {mode === "custom" && (
-        <div className="space-y-6">
+      {step(2, "Ou coller le Game.ini de ton serveur", <IniReader setDraft={setDraft} />)}
+      {step(
+        3,
+        "Vérifier les valeurs lues",
+        <>
           {editingServer && (
-            <p className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm">
+            <p className="border-l-2 border-primary bg-primary/10 p-3 text-sm">
               Tu modifies le serveur partagé <strong>« {editingServer.name} »</strong> : toutes les tribus qui le suivent
-              recevront ces réglages.
+              recevront ces réglages.{" "}
+              <button type="button" className="underline underline-offset-2" onClick={() => setEditingServer(null)}>
+                Annuler
+              </button>
             </p>
           )}
           <SettingsEditor draft={draft} setDraft={setDraft} />
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              disabled={busy || !serverSettingsSchema.safeParse(draft).success}
-              onClick={() =>
-                editingServer
-                  ? void run(() => updateServer(editingServer.id, { settings: draft }), draft, `Serveur « ${editingServer.name} » mis à jour.`)
-                  : void run(() => saveServerSettings(draft), draft, "Réglages enregistrés.")
-              }
-            >
-              {busy
-                ? "Enregistrement et recalcul…"
-                : editingServer
-                  ? `Enregistrer le serveur « ${editingServer.name} »`
-                  : "Enregistrer pour ma tribu"}
-            </Button>
-          </div>
+          {tribe.server && !editingServer && (
+            <p className="text-sm text-muted-foreground">
+              Ta tribu suit « {tribe.server.name} » : enregistrer ici l'en détache, elle gardera ses propres valeurs.
+            </p>
+          )}
+          <Button
+            type="button"
+            disabled={busy || !valid || unchanged}
+            onClick={() =>
+              editingServer
+                ? void run(() => updateServer(editingServer.id, { settings: draft }), draft, `Serveur « ${editingServer.name} » mis à jour.`)
+                : void run(() => saveServerSettings(draft), draft, "Réglages enregistrés.")
+            }
+          >
+            {busy
+              ? "Enregistrement et recalcul…"
+              : editingServer
+                ? `Enregistrer le serveur « ${editingServer.name} »`
+                : "Enregistrer pour ma tribu"}
+          </Button>
           {!editingServer && (
             <PublishServer
-              disabled={busy || !serverSettingsSchema.safeParse(draft).success}
+              disabled={busy || !valid}
               onPublish={(name) =>
                 void run(
                   async () => {
@@ -180,8 +195,41 @@ export function ServerSettingsForm({ tribe, onSaved }: { tribe: TribeDetail; onS
               }
             />
           )}
-        </div>
+        </>,
+        "etape-valeurs",
       )}
+    </ol>
+  );
+}
+
+/** Step 2: the lines of Game.ini and GameUserSettings.ini, read into the values of step 3. */
+function IniReader({ setDraft }: { setDraft: React.Dispatch<React.SetStateAction<ServerSettings>> }) {
+  const [ini, setIni] = useState("");
+  function readIni() {
+    const { settings: parsed, recognized } = parseServerIni(ini);
+    if (!recognized.length) {
+      toast.error("Aucun réglage d'élevage reconnu dans ce texte.");
+      return;
+    }
+    setDraft(parsed);
+    toast.success(`${recognized.length} réglage(s) lu(s). Vérifie-les à l'étape 3 puis enregistre.`);
+    document.getElementById("etape-valeurs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="ini">Colle les lignes de ton Game.ini et de ton GameUserSettings.ini</Label>
+      <textarea
+        id="ini"
+        value={ini}
+        onChange={(e) => setIni(e.target.value)}
+        rows={5}
+        placeholder={"PerLevelStatsMultiplier_DinoTamed[0]=0.2\nBabyImprintingStatScaleMultiplier=1.0\nOverrideOfficialDifficulty=5.0"}
+        className="w-full max-w-[100ch] border bg-transparent p-3 font-mono text-base md:text-xs"
+      />
+      <Button type="button" variant="outline" size="sm" onClick={readIni} disabled={!ini.trim()}>
+        Lire les réglages
+      </Button>
+      <p className="text-xs text-muted-foreground">Les réglages absents gardent leur valeur officielle, comme sur le serveur.</p>
     </div>
   );
 }
@@ -213,7 +261,7 @@ function SharedServerPicker(props: {
       <Input type="search" className="max-w-md" placeholder="Rechercher un serveur…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher un serveur" />
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {servers.length ? "Aucun serveur ne correspond." : "Aucun serveur partagé pour l'instant. Publie le tien depuis « Réglages personnalisés »."}
+          {servers.length ? "Aucun serveur ne correspond." : "Aucun serveur partagé pour l'instant. Publie le tien à l’étape 3."}
         </p>
       ) : (
         <ul className="divide-y rounded-md border">
@@ -268,7 +316,7 @@ function PublishServer({ disabled, onPublish }: { disabled: boolean; onPublish(n
     >
       <Label htmlFor="nom-serveur">Tu es admin d'un serveur ? Publie ces réglages sous son nom</Label>
       <p className="text-xs text-muted-foreground">
-        Les autres joueurs le choisiront dans « Serveur partagé » sans rien coller. Toi seul pourras le modifier.
+        Les autres joueurs le choisiront à l'étape 1 sans rien coller. Toi seul pourras le modifier.
       </p>
       <div className="flex max-w-xl gap-2">
         <Input id="nom-serveur" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="ex. Les ailes Faucheuses PvE #1" />
@@ -281,7 +329,6 @@ function PublishServer({ disabled, onPublish }: { disabled: boolean; onPublish(n
 }
 
 function SettingsEditor({ draft, setDraft }: { draft: ServerSettings; setDraft: React.Dispatch<React.SetStateAction<ServerSettings>> }) {
-  const [ini, setIni] = useState("");
   const valid = serverSettingsSchema.safeParse(draft).success;
 
   function setStat(stat: number, column: number, text: string) {
@@ -294,34 +341,9 @@ function SettingsEditor({ draft, setDraft }: { draft: ServerSettings; setDraft: 
     });
   }
 
-  function readIni() {
-    const { settings: parsed, recognized } = parseServerIni(ini);
-    if (!recognized.length) {
-      toast.error("Aucun réglage d'élevage reconnu dans ce texte.");
-      return;
-    }
-    setDraft(parsed);
-    toast.success(`${recognized.length} réglage(s) lu(s). Vérifie puis enregistre.`);
-  }
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="ini">Colle les lignes de ton Game.ini et de ton GameUserSettings.ini</Label>
-        <textarea
-          id="ini"
-          value={ini}
-          onChange={(e) => setIni(e.target.value)}
-          rows={5}
-          placeholder={"PerLevelStatsMultiplier_DinoTamed[0]=0.2\nBabyImprintingStatScaleMultiplier=1.0\nOverrideOfficialDifficulty=5.0"}
-          className="w-full max-w-[100ch] rounded-md border bg-transparent p-3 font-mono text-base md:text-xs"
-        />
-        <Button type="button" variant="outline" size="sm" onClick={readIni} disabled={!ini.trim()}>
-          Lire les réglages
-        </Button>
-        <p className="text-xs text-muted-foreground">Les réglages absents gardent leur valeur officielle, comme sur le serveur.</p>
-      </div>
-
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-1">
           <Label htmlFor="max-wild">Niveau sauvage maximum</Label>

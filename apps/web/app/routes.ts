@@ -20,6 +20,4 @@ export default [
     route("especes/:slug", "routes/species-detail.tsx"),
     route("apprivoiser", "routes/taming.tsx"),
   ]),
-  // TEMPORAIRE (page de choix, déclinaison D-35) : à supprimer avec son fichier après le choix de Dylan
-  route("choix-declinaison", "routes/choix-declinaison.tsx"),
 ] satisfies RouteConfig;

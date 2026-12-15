@@ -5,8 +5,7 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
-- **Nuit du 14/12/2026, sur la même branche (non commité : gpg-agent n'a aucune clé en cache et
-  la signature reste bloquée sans réponse, même en `--pinentry-mode error` ; à commiter par Dylan)** : correctif D-28 du plan d'élevage (vert de la meilleure sans mutation
+- **Nuit du 14/12/2026, sur la même branche (commité le 15/12/2026 : `ab86341`, `76a6fa5`)** : correctif D-28 du plan d'élevage (vert de la meilleure sans mutation
   gardé quand une mutation la dépasse ; calcul partagé avec la Bibliothèque dans `packages/core`, 3 tests),
   page Tribu en deux colonnes dès 1280 px et champs bornés (tribu, compte, ajout, parents de la fiche,
   filtres de la bibliothèque, publication de serveur),
@@ -25,9 +24,12 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - **pleine largeur partout** (demande de Dylan du 14/12/2026) : largeurs maximales retirées de la
     coquille, du pied de page, de la page d'erreur et de chaque page ; vérifié à 360, 375, 768, 1440,
     1920 et 2560 px sans défilement horizontal ;
-  - **page de choix temporaire, à supprimer après le choix de Dylan** : `/choix-declinaison` (hors menu,
-    noindex), un seul fichier `apps/web/app/routes/choix-declinaison.tsx` + une ligne « TEMPORAIRE » dans
-    `apps/web/app/routes.ts`. 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
+  - **choix de Dylan appliqués le 15/12/2026, page de choix supprimée** (détail dans DESIGN.md) ;
+    vérifié : typecheck, 88 tests, build, pages publiques vues à l'écran (accueil, connexion, espèces,
+    fiche Rex, mentions, 404) sans erreur console. **Pas vérifié** : les pages connectées (plan,
+    fiche, minuteurs, tribu, ajout, compte) à l'écran, faute de session dans le navigateur de
+    Claude, et le rendu téléphone. Rien n'est commité (commit refusé par les permissions de la session).
+    Ancienne page `/choix-declinaison` : 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
     bouton « Copier mes retours » (`1 — B — commentaire`) et, en dev, « Envoyer à Claude » qui écrit
     tous les points dans `.retours/choix-declinaison.json` (plugin Vite `apps/web/vite-plugins/retours.ts`,
     serveur de dev seulement, à garder pour les futures pages de choix ; détail dans DESIGN.md). Elle reprend la page de choix du plan
@@ -105,14 +107,12 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
     (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
     déclinaison du design page par page ;
-  - D-39 (Astral retirés du catalogue) : mis de côté localement (`git stash list`, « D-39 en attente de
-    commit GPG »), à reprendre sur la branche `feature/astral-non-apprivoisables` avec
-    `git stash pop --index` ;
+  - D-39 (Astral retirés du catalogue) : PR #60 (`feature/D-39-astral`), à relire ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export JSON/CSV, multilingue).
-- **Prochaine action** : Dylan remplit la page de choix `/choix-declinaison` (37 points) et colle
-  ses retours ; appliquer ses choix page par page, puis supprimer la page de choix. Tester sur un vrai
+- **Prochaine action** : Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu,
+  ajout, compte) sur ordinateur et téléphone, puis commite et pousse sur la PR #58. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
   pages espèces publiques. Sans image : Astral Mammoth, Astral Rock Drake, Cat, Dire Polar Bear,
   Kirayli, Scorpion, Unicorn.
@@ -136,4 +136,4 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 Doc design : `docs/DESIGN.md`. Direction « Console de tribu » (D-35) en production sur la Bibliothèque
 et `/apprivoiser` ; thème, panneaux et titres déclinés à toutes les pages le 14/12/2026 ; la mise en
-page de chaque page attend les choix de Dylan sur `/choix-declinaison` (à supprimer ensuite).
+page de chaque page choisie par Dylan le 15/12/2026 et appliquée (page de choix supprimée).

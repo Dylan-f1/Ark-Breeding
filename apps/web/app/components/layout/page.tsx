@@ -92,3 +92,18 @@ export function Gauge({ value, tone = "primary", label }: { value: number; tone?
     </div>
   );
 }
+
+/**
+ * D-35, point 37: while data loads, the panels stand empty in their place, without animation.
+ * Screen readers hear "Chargement…".
+ */
+export function LoadingPanels({ className }: { className?: string }) {
+  return (
+    <div role="status" className={cn("space-y-3", className)}>
+      <span className="sr-only">Chargement…</span>
+      <div aria-hidden className="h-9 w-2/3 max-w-md bg-panel-2" />
+      <div aria-hidden className={cn("h-28 bg-card", PANEL_CUT)} />
+      <div aria-hidden className={cn("h-28 bg-card", PANEL_CUT)} />
+    </div>
+  );
+}

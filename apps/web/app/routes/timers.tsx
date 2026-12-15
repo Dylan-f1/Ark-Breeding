@@ -111,6 +111,10 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- gainOf only reads speciesData and tribe
   }, [now, timers, speciesData, tribe]);
 
+  const [creating, setCreating] = useState(false);
+  const finished = timers.filter((t) => Date.parse(t.endsAt) <= now).length;
+  const running = timers.length - finished;
+
   async function remove(t: Timer) {
     try {
       await deleteTimer(t.id);
@@ -133,13 +137,34 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
         actions={<NotificationButton />}
       />
 
-      {speciesData ? (
-        <NewTimer speciesData={speciesData} settings={tribe.settings} onCreated={() => void revalidator.revalidate()} />
-      ) : (
-        <p role="status" className="text-muted-foreground">
-          Chargement des espèces…
-        </p>
-      )}
+      {/* D-35, point 18: the list first, the form behind a button */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {running} en cours{finished > 0 && ` · ${finished} terminé${finished > 1 ? "s" : ""}`}
+          </p>
+          <Button type="button" size="sm" aria-expanded={creating} aria-controls="nouveau-minuteur" onClick={() => setCreating((v) => !v)}>
+            {creating ? "Fermer" : "+ Nouveau minuteur"}
+          </Button>
+        </div>
+        {creating &&
+          (speciesData ? (
+            <div id="nouveau-minuteur">
+              <NewTimer
+                speciesData={speciesData}
+                settings={tribe.settings}
+                onCreated={() => {
+                  setCreating(false);
+                  void revalidator.revalidate();
+                }}
+              />
+            </div>
+          ) : (
+            <p role="status" className="text-muted-foreground">
+              Chargement des espèces…
+            </p>
+          ))}
+      </div>
 
       {timers.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">Aucun minuteur en cours.</p>
@@ -157,8 +182,8 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
             const species = speciesData?.byId(t.speciesId)?.label ?? t.speciesId;
             return (
               <li key={t.id}>
-                {/* finished: dimmed, but the grey lines stay at 4.5:1 (70 % fell to 3.7:1) */}
-                <Panel className={cn(done && "opacity-85")} bodyClassName="space-y-2 py-4">
+                {/* D-35, point 20: a finished timer keeps its place, its end announced in gold */}
+                <Panel bodyClassName="space-y-2 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-lg leading-tight font-semibold break-words [font-stretch:75%]">{t.name || species}</p>
@@ -171,8 +196,8 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
                         <Trash2 className="size-4" aria-hidden />
                       </Button>
                     </div>
-                    <p className={cn("text-2xl font-semibold tabular-nums [font-stretch:75%]", done && "text-primary")}>
-                      {done ? `Terminé ${at(end)}` : waiting ? `Commence ${at(start)}` : `Encore ${formatDuration((end - now) / 1000)}`}
+                    <p className={cn("text-2xl font-semibold tabular-nums [font-stretch:75%]", done && "text-gold")}>
+                      {done ? `Fini ${at(end)}` : waiting ? `Commence ${at(start)}` : `Encore ${formatDuration((end - now) / 1000)}`}
                     </p>
                     <Gauge value={progress} label={`Avancement : ${t.name || species}`} />
                     <p className="text-sm text-muted-foreground">

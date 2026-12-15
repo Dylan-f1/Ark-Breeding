@@ -10,6 +10,8 @@ import {
 import { useSyncExternalStore } from "react";
 
 import type { Route } from "./+types/root";
+import { LoadingPanels, Panel } from "~/components/layout/page";
+import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/sonner";
 import "./app.css";
 
@@ -41,9 +43,9 @@ export default function App() {
 
 export function HydrateFallback() {
   return (
-    <p className="p-8 text-center text-muted-foreground" role="status">
-      Chargement…
-    </p>
+    <main className="w-full p-4 pt-16 md:px-6 lg:px-8">
+      <LoadingPanels />
+    </main>
   );
 }
 
@@ -59,6 +61,25 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   // matches, then the error.
   const hydrated = useHydrated();
   if (!hydrated) return <HydrateFallback />;
+
+  // D-35, point 37: an unknown address, in a panel with the ways out
+  if (isRouteErrorResponse(error) && error.status === 404)
+    return (
+      <main className="w-full p-4 pt-16 md:px-6 lg:px-8">
+        <h1 className="sr-only">Page introuvable</h1>
+        <Panel title="Page introuvable" className="max-w-xl" bodyClassName="space-y-3">
+          <p>Cette adresse ne mène nulle part.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <a href="/bibliotheque">Bibliothèque</a>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <a href="/especes">Espèces</a>
+            </Button>
+          </div>
+        </Panel>
+      </main>
+    );
 
   let message = "Oups !";
   let details = "Une erreur inattendue est survenue.";

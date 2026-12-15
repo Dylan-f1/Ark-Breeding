@@ -26,6 +26,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
   const revalidator = useRevalidator();
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const owned = tribes.filter((t) => t.isOwner);
 
   // EF-20
@@ -47,7 +48,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
     <div className="space-y-6">
       <PageHeader title="Mon compte" />
 
-      <Panel title="Profil" description="Pseudo et avatar viennent de Discord et se mettent à jour à chaque connexion." bodyClassName="flex items-center gap-3">
+      <Panel title="Profil" className="max-w-3xl" description="Pseudo et avatar viennent de Discord et se mettent à jour à chaque connexion." bodyClassName="flex items-center gap-3">
           <Avatar className="size-10">
             {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
             <AvatarFallback>{user.displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
@@ -60,7 +61,18 @@ export default function Account({ loaderData }: Route.ComponentProps) {
           </div>
         </Panel>
 
-      <Panel title="Supprimer mon compte" tone="danger" description="Effacement immédiat et définitif de ton compte, de ta session et de ton lien avec Discord.">
+      {/* D-35, point 35: the red zone only opens on demand */}
+      {!deleting ? (
+        <button
+          type="button"
+          aria-expanded={false}
+          className="text-sm text-destructive underline underline-offset-2 hover:no-underline"
+          onClick={() => setDeleting(true)}
+        >
+          Supprimer mon compte…
+        </button>
+      ) : (
+      <Panel title="Supprimer mon compte" tone="danger" className="max-w-3xl" description="Effacement immédiat et définitif de ton compte, de ta session et de ton lien avec Discord.">
           <form onSubmit={remove} className="space-y-3">
             <ul className="list-disc space-y-1 pl-5 text-sm [overflow-wrap:anywhere]">
               {owned.map((t) => (
@@ -82,8 +94,12 @@ export default function Account({ loaderData }: Route.ComponentProps) {
             <Button type="submit" variant="destructive" disabled={confirm !== ACCOUNT_DELETION_WORD || busy}>
               {busy ? "Suppression…" : "Supprimer définitivement mon compte"}
             </Button>
+            <Button type="button" variant="ghost" className="ml-2" onClick={() => setDeleting(false)}>
+              Annuler
+            </Button>
           </form>
         </Panel>
+      )}
 
       <p className="text-sm text-muted-foreground">
         Plus d'informations dans les{" "}

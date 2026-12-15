@@ -67,11 +67,37 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
     nommée d'après le minuteur ; `autocomplete="off"` sur les noms (tribu, serveur, minuteur).
   - Vérifié à 375, 768 et 1440 px sur 16 adresses (données de Batdark copiées en local) : aucun
     défilement horizontal, console sans erreur hors le 404 attendu d'une invitation inexistante.
-- **Mise en page de chaque page : à trancher par Dylan** sur la page de choix temporaire
-  `/choix-declinaison` (37 points : plan d'élevage 1-12, fiche 13-17, minuteurs 18-20, tribu 21-24,
-  ajout 25-26, espèces 27-29, accueil 30-32, connexion/invitation/compte/mentions 33-36, 404 et
-  chargement 37). L'accueil garde pour l'instant le schéma banni par ANTI_IA (titre centré, bouton,
-  cartes) : c'est le point 30.
+- **Mise en page de chaque page : choisie par Dylan le 15/12/2026** sur la page de choix
+  `/choix-declinaison` (37 points, retours envoyés par « Envoyer à Claude »), appliquée le jour même ;
+  la page de choix est supprimée. Ce qui est retenu :
+  - plan d'élevage : en-tête en panneau à bandeau (couples retenus sur possibles), interrupteur
+    « Sans mutations » à deux états, stats à améliorer en en-têtes de colonne cliquables avec la
+    meilleure valeur de la lignée dessous, couple en panneau à coins coupés, « 3/6 » doré au lieu du
+    score (score au survol, étoile sur le 1er), valeurs en cases teintées D-28 avec points **et
+    valeur en jeu du bébé** (demande de Dylan), niveau du bébé et probabilités en phrases « 1 sur N »,
+    « Accoupler » en icône (détail au survol), plafond de 20 mutations en pastille « 20/20 » sur le
+    nom, stat mutée des deux côtés en réserve dans la phrase du niveau, états vides en panneau avec le
+    compte et le lien d'ajout ;
+  - fiche d'un dino : rendu du dino à côté du nom, tableau Stat / Valeur / Points (teintés D-28) /
+    Meilleur de la lignée (M×n gardé à côté des points, points domestiques au survol), compteurs
+    « n / 20 » avec « Corriger », colonne d'identité à gauche (couleurs, mutations, fixe dès 1024 px),
+    arbre réduit aux parents et grands-parents avec « Voir 5 générations » ;
+  - minuteurs : liste d'abord, formulaire derrière « + Nouveau minuteur », minuteur fini annoncé en
+    doré (« Fini … ») à sa place, sans opacité réduite ;
+  - tribu : gros bouton « Copier le lien d'invitation » en tête, onglets Membres / Serveur / Zone
+    sensible (flèches du clavier), réglages du serveur en trois étapes (serveur partagé ou officiel,
+    Game.ini, vérifier et enregistrer ou publier) ;
+  - ajout à la main : identité à gauche, tableau d'inventaire à droite (En jeu, Sauvage, Domestique) ;
+  - espèces : vignettes dessinées seulement quand elles approchent de l'écran (IntersectionObserver),
+    dessin de l'espèce dans l'en-tête de la fiche (un seul bouton, « Ajouter à mon élevage »), stats
+    de base en barres du gain sauvage (stats en pourcentage listées à part, gain domestique gardé dans
+    le texte) ;
+  - accueil : titre « De l'apprivoisement au dino parfait » (choisi par Dylan), aligné à gauche, trois
+    portes numérotées (Bibliothèque, Apprivoiser, Espèces ; pas de nombre d'espèces : il chargerait
+    toutes les données d'ASB sur l'accueil), arguments en liste à filets ;
+  - connexion en deux colonnes, suppression du compte repliée, mentions légales en panneaux,
+    chargement en panneaux vides (`LoadingPanels`, sans animation), 404 en panneau avec Bibliothèque
+    et Espèces.
 - **Envoi des retours d'une page de choix** (14/12/2026) : bouton principal « Envoyer à Claude »
   (contour cyan, sans animation), « Copier mes retours » gardé en secours. En dev seulement, le plugin
   Vite `apps/web/vite-plugins/retours.ts` (`apply: "serve"`, absent du build et du Worker) reçoit

@@ -40,6 +40,8 @@ export interface SpeciesStatRow {
 export interface SpeciesPageData {
   id: string;
   label: string;
+  /** Name in the game data, which keys the species drawing (D-27). */
+  name: string;
   slug: string;
   origin: string | null;
   flyer: boolean;
@@ -73,6 +75,7 @@ export function speciesPageData(entry: CatalogEntry): SpeciesPageData {
   return {
     id: entry.id,
     label: entry.label,
+    name: entry.raw.name,
     slug: entry.slug,
     origin: entry.raw.variants?.map((v) => ORIGINS[v]).find(Boolean) ?? null,
     flyer: !!entry.raw.isFlyer,

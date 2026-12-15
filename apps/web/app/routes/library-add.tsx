@@ -21,6 +21,7 @@ import { PageHeader, Panel } from "~/components/layout/page";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { ExtractionChoices, useExtractionChoices } from "~/components/library/extraction-choices";
 import { SpeciesPicker } from "~/components/library/species-picker";
@@ -167,109 +168,152 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
         subtitle="Recopie les valeurs affichées dans l'inventaire du dino. Les niveaux se calculent pendant que tu tapes."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="space-y-1 sm:col-span-2 xl:max-w-xl">
-          <Label htmlFor="espece">Espèce</Label>
-          {speciesData ? (
-            <SpeciesPicker id="espece" options={speciesData.options} value={speciesId} onChange={setSpeciesId} />
-          ) : (
-            <p className="text-sm text-muted-foreground" role="status">
-              Chargement des espèces…
-            </p>
+      {/* D-35, point 26: identity on the left, stats on the right */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <Label htmlFor="espece">Espèce</Label>
+            {speciesData ? (
+              <SpeciesPicker id="espece" options={speciesData.options} value={speciesId} onChange={setSpeciesId} />
+            ) : (
+              <p className="text-sm text-muted-foreground" role="status">
+                Chargement des espèces…
+              </p>
+            )}
+          </div>
+
+          <fieldset className="space-y-1">
+            <legend className="text-sm font-medium">Origine</legend>
+            <ToggleGroup type="single" variant="outline" value={kind} onValueChange={(v) => v && setKind(v as CreatureKind)}>
+              {(Object.keys(KIND_LABELS) as CreatureKind[]).map((k) => (
+                <ToggleGroupItem key={k} value={k}>
+                  {KIND_LABELS[k]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </fieldset>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="niveau" label="Niveau" value={level} onChange={setLevel} />
+            {kind === "bred" && <Field id="impregnation" label="Imprégnation (%)" value={imprinting} onChange={setImprinting} />}
+            {kind === "tamed" && (
+              <Field id="te" label="Efficacité d'apprivoisement (%, facultatif)" value={te} onChange={setTe} />
+            )}
+          </div>
+
+          {species && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="nom" label="Nom (facultatif)" value={name} onChange={setName} inputMode="text" />
+              {!species.raw.noGender && (
+                <div className="space-y-1">
+                  <Label htmlFor="sexe">Sexe</Label>
+                  <Select value={sex} onValueChange={(v) => setSex(v as "male" | "female")}>
+                    <SelectTrigger id="sexe" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="female">{SEX_LABELS.female}</SelectItem>
+                      <SelectItem value="male">{SEX_LABELS.male}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
           )}
+
         </div>
 
-        <fieldset className="space-y-1 sm:col-span-2">
-          <legend className="text-sm font-medium">Origine</legend>
-          <ToggleGroup type="single" variant="outline" value={kind} onValueChange={(v) => v && setKind(v as CreatureKind)}>
-            {(Object.keys(KIND_LABELS) as CreatureKind[]).map((k) => (
-              <ToggleGroupItem key={k} value={k}>
-                {KIND_LABELS[k]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </fieldset>
-
-        <Field id="niveau" label="Niveau" value={level} onChange={setLevel} />
-        {kind === "bred" && <Field id="impregnation" label="Imprégnation (%)" value={imprinting} onChange={setImprinting} />}
-        {kind === "tamed" && (
-          <Field id="te" label="Efficacité d'apprivoisement (%, facultatif)" value={te} onChange={setTe} />
-        )}
-      </div>
-
-      {species && (
-        <Panel title="Stats affichées en jeu" bodyClassName="space-y-3 xl:grid xl:grid-cols-2 xl:gap-x-10 xl:space-y-0 xl:gap-y-3">
-            {stats.map((s) => {
-              const choice = result?.results[s]?.[result.chosen[s]!];
-              const failed = !!result && !result.valid && result.failedStats.includes(s);
-              return (
-                <div key={s} className="grid grid-cols-[1fr_8rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[12rem_8rem_1fr]">
-                  <Label htmlFor={`stat-${s}`}>
-                    {STAT_NAMES_FR[s]}
-                    {isPercentageStat(s) ? " (%)" : ""}
-                  </Label>
-                  <Input
-                    id={`stat-${s}`}
-                    inputMode="decimal"
-                    value={values[s] ?? ""}
-                    onChange={(e) => setValues((v) => ({ ...v, [s]: e.target.value }))}
-                    aria-invalid={failed || undefined}
-                    aria-describedby={`niveaux-${s}`}
-                    className="text-right tabular-nums"
-                  />
-                  <p id={`niveaux-${s}`} className={cn("col-span-2 text-sm sm:col-span-1", failed ? "text-destructive" : "text-muted-foreground")}>
-                    {failed
-                      ? "Valeur impossible"
-                      : choice && result?.valid
-                        ? choice.levelWild < 0
-                          ? "—"
-                          : `Sauvage ${choice.levelWild + choice.levelMut}${choice.levelDom ? ` · Domestique ${choice.levelDom}` : ""}${statChoices(result, s).length > 1 ? ` (${statChoices(result, s).length} possibilités)` : ""}`
-                        : ""}
-                  </p>
-                </div>
-              );
-            })}
-            <div aria-live="polite" className="pt-2 text-sm xl:col-span-2">
-              {result && !result.valid && (
-                <p className="text-destructive">{result.issues.map((i) => ISSUE_MESSAGES[i]).join(" ")}</p>
-              )}
+        {species ? (
+          // D-35, point 25: inventory table, the levels found in their own columns
+          <Panel title="Stats affichées en jeu" bodyClassName="space-y-3 overflow-x-auto px-2 sm:px-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Stat</TableHead>
+                  <TableHead className="text-right">En jeu</TableHead>
+                  <TableHead className="text-right">
+                    <span aria-hidden className="sm:hidden">Sauv.</span>
+                    <span className="sr-only sm:not-sr-only">Sauvage</span>
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <span aria-hidden className="sm:hidden">Dom.</span>
+                    <span className="sr-only sm:not-sr-only">Domestique</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {stats.map((s) => {
+                  const choice = result?.valid ? result.results[s]?.[result.chosen[s]!] : undefined;
+                  const failed = !!result && !result.valid && result.failedStats.includes(s);
+                  const options = result?.valid ? statChoices(result, s).length : 0;
+                  return (
+                    <TableRow key={s}>
+                      <TableCell className="whitespace-normal">
+                        <Label htmlFor={`stat-${s}`} className="font-normal">
+                          {STAT_NAMES_FR[s]}
+                          {isPercentageStat(s) ? " (%)" : ""}
+                        </Label>
+                      </TableCell>
+                      <TableCell className="p-1">
+                        <Input
+                          id={`stat-${s}`}
+                          inputMode="decimal"
+                          value={values[s] ?? ""}
+                          onChange={(e) => setValues((v) => ({ ...v, [s]: e.target.value }))}
+                          aria-invalid={failed || undefined}
+                          aria-describedby={`niveaux-${s}`}
+                          className="ml-auto h-8 w-28 text-right tabular-nums"
+                        />
+                      </TableCell>
+                      <TableCell
+                        id={`niveaux-${s}`}
+                        className={cn("text-right tabular-nums", failed && "text-destructive")}
+                        title={options > 1 ? `${options} possibilités` : undefined}
+                      >
+                        {failed ? (
+                          "Impossible"
+                        ) : choice ? (
+                          choice.levelWild < 0 ? (
+                            "—"
+                          ) : (
+                            <>
+                              {choice.levelWild + choice.levelMut}
+                              {options > 1 && <span className="ml-1 text-xs text-muted-foreground">({options})</span>}
+                              <span className="sr-only"> niveaux sauvages</span>
+                            </>
+                          )
+                        ) : (
+                          ""
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{choice && choice.levelWild >= 0 ? choice.levelDom : ""}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+            <div aria-live="polite" className="text-sm">
+              {result && !result.valid && <p className="text-destructive">{result.issues.map((i) => ISSUE_MESSAGES[i]).join(" ")}</p>}
               {result?.valid && (
                 <p className="text-primary">
                   Niveaux trouvés{result.unique ? "." : " — plusieurs répartitions possibles : vérifie-les ci-dessous."}
-                  {result.kind === "tamed" && result.tamingEffectiveness >= 0 &&
+                  {result.kind === "tamed" &&
+                    result.tamingEffectiveness >= 0 &&
                     ` Efficacité d'apprivoisement : ${percent(result.tamingEffectiveness)}.`}
                   {result.kind === "bred" && ` Imprégnation : ${percent(result.imprintingBonus)}.`}
                 </p>
               )}
             </div>
-            {result?.valid && (
-              <div className="xl:col-span-2">
-                <ExtractionChoices result={result} picked={choices.picked} onPick={choices.pick} onReset={choices.reset} />
-              </div>
-            )}
+            {result?.valid && <ExtractionChoices result={result} picked={choices.picked} onPick={choices.pick} onReset={choices.reset} />}
           </Panel>
-      )}
+        ) : (
+          <p className="border border-dashed border-input p-6 text-center text-sm text-muted-foreground">
+            Choisis l'espèce : les stats de son inventaire s'affichent ici.
+          </p>
+        )}
+      </div>
 
-      {species && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Field id="nom" label="Nom (facultatif)" value={name} onChange={setName} inputMode="text" />
-          {!species.raw.noGender && (
-            <div className="space-y-1">
-              <Label htmlFor="sexe">Sexe</Label>
-              <Select value={sex} onValueChange={(v) => setSex(v as "male" | "female")}>
-                <SelectTrigger id="sexe" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="female">{SEX_LABELS.female}</SelectItem>
-                  <SelectItem value="male">{SEX_LABELS.male}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </div>
-      )}
-
+      {/* after the stats on a phone too: the player types them first */}
       <div className="flex gap-3">
         <Button type="submit" disabled={!result?.valid || saving}>
           {saving ? "Enregistrement…" : "Ajouter à la bibliothèque"}

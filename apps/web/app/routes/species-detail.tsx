@@ -1,8 +1,8 @@
 import { buildCatalog } from "@ark-breeding/core";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
-import { PageHeader, Panel } from "~/components/layout/page";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
+import { Gauge, PageHeader, Panel } from "~/components/layout/page";
+import { TamingCreature } from "~/components/taming/creature";
 import { SITE_URL } from "~/lib/site";
 import { formatDuration, formatStat, speciesPageData } from "~/lib/species-page";
 import type { Route } from "./+types/species-detail";
@@ -42,57 +42,71 @@ export function meta({ data }: Route.MetaArgs) {
 export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
   const { species, previous, next } = loaderData;
   const { breeding } = species;
+  const maxWild = Math.max(0, ...species.stats.filter((s) => !s.percent).map((s) => s.perWildLevel));
   return (
     <article className="space-y-6">
-      <div className="space-y-3">
-        <PageHeader
-          back={{ to: "/especes", label: "Toutes les espèces" }}
-          title={species.label}
-          subtitle={
-            <>
-              Stats et élevage dans ARK Survival Ascended
-              {species.origin && ` · ${species.origin}`}
-              {species.flyer && " · Volant"}
-              {species.noGender && " · Sans sexe"}
-            </>
-          }
-        />
-        <div className="flex flex-wrap gap-2">
+      {/* D-35, point 28: the drawing of the species on the right, as on the taming calculator */}
+      <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)_6rem] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+        <div className="min-w-0 space-y-3">
+          <PageHeader
+            back={{ to: "/especes", label: "Toutes les espèces" }}
+            title={species.label}
+            subtitle={
+              <>
+                Stats et élevage dans ARK Survival Ascended
+                {species.origin && ` · ${species.origin}`}
+                {species.flyer && " · Volant"}
+                {species.noGender && " · Sans sexe"}
+              </>
+            }
+          />
           <Button asChild>
             <Link to={`/bibliotheque/ajouter?espece=${encodeURIComponent(species.id)}`}>Ajouter à mon élevage</Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link to={`/lignee/${encodeURIComponent(species.id)}`}>Plan d'élevage</Link>
-          </Button>
         </div>
+        <TamingCreature name={species.name} className="w-full" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <Panel title="Stats de base">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Stat</TableHead>
-                  <TableHead className="text-right">Niveau 1</TableHead>
-                  <TableHead className="text-right">Par niveau sauvage</TableHead>
-                  <TableHead className="text-right">Par niveau domestique</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {species.stats.map((s) => (
-                  <TableRow key={s.stat}>
-                    <TableCell>{s.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatStat(s.base, s.percent)}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {s.perWildLevel > 0 ? `+${formatStat(s.perWildLevel, s.percent)}` : "—"}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {s.perDomLevel > 0 ? `+${formatStat(s.perDomLevel, s.percent)}` : "—"}
-                    </TableCell>
-                  </TableRow>
+            {/* D-35, point 29: level bars, the wild gain compared between stats (percentages listed apart) */}
+            <ul className="space-y-2">
+              {species.stats
+                .filter((s) => !s.percent)
+                .map((s) => (
+                  <li key={s.stat} className="space-y-0.5 text-sm">
+                    <p className="flex flex-wrap justify-between gap-x-2">
+                      <span>{s.name}</span>
+                      <span className="tabular-nums">
+                        {formatStat(s.base, s.percent)}{" "}
+                        <span className="text-muted-foreground">
+                          {s.perWildLevel > 0 ? `+${formatStat(s.perWildLevel, s.percent)} par niveau sauvage` : "fixe"}
+                          {s.perDomLevel > 0 && `, +${formatStat(s.perDomLevel, s.percent)} domestique`}
+                        </span>
+                      </span>
+                    </p>
+                    <Gauge value={maxWild ? s.perWildLevel / maxWild : 0} />
+                  </li>
                 ))}
-              </TableBody>
-            </Table>
+            </ul>
+            {species.stats.some((s) => s.percent) && (
+              <ul className="mt-3 space-y-0.5 border-t pt-2 text-sm">
+                {species.stats
+                  .filter((s) => s.percent)
+                  .map((s) => (
+                    <li key={s.stat} className="flex flex-wrap justify-between gap-x-2">
+                      <span>{s.name}</span>
+                      <span className="tabular-nums">
+                        {formatStat(s.base, s.percent)}{" "}
+                        <span className="text-muted-foreground">
+                          {s.perWildLevel > 0 ? `+${formatStat(s.perWildLevel, s.percent)} par niveau sauvage` : "fixe"}
+                          {s.perDomLevel > 0 && `, +${formatStat(s.perDomLevel, s.percent)} domestique`}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
             <p className="mt-2 text-xs text-muted-foreground">
               Aux taux officiels. Niveau domestique : créature apprivoisée à 100 % d'efficacité.
             </p>
