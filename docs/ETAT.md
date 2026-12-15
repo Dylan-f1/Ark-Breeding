@@ -138,16 +138,16 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
     (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
     déclinaison du design page par page ;
-  - D-39 (Astral retirés du catalogue) : PR #60 (`feature/D-39-astral`), à relire ;
+  - D-39 (Astral retirés du catalogue, CDC v1.25) : fusionné dans `dev` (PR #60) ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export CSV, multilingue).
-- **Prochaine action** : fusionner les PR dans `dev` (#56, #57, #60, #59, #58), puis `dev` → `main` ;
+- **Prochaine action** : fusionner la PR #58 dans `dev` (#56, #57, #59, #60 y sont déjà), puis `dev` → `main` ;
   Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
   ordinateur et téléphone. Ensuite : PR du CDC v1.26 pour D-43 (`docs/D-43-separation-asb.md`). Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
-  pages espèces publiques. Sans image : Astral Mammoth, Astral Rock Drake, Cat, Dire Polar Bear,
-  Kirayli, Scorpion, Unicorn.
+  pages espèces publiques. Sans image : Cat, Dire Polar Bear, Kirayli,
+  Scorpion, Unicorn.
 
 ## Branches et livraisons
 

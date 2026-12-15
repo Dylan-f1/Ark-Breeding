@@ -157,14 +157,14 @@ describe("coverage of the catalog", () => {
     }
   });
 
-  it("with the hand-written steps (D-42): 113 calculable, 24 with steps, 2 special, 42 missing", () => {
+  it("with the hand-written steps (D-42): 113 calculable, 24 with steps, no special, 42 missing", () => {
     const groups: Record<string, string[]> = { calculable: [], steps: [], special: [], missing: [] };
     for (const e of entries) groups[tamingDisplay(findTamingSpecies(e.raw.blueprintPath), findTamingMethod(e.id))]!.push(e.label);
     expect(Object.values(groups).flat()).toHaveLength(entries.length);
     expect(groups.calculable).toHaveLength(113);
     expect(groups.steps).toHaveLength(24);
-    // the Astral creatures wait for D-39 (left out of the catalog)
-    expect(groups.special!.sort()).toEqual(["Astral Mammoth", "Astral Rock Drake"]);
+    // the Astral creatures, the only special ones, are left out of the catalog (D-39)
+    expect(groups.special).toEqual([]);
     expect(groups.missing).toHaveLength(42);
   });
 

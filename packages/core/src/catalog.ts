@@ -17,10 +17,12 @@ const MAP_TAGS = new Set([
 ]);
 
 /**
- * Left out of the catalog: creatures a player cannot tame (event decorations, bosses, taming
+ * Left out of the catalog: creatures a player cannot tame (event decorations, bosses, alphas, taming
  * stages) and the Tek Giganotosaurus, which is a plain Giganotosaurus in game (D-23).
  */
 const NOT_OWNABLE = new Set([
+  "AstralMammoth_Character_BP", // Astraeos alphas: neither tameable nor bred (D-39)
+  "AstralRockDrake_Character_BP",
   "BionicGigant_Character_BP", // Tek Giganotosaurus
   "BossBat_Character_BP", // Gigadesmodus (boss)
   "BunnyOviraptor_Character_BP",
