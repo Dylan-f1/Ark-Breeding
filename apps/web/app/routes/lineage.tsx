@@ -4,8 +4,10 @@ import {
   STAT_SHORT_NAMES_FR,
   STATS_COUNT,
   Stat,
+  bestMark,
   breedingTimes,
   formatDuration,
+  lineBests,
   planBreeding,
   type BreedingCandidate,
   type Creature,
@@ -14,7 +16,7 @@ import { Timer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, redirect, useNavigate, useSearchParams, type ShouldRevalidateFunction } from "react-router";
 import { toast } from "sonner";
-import { breedableStats, mutatedLevelsOf, nameOf, wildPoints } from "~/components/library/species-table";
+import { breedableStats, lineSample, mutatedLevelsOf, nameOf, wildPoints } from "~/components/library/species-table";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
@@ -107,6 +109,14 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
   const clean = search.get("propre") === "1";
   const pointsOf: PointsOf = (c, s) =>
     clean && mutatedLevelsOf(c, s, counters?.get(c.id)) > 0 ? null : wildPoints(c, s);
+
+  // D-28: the same bests as the Library (whole line, unknown levels left aside); without mutations
+  // (D-29) a mutated stat does not count
+  const sampleOf = (c: Creature, s: number) => {
+    const v = lineSample(counters)(c, s);
+    return v && clean && v.mutated ? null : v;
+  };
+  const bests = lineBests(stats, line, sampleOf);
 
   const plan = useMemo(
     () =>
@@ -248,11 +258,12 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
             const capped = [mother, father].filter((p) => total(p) >= MUTATION_LIMIT);
             const level = babyLevels(mother, father, pointsOf);
             const mutatedOnly = clean ? level.mutatedOnly.filter((s) => stats.includes(s)) : [];
-            // D-28, as in the Library: green when a parent carries the best value without mutation, amber when it only comes from a mutation
+            // D-28, as in the Library: green when the value the pair passes on is the line's best without
+            // mutation, amber when it is the best thanks to a mutation (and beats the clean one)
             const tintOf = (s: number) => {
-              if (!pair.topStats.includes(s)) return null;
               const holders = [mother, father].filter((p) => (pointsOf(p, s) ?? 0) === pair.bestPoints[s]);
-              return holders.some((p) => mutatedLevelsOf(p, s, counters?.get(p.id)) === 0) ? "clean" : "mut";
+              const marks = holders.map((p) => bestMark(bests, s, sampleOf(p, s)));
+              return marks.includes("clean") ? "clean" : marks.includes("mutated") ? "mut" : null;
             };
             return (
               <li key={`${pair.motherId}-${pair.fatherId}`}>
@@ -283,13 +294,13 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
                               tint === "clean" && "border-clean/50 bg-clean/15 font-semibold text-clean",
                               tint === "mut" && "border-mut/50 bg-mut/15 font-semibold text-mut",
                             )}
-                            title={`${STAT_NAMES_FR[s]} : ${pair.bestPoints[s]} points (meilleur de la lignée : ${plan.linePoints[s]})`}
+                            title={`${STAT_NAMES_FR[s]} : ${pair.bestPoints[s]} points (meilleur de la lignée : ${plan.linePoints[s]})${tint === "clean" ? " — meilleure valeur sans mutation de la lignée" : tint === "mut" ? " — meilleure valeur avec mutation de la lignée" : ""}`}
                           >
                             {STAT_SHORT_NAMES_FR[s]} {pair.bestPoints[s]}
                             {tint && (
                               <span className="sr-only">
                                 {" "}
-                                (meilleure valeur de la lignée{tint === "mut" ? ", venue d'une mutation" : ""})
+                                ({tint === "mut" ? "meilleure avec mutation" : "meilleure sans mutation"})
                               </span>
                             )}
                           </li>
