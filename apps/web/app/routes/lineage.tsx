@@ -4,20 +4,25 @@ import {
   STAT_SHORT_NAMES_FR,
   STATS_COUNT,
   Stat,
+  bestMark,
   breedingTimes,
+  calculateStatValue,
   formatDuration,
+  isPercentageStat,
+  lineBests,
   planBreeding,
   type BreedingCandidate,
   type Creature,
+  type PreparedSpecies,
 } from "@ark-breeding/core";
 import { ArrowLeft, Timer } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, redirect, useNavigate, useSearchParams, type ShouldRevalidateFunction } from "react-router";
 import { toast } from "sonner";
-import { breedableStats, mutatedLevelsOf, wildPoints } from "~/components/library/species-table";
-import { Badge } from "~/components/ui/badge";
+import { breedableStats, lineSample, mutatedLevelsOf, nameOf, StarIcon, wildPoints } from "~/components/library/species-table";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { LoadingPanels } from "~/components/layout/page";
+import { PANEL_CUT } from "~/components/taming/panel";
 import { ApiError, createTimer, fetchLibrary } from "~/lib/api";
 import { libraryMutations, type MutationInfo } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
@@ -42,6 +47,23 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl
   currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search ? false : defaultShouldRevalidate;
 
 const percent = (x: number, digits = 1) => `${(x * 100).toLocaleString("fr-FR", { maximumFractionDigits: digits })} %`;
+/** EF-13 as a frequency (D-35, point 7): "1 sur 64" reads better than "1,6 %". */
+const oneIn = (p: number) => (p > 0 ? `1 sur ${Math.round(1 / p).toLocaleString("fr-FR")}` : "aucun");
+
+/** Value shown in game for a baby with these wild levels on a stat (no domestic level, no imprinting). */
+function babyValue(species: PreparedSpecies, s: number, points: number) {
+  const v = calculateStatValue(species, s, { wild: points, dom: 0 }, { tamed: true, tamingEffectiveness: 1, imprintingBonus: 0 });
+  return isPercentageStat(s)
+    ? `${(v * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`
+    : v.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+}
+
+const TINT = { clean: "bg-clean/15 font-bold text-clean", mut: "bg-mut/15 font-semibold text-mut" } as const;
+
+/** Head band of the plan's panels (D-35, cut corners, cyan filet). */
+const Head = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <div className={cn("border-b-2 border-primary bg-panel-2 px-3 py-2", className)}>{children}</div>
+);
 
 /** Points a creature brings to the plan on a stat; null when it does not count (mutated, D-29). */
 type PointsOf = (c: Creature, s: number) => number | null;
@@ -107,6 +129,14 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
   const clean = search.get("propre") === "1";
   const pointsOf: PointsOf = (c, s) =>
     clean && mutatedLevelsOf(c, s, counters?.get(c.id)) > 0 ? null : wildPoints(c, s);
+
+  // D-28: the same bests as the Library (whole line, unknown levels left aside); without mutations
+  // (D-29) a mutated stat does not count
+  const sampleOf = (c: Creature, s: number) => {
+    const v = lineSample(counters)(c, s);
+    return v && clean && v.mutated ? null : v;
+  };
+  const bests = lineBests(stats, line, sampleOf);
 
   const plan = useMemo(
     () =>
@@ -181,153 +211,272 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
     );
   }
 
-  if (!speciesData) return <p role="status" className="text-muted-foreground">Chargement…</p>;
+  if (!speciesData) return <LoadingPanels />;
   if (!option || !species) return <p className="text-destructive">Espèce inconnue.</p>;
 
+  const noGender = !!species.raw.noGender;
   const females = candidates.filter((c) => c.sex === "female").length;
   const males = candidates.filter((c) => c.sex === "male").length;
+  const possible = noGender ? (candidates.length * (candidates.length - 1)) / 2 : females * males;
+  const canMate = !!species.raw.breeding && species.raw.breeding.maturationTime > 0;
+  const times = canMate ? breedingTimes(species.raw, tribe.settings.multipliers) : null;
+  // D-35, point 3: best value of the line under each stat, on every breedable stat
+  const lineBest = (s: number) => Math.max(0, ...candidates.map((c) => pointsOf(c, s) ?? 0));
+  const addLink = `/bibliotheque/ajouter?espece=${params.speciesId}`;
+
+  // D-35, point 11: what is missing, what there is, and the way to add it
+  const empty =
+    stats.length === 0
+      ? { title: "Aucune stat choisie", counts: `0 stat sur ${allStats.length}`, missing: "Coche au moins une stat à améliorer.", add: null }
+      : plan.pairs.length === 0
+        ? noGender
+          ? { title: "Aucun couple possible", counts: `${candidates.length} créature${candidates.length > 1 ? "s" : ""}`, missing: "Il faut au moins deux créatures disponibles.", add: "Ajouter une créature" }
+          : {
+              title: "Aucun couple possible",
+              counts: `${females} femelle${females > 1 ? "s" : ""} · ${males} mâle${males > 1 ? "s" : ""}`,
+              missing: females === 0 ? "Il manque une femelle." : "Il manque un mâle.",
+              add: females === 0 ? "Ajouter une femelle" : "Ajouter un mâle",
+            }
+        : null;
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to={`/bibliotheque?espece=${params.speciesId}`}>
-            <ArrowLeft className="size-4" aria-hidden /> Bibliothèque
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold">Plan d'élevage : {option.label}</h1>
-        <p className="text-sm text-muted-foreground">
-          {species.raw.noGender
-            ? `${candidates.length} créatures disponibles`
-            : `${females} femelle${females > 1 ? "s" : ""} et ${males} mâle${males > 1 ? "s" : ""} disponibles`}
-          {" "}(non stérilisés)
+      {/* D-35, point 1: head band panel, like the Library's species */}
+      <section aria-labelledby="plan-titre" className={cn("bg-card", PANEL_CUT)}>
+        <Head className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 id="plan-titre" className="mr-auto min-w-0 text-2xl leading-tight font-semibold [overflow-wrap:anywhere] [font-stretch:65%]">
+            Plan d'élevage : {option.label}
+          </h1>
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/bibliotheque?espece=${params.speciesId}`}>
+              <ArrowLeft aria-hidden /> Bibliothèque
+            </Link>
+          </Button>
+        </Head>
+        <p className="px-3 py-3 text-sm text-muted-foreground">
+          <b className="text-foreground">
+            {plan.pairs.length} couple{plan.pairs.length > 1 ? "s" : ""}
+          </b>{" "}
+          retenu{plan.pairs.length > 1 ? "s" : ""} sur {possible} possible{possible > 1 ? "s" : ""} (
+          {noGender
+            ? `${candidates.length} créatures`
+            : `${females} femelle${females > 1 ? "s" : ""} × ${males} mâle${males > 1 ? "s" : ""}`}
+          , non stérilisés)
         </p>
-      </div>
+      </section>
 
-      <div className="space-y-1">
-        <Button type="button" size="sm" variant={clean ? "default" : "outline"} aria-pressed={clean} onClick={toggleClean}>
-          Sans mutations
-        </Button>
-        <p className="text-sm text-muted-foreground">
-          {clean
-            ? "Les stats mutées ne comptent pas : le plan vise le meilleur dino sans aucune mutation."
-            : "Active-le pour viser le meilleur dino sans aucune mutation."}
-        </p>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Stats à améliorer</legend>
-        <div className="flex flex-wrap gap-2">
-          {allStats.map((s) => {
-            const on = !excluded.has(s);
-            return (
-              <Button
-                key={s}
-                type="button"
-                size="sm"
-                variant={on ? "default" : "outline"}
-                aria-pressed={on}
-                onClick={() => toggleStat(s)}
-              >
-                {STAT_NAMES_FR[s]}
-              </Button>
-            );
-          })}
+      {/* D-35, point 2: two-state switch */}
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={clean}
+          aria-labelledby="sans-mutations"
+          onClick={toggleClean}
+          className={cn(
+            "mt-0.5 flex h-5 w-10 shrink-0 items-center border px-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+            clean ? "justify-end border-primary bg-primary/20" : "justify-start border-input",
+          )}
+        >
+          <span className={cn("block size-3.5", clean ? "bg-primary" : "bg-muted-foreground")} />
+        </button>
+        <div>
+          <p id="sans-mutations" className="text-sm font-semibold">
+            Sans mutations : {clean ? "activé" : "désactivé"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {clean ? "Seules les stats sans mutation comptent : le plan vise le meilleur dino sans aucune mutation." : "Les stats mutées comptent comme les autres."}
+          </p>
         </div>
-      </fieldset>
+      </div>
 
-      {stats.length === 0 ? (
-        <p className="text-muted-foreground">Choisis au moins une stat.</p>
-      ) : plan.pairs.length === 0 ? (
-        <p className="py-6 text-center text-muted-foreground">
-          Il faut au moins une femelle et un mâle disponibles pour proposer un couple.
-        </p>
+      {/* D-35, point 3: clickable column heads, the line's best value under each stat */}
+      <div className="max-w-3xl">
+        <table className="w-full text-center text-sm">
+          <caption className="mb-1 text-left text-sm font-medium">
+            Stats à améliorer{" "}
+            <span className="font-normal text-muted-foreground">
+              ({stats.length} sur {allStats.length}, un clic coche ou décoche)
+            </span>
+          </caption>
+          <thead>
+            <tr>
+              {allStats.map((s) => (
+                <th key={s} className="p-0 font-normal">
+                  <button
+                    type="button"
+                    aria-pressed={!excluded.has(s)}
+                    title={STAT_NAMES_FR[s]}
+                    onClick={() => toggleStat(s)}
+                    className={cn(
+                      "w-full border-b-2 px-0.5 py-1.5 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                      excluded.has(s)
+                        ? "border-border text-muted-foreground line-through hover:bg-accent"
+                        : "border-primary font-semibold text-primary hover:bg-primary/10",
+                    )}
+                  >
+                    <span aria-hidden>{STAT_SHORT_NAMES_FR[s]}</span>
+                    <span className="sr-only">{STAT_NAMES_FR[s]}</span>
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {allStats.map((s) => (
+                <td key={s} className={cn("py-1 tabular-nums", excluded.has(s) && "text-muted-foreground")}>
+                  {lineBest(s)}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={allStats.length} className="pt-1 text-left text-xs text-muted-foreground">
+                meilleure valeur de la lignée
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {empty ? (
+        // D-35, point 11
+        <section aria-labelledby="vide-titre" className={cn("max-w-xl bg-card", PANEL_CUT)}>
+          <Head>
+            <h2 id="vide-titre" className="text-lg leading-tight font-semibold [font-stretch:75%]">
+              {empty.title}
+            </h2>
+          </Head>
+          <div className="space-y-2 px-3 py-3 text-sm">
+            <p className="text-muted-foreground">{empty.counts}</p>
+            <p>{empty.missing}</p>
+            {empty.add && (
+              <Button asChild size="sm" variant="outline">
+                <Link to={addLink}>{empty.add}</Link>
+              </Button>
+            )}
+          </div>
+        </section>
       ) : (
-        <ol className="space-y-4" aria-label="Meilleurs couples">
+        <ol className="grid gap-4 2xl:grid-cols-2" aria-label="Meilleurs couples">
           {plan.pairs.map((pair, i) => {
             const mother = byId.get(pair.motherId)!;
             const father = byId.get(pair.fatherId)!;
-            const capped = [mother, father].filter((p) => total(p) >= MUTATION_LIMIT);
             const level = babyLevels(mother, father, pointsOf);
             const mutatedOnly = clean ? level.mutatedOnly.filter((s) => stats.includes(s)) : [];
+            // D-28, as in the Library: green when the value the pair passes on is the line's best without
+            // mutation, amber when it is the best thanks to a mutation (and beats the clean one)
+            const tintOf = (s: number) => {
+              const holders = [mother, father].filter((p) => (pointsOf(p, s) ?? 0) === pair.bestPoints[s]);
+              const marks = holders.map((p) => bestMark(bests, s, sampleOf(p, s)));
+              return marks.includes("clean") ? "clean" : marks.includes("mutated") ? "mut" : null;
+            };
+            // D-35, point 9: "20/20" next to the name of a parent that reached the limit
+            const capTag = (c: Creature) => {
+              const n = total(c);
+              if (n < MUTATION_LIMIT) return null;
+              return (
+                <span
+                  className="ml-1 inline-block border border-destructive px-1 text-xs font-semibold text-destructive"
+                  title={`${nameOf(c)} a atteint ${MUTATION_LIMIT} mutations : plus de mutation venant de ce parent`}
+                >
+                  {n}/{MUTATION_LIMIT}
+                  <span className="sr-only"> mutations : plafond atteint</span>
+                </span>
+              );
+            };
+            const pairName = `${nameOf(mother)} et ${nameOf(father)}`;
+            const mateDetail = times
+              ? `Lance 3 minuteurs : accouplement, ${times.birth.kind === "gestation" ? "gestation" : "incubation"} (${formatDuration(times.birth.seconds)}), maturation (${formatDuration(times.maturation)})`
+              : undefined;
             return (
               <li key={`${pair.motherId}-${pair.fatherId}`}>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-muted-foreground">#{i + 1}</span>
-                      <span>
-                        <Link to={`/creature/${mother.id}`} className="underline-offset-2 hover:underline">
-                          {mother.name}
-                        </Link>
-                        {species.raw.noGender ? " × " : " ♀ × ♂ "}
-                        <Link to={`/creature/${father.id}`} className="underline-offset-2 hover:underline">
-                          {father.name}
-                        </Link>
-                      </span>
-                      <Badge variant="secondary" className="ml-auto">
-                        Score {percent(pair.score, 0)}
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <ul className="flex flex-wrap gap-2" aria-label="Meilleures valeurs transmissibles">
+                {/* D-35, point 4: cut-corner panel */}
+                <article className={cn("h-full bg-card", PANEL_CUT)} aria-label={`Couple ${i + 1} : ${pairName}`}>
+                  <Head className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    <span className="text-muted-foreground">#{i + 1}</span>
+                    <h2 className="min-w-0 text-lg leading-tight [overflow-wrap:anywhere] [font-stretch:75%]">
+                      <Link to={`/creature/${mother.id}`} className="font-semibold underline-offset-2 hover:underline">
+                        {nameOf(mother)}
+                      </Link>
+                      {capTag(mother)}
+                      <span className="text-muted-foreground">{noGender ? " × " : " ♀ × "}</span>
+                      <Link to={`/creature/${father.id}`} className="font-semibold underline-offset-2 hover:underline">
+                        {nameOf(father)}
+                      </Link>
+                      {capTag(father)}
+                      {!noGender && <span className="text-muted-foreground"> ♂</span>}
+                    </h2>
+                    {/* D-35, point 5: number of the line's best stats instead of a percentage */}
+                    <span
+                      className="ml-auto inline-flex items-center gap-0.5 text-xs font-semibold text-gold"
+                      title={`score ${percent(pair.score, 0)}`}
+                    >
+                      {i === 0 && <StarIcon />}
+                      {pair.topStats.length}/{stats.length}
+                      <span className="sr-only"> meilleures stats de la lignée</span>
+                    </span>
+                    {/* D-35, point 8: icon only, the detail on hover */}
+                    {canMate && (
+                      <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="outline"
+                        title={mateDetail}
+                        aria-label={`Accoupler ${pairName} : lancer les minuteurs`}
+                        disabled={mating === `${mother.id}-${father.id}`}
+                        onClick={() => void mate(mother, father)}
+                      >
+                        <Timer aria-hidden />
+                      </Button>
+                    )}
+                  </Head>
+                  <div className="space-y-2.5 px-3 py-3">
+                    {/* D-35, point 6: tinted cells, points and the value shown in game */}
+                    <ul
+                      className="grid border-y border-border text-center"
+                      style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+                      aria-label="Meilleures valeurs transmissibles"
+                    >
                       {stats.map((s) => {
-                        const top = pair.topStats.includes(s);
+                        const tint = tintOf(s);
+                        const points = pair.bestPoints[s] ?? 0;
                         return (
                           <li
                             key={s}
-                            className={cn(
-                              "rounded-md border px-2 py-1 text-sm tabular-nums",
-                              top && "border-clean/50 bg-clean/15 font-semibold text-clean",
-                            )}
-                            title={`${STAT_NAMES_FR[s]} : ${pair.bestPoints[s]} points (meilleur de la lignée : ${plan.linePoints[s]})`}
+                            className={cn("min-w-0 px-0.5 py-1.5 tabular-nums", tint && TINT[tint])}
+                            title={`${STAT_NAMES_FR[s]} : ${points} points, ${babyValue(species, s, points)} en jeu (meilleur de la lignée : ${plan.linePoints[s]} points)`}
                           >
-                            {STAT_SHORT_NAMES_FR[s]} {pair.bestPoints[s]}
-                            {top && <span className="sr-only"> (meilleure valeur de la lignée)</span>}
+                            <span className="block text-xs font-normal text-muted-foreground">{STAT_SHORT_NAMES_FR[s]}</span>
+                            <span className="block">{points}</span>
+                            <span className="block truncate text-xs font-normal">{babyValue(species, s, points)}</span>
+                            {tint && <span className="sr-only">{tint === "clean" ? " (meilleure sans mutation)" : " (meilleure avec mutation)"}</span>}
                           </li>
                         );
                       })}
                     </ul>
-                    <p className="text-sm">
-                      Bébé avec toutes les meilleures stats : <span className="font-semibold">niveau {level.best}</span>
-                      {level.worst < level.best && (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          (entre {level.worst} et {level.best} selon l'héritage, hors mutation)
-                        </span>
+                    {/* D-35, points 7 and 10: sentences, frequencies, the reserve on a stat mutated on both sides */}
+                    <div className="space-y-1 text-sm">
+                      <p>
+                        Bébé de <b>niveau {level.best}</b>
+                        {level.worst < level.best ? `, ${level.best - level.worst} niveaux de moins au pire` : ""}, hors mutation.
+                      </p>
+                      {mutatedOnly.length > 0 && (
+                        <p className="text-mut">
+                          Ce niveau garde {mutatedOnly.length > 1 ? "les mutations" : "la mutation"} des deux parents sur{" "}
+                          {mutatedOnly.map((s) => STAT_NAMES_FR[s]?.toLowerCase()).join(", ")} : aucun bébé sans mutation n'est possible
+                          sur {mutatedOnly.length > 1 ? "ces stats" : "cette stat"}.
+                        </p>
                       )}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {pair.topStats.length} / {stats.length} meilleures stats de la lignée · bébé avec toutes les meilleures
-                      stats du couple : <span className="text-foreground">{percent(pair.perfectChance)}</span> · mutation :{" "}
-                      <span className="text-foreground">{percent(pair.mutationChance)}</span>
-                    </p>
-                    {species.raw.breeding && species.raw.breeding.maturationTime > 0 && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={mating === `${mother.id}-${father.id}`}
-                        onClick={() => void mate(mother, father)}
-                      >
-                        <Timer className="size-4" aria-hidden /> Accoupler : lancer les minuteurs
-                      </Button>
-                    )}
-                    {mutatedOnly.length > 0 && (
-                      <p className="text-sm text-mut">
-                        Les deux parents ont des mutations sur {mutatedOnly.map((s) => STAT_NAMES_FR[s]).join(", ")} : pas
-                        de bébé sans mutation possible sur {mutatedOnly.length > 1 ? "ces stats" : "cette stat"}.
+                      <p className="text-muted-foreground">
+                        {oneIn(pair.perfectChance)} aura toutes les meilleures stats du couple ; {oneIn(pair.mutationChance)} portera une
+                        mutation.
                       </p>
-                    )}
-                    {capped.length > 0 && (
-                      <p className="text-sm text-destructive">
-                        {capped.map((p) => p.name).join(" et ")} {capped.length > 1 ? "ont" : "a"} atteint {MUTATION_LIMIT} mutations :
-                        plus de mutation venant de {capped.length > 1 ? "ces parents" : "ce parent"}.
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
+                    </div>
+                  </div>
+                </article>
               </li>
             );
           })}

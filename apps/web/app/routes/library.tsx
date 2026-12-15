@@ -225,7 +225,7 @@ export default function Library({ loaderData }: Route.ComponentProps) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl leading-none font-semibold [font-stretch:62%]">Bibliothèque</h1>
-          <p className="mt-1.5 text-muted-foreground">{tribe.name}</p>
+          <p className="mt-1.5 text-muted-foreground [overflow-wrap:anywhere]">{tribe.name}</p>
         </div>
         {/* D-35: the readouts of the game interface; on phones the species panels give the counts */}
         <dl className="hidden border bg-card md:flex">
@@ -279,7 +279,7 @@ export default function Library({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3" role="search" aria-label="Filtres">
+      <div className="grid gap-3 sm:grid-cols-3 2xl:grid-cols-4" role="search" aria-label="Filtres">
         <div className="space-y-1">
           <Label htmlFor="filtre-nom">Recherche</Label>
           <Input

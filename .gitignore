@@ -19,3 +19,6 @@ dist/
 
 # Impeccable (critiques locales)
 .impeccable/
+
+# Retours des pages de choix (« Envoyer à Claude », serveur de dev)
+.retours/

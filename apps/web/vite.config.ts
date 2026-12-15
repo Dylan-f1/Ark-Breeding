@@ -1,11 +1,14 @@
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { retoursPlugin } from "./vite-plugins/retours.ts";
 
 export default defineConfig({
-  plugins: [tailwindcss(), reactRouter()],
+  // retoursPlugin : dev seulement, « Envoyer à Claude » des pages de choix → <racine>/.retours/<page>.json
+  plugins: [tailwindcss(), reactRouter(), retoursPlugin({ dir: fileURLToPath(new URL("../../.retours", import.meta.url)) })],
   resolve: {
     tsconfigPaths: true,
     alias: {

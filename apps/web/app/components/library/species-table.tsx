@@ -8,6 +8,9 @@ import {
   LEVELS_PER_MUTATION,
   MUTATION_LIMIT,
   type PreparedSpecies,
+  type StatSample,
+  bestMark,
+  lineBests,
 } from "@ark-breeding/core";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -61,6 +64,12 @@ export const mutatedLevelsOf = (c: Creature, s: number, info?: MutationInfo) =>
 /** Wild points inherited by offspring: wild + mutated levels. */
 export const wildPoints = (c: Creature, s: number) => Math.max(0, c.levelsWild[s] ?? 0) + Math.max(0, c.levelsMutated[s] ?? 0);
 
+/** D-28: a creature's stat for lineBests() / bestMark(); null when its wild level is unknown. */
+export const lineSample =
+  (mutations?: ReadonlyMap<string, MutationInfo>) =>
+  (c: Creature, s: number): StatSample | null =>
+    (c.levelsWild[s] ?? 0) < 0 ? null : { points: wildPoints(c, s), mutated: mutatedLevelsOf(c, s, mutations?.get(c.id)) > 0 };
+
 function formatValue(value: number, stat: number) {
   return isPercentageStat(stat) ? `${(value * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : value.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
 }
@@ -97,26 +106,14 @@ export type Rank = "perfect" | "closest" | null;
  */
 export function analyseLine(species: PreparedSpecies, creatures: Creature[], mutations?: ReadonlyMap<string, MutationInfo>) {
   const stats = breedableStats(species);
-  const known = (c: Creature, s: number) => (c.levelsWild[s] ?? 0) >= 0;
-  const mutated = (c: Creature, s: number) => mutatedLevelsOf(c, s, mutations?.get(c.id));
-  const best = new Map<number, number>();
-  const bestMutated = new Map<number, number>();
-  for (const s of stats)
-    for (const c of creatures) {
-      if (!known(c, s)) continue;
-      const p = wildPoints(c, s);
-      const target = mutated(c, s) > 0 ? bestMutated : best;
-      if (p > 0 && p > (target.get(s) ?? 0)) target.set(s, p);
-    }
-  // a mutated stat only counts when it beats the clean one
-  for (const [s, p] of bestMutated) if (p <= (best.get(s) ?? 0)) bestMutated.delete(s);
+  const sample = lineSample(mutations);
+  const bests = lineBests(stats, creatures, sample);
+  const { clean: best, mutated: bestMutated } = bests;
 
   // D-35: one creature alone is the best of nothing
   const markOf = (c: Creature, s: number): Mark => {
-    if (creatures.length < 2 || !known(c, s)) return null;
-    const p = wildPoints(c, s);
-    if (mutated(c, s) > 0) return bestMutated.get(s) === p ? "mutated" : null;
-    return best.get(s) === p ? "clean" : null;
+    if (creatures.length < 2) return null;
+    return bestMark(bests, s, sample(c, s));
   };
   const holders = (s: number, kind: "clean" | "mutated") => creatures.filter((c) => markOf(c, s) === kind);
 

@@ -10,7 +10,7 @@ import {
   isSecureRequest,
   setSessionCookie,
 } from "../auth/session";
-import { deleteAccount } from "../accounts";
+import { deleteAccount, exportAccount } from "../accounts";
 import * as schema from "../db/schema";
 import type { AppEnv } from "../env";
 import { parseBody } from "../validation";
@@ -168,6 +168,19 @@ export const auth = new Hono<AppEnv>()
     if (session) await invalidateSession(c.get("db"), session.id);
     deleteSessionCookie(c);
     return c.body(null, 204);
+  })
+
+  // EF-21: downloads the player's data as a JSON file (RGPD portability).
+  .get("/account/export", async (c) => {
+    const user = c.get("user");
+    if (!user) return c.json({ error: "unauthorized" }, 401);
+    const data = await exportAccount(c.get("db"), user);
+    const day = data.exporteLe.slice(0, 10);
+    return c.body(JSON.stringify(data, null, 2), 200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="ark-breeding-${day}.json"`,
+      "Cache-Control": "no-store",
+    });
   })
 
   // EF-20: erases the account at once (tribes: see deleteAccount, D-16).

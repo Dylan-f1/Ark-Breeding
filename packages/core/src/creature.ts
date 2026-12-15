@@ -120,8 +120,11 @@ export function creatureFromExport(
   };
 }
 
-/** Max creatures per save request (an import of a whole DinoExports folder is split). */
-export const MAX_CREATURES_PER_SAVE = 100;
+/**
+ * Max creatures per save request (an import of a whole DinoExports folder is split). Kept under
+ * D1's 100 bound parameters per statement: a save binds one extra parameter besides the creatures.
+ */
+export const MAX_CREATURES_PER_SAVE = 90;
 
 export const saveCreaturesSchema = z.object({
   creatures: z.array(creatureInputSchema).min(1).max(MAX_CREATURES_PER_SAVE),

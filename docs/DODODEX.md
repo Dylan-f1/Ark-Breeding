@@ -52,6 +52,40 @@ usure du torpeur exponentielle `ps0 + (niveau-1)^0,8004 / (22,3967 / ps0)`, effi
 - **16 à méthode spéciale** (ni `violent` ni `nonViolent`) : Wyverns (œuf), Deinonychus, Elderclaw,
   Kirayli, Magmasaur, Malwyn, Ossidon, Rock Drake, Scorpion, Solwyn, Tidepup (Large). À afficher avec
   une explication, jamais avec des chiffres calculés.
+### Mise à jour du 14/12/2026 : étapes d'apprivoisement et Dragontopia (D-42, en attente de Dylan)
+
+« Dragontopia » est l'extension payante d'ASA (carte `Dragontopia_WP`, sortie le 10/12/2026, patch
+101.8), pas un site ni une source de données : elle n'a ni licence ni fichier à reprendre. Elle compte
+11 créatures : Umbra, Lumina et Gargantar (sorties avant la carte, déjà dans ASB) et 8 nouvelles
+(Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Vitryon, Xeranox, Zuffin), **absentes d'ASB** (branche
+`dev` d'ASB toujours en ASA-values 97.0.1 au 14/12/2026).
+
+- **Source ajoutée** : le wiki d'ARK (ark.wiki.gg, CC BY-NC-SA 4.0, `robots.txt` :
+  `use=reference, ai-train=no`). Lu par l'API MediaWiki en 3 requêtes groupées (pages des
+  créatures et des œufs), pas de collecte en masse. Les étapes sont écrites avec nos mots, page
+  citée et date de lecture sur chaque fiche, partagées sous la même licence (mentions légales).
+- **Données** : `packages/core/src/taming-methods.ts` (types dans `taming.ts`, chargé par
+  `taming-data`). Une méthode écrite à la main passe avant les valeurs d'ASB (`tamingDisplay`) :
+  ASB classe Umbra, Lumina, Gargantar en « apprivoisement éveillé », ce qui donnerait de faux
+  chiffres une fois leur nourriture ajoutée.
+- **Reproduction** : rien d'ajouté. Le wiki ne donne pour les œufs de Dragontopia que le temps de
+  péremption, pas d'incubation ni de maturation ; Dododex refuse les accès automatiques. Les 8
+  nouvelles créatures n'entrent ni dans la bibliothèque ni dans l'extracteur (pas de `fullStatsRaw`
+  d'ASB : les reconstruire du wiki casserait ENF-07). Elles apparaissent seulement sur
+  `/apprivoiser`, avec la mention « pas encore dans ARK Smart Breeding ».
+- **Couverture après** (181 espèces du catalogue + 8 hors catalogue) : 113 calculables, 22 avec
+  étapes (Wyverns ×4, Rock Drake, Magmasaure, Deinonychus, Elderclaw, Ossidon, Tidepup ×2, Malwyn,
+  Solwyn, Drakelings ×4, Dreadmare, Pyromane, Umbra, Lumina, Gargantar), 2 marquées « ne s'apprivoise pas »
+  (Kirayli et Pulmonoscorpius Monarch, à retirer du catalogue si Dylan le décide), 2 à méthode spéciale sans étapes
+  (Astral Mammoth et Astral Rock Drake, en attente de D-39), 42 sans données ; plus 8 créatures de
+  Dragontopia avec étapes seulement. Les étapes des pages récentes ou contradictoires portent
+  « à confirmer en jeu » (les 11 de Dragontopia).
+- **Pas fait** : Reaper et Bloodstalker (cités en exemple) ne sont pas dans le catalogue. ASB les a,
+  mais sous des étiquettes que `catalog.ts` écarte (« Bog » pour le Bloodstalker de Genesis,
+  « Male, Tamed » pour le Reaper King) : les ajouter change la bibliothèque, c'est à décider avec
+  Dylan (D-23) avant d'écrire leurs étapes. Les 30 espèces passives calculables gardent leur
+  calcul sans étapes.
+
 - Une nourriture propre à un jeu existe (`Archelon Algae (ASA)`) : reprendre la règle d'ASB pour
   masquer celles qui n'existent pas dans le jeu choisi.
 

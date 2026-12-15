@@ -3,7 +3,7 @@
 Doc design du site : concept, références, typo, palette, signature. Les décisions datées vont au
 cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qui est proposé.
 
-## Où on en est (01/11/2026)
+## Où on en est (14/12/2026)
 
 **Direction C appliquée au vrai site** (branche `feature/refonte-design`), page clé : la Bibliothèque.
 
@@ -29,8 +29,83 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
     pas de marque pour un dino seul ;
   - couleurs en colonne ;
   - plus de liste des espèces sans dino en bas de page (D-36) : filtre Espèce et « Ajouter à la main ».
-- Les autres pages prennent le thème, la police et les boutons, sans refonte de leur mise en page
-  (déclinaison à faire).
+- Déclinaison à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`), ce qui
+  était déjà tranché par D-35 :
+  - pièces communes dans `components/layout/page.tsx` : `PageHeader` (lien de retour, titre étroit
+    `text-4xl` à 62 %, ligne grise, actions à droite, comme la Bibliothèque), `Panel` (coins coupés,
+    bandeau `panel-2` à filet cyan, filet rouge pour les zones sensibles), `Gauge` (jauge plate) ;
+  - les cartes shadcn (arrondies, ombrées) sont remplacées par `Panel` sur la fiche d'un dino, le plan
+    d'élevage, les minuteurs, la tribu, l'ajout à la main, la fiche espèce, l'accueil, la connexion,
+    l'invitation et le compte ; titres étroits aussi sur la liste des espèces, les mentions légales
+    et la page d'erreur ; pied de page sur toute la largeur, comme le contenu ;
+  - plan d'élevage : la case des valeurs transmissibles suit D-28 exactement comme la Bibliothèque,
+    avec le même calcul (`lineBests` / `bestMark` dans `packages/core/src/breeding.ts`, testé) : vert
+    si la valeur transmise est la meilleure sans mutation de la lignée, même quand une mutation la
+    dépasse ; ambre si c'est la meilleure grâce à une mutation (corrigé le 14/12/2026 : le vert
+    disparaissait dès qu'une mutation dépassait la meilleure valeur propre) ;
+  - noms longs : titres et noms passent à la ligne au lieu de déborder ; dino sans nom affiché « Sans nom ».
+  - **Pleine largeur (décision de Dylan, 14/12/2026 : « prends tout l'écran »)** : aucune page n'est
+    bornée en largeur ; le contenu occupe toute la place à côté de la barre latérale, à toutes les
+    tailles d'écran. Plus de `max-w-*`, `container` ou `mx-auto` sur la coquille ni sur les pages ; les
+    pages remplissent la place par des grilles (mentions légales en 2 à 3 colonnes, minuteurs jusqu'à
+    4 colonnes, couples du plan d'élevage sur 2 colonnes en très grand écran, saisie des stats sur
+    2 colonnes). Seule exception : un paragraphe de texte courant peut garder une ligne lisible
+    (`max-w-[80ch]` sur les paragraphes des crédits), pas sa page ni son panneau.
+  - **Champs bornés, pas les pages (14/12/2026)** : sur grand écran, un champ seul ne s'étire plus sur
+    toute la largeur. La page Tribu passe en deux colonnes dès 1280 px (tribu, invitation, membres et
+    zone sensible à gauche, réglages du serveur à droite) ; nom de la tribu, lien d'invitation,
+    confirmation de suppression et nom du serveur à publier en `max-w-xl` / `max-w-2xl`, recherche de
+    serveur et confirmation de suppression du compte en `max-w-md`, Game.ini en `max-w-[100ch]` ; ajout à
+    la main : espèce en `max-w-xl` dès 1280 px, nom et sexe sur 4 colonnes ; parents de la fiche en
+    `max-w-xl` ; filtres de la bibliothèque sur 4 colonnes dès 1536 px. Les panneaux restent pleine
+    largeur. Contrôle : aucun champ de plus de 700 px de 360 à 2560 px.
+  - Passes du 14/12/2026 (Impeccable réduit au détecteur, 0 défaut, plus une revue des captures, pas
+    une critique notée ; mobile-native ; web-design-guidelines) : en-têtes du
+    tableau des stats de la fiche abrégés sous 640 px (Sauv., Mut., Dom., lus en entier) pour que les
+    5 colonnes tiennent à 360 px ; Game.ini à 16 px sur téléphone (pas de zoom iOS) ; minuteur terminé
+    à 85 % d'opacité au lieu de 70 % (texte gris à 3,7:1, sous le seuil AA) ; jauge des minuteurs
+    nommée d'après le minuteur ; `autocomplete="off"` sur les noms (tribu, serveur, minuteur).
+  - Vérifié à 375, 768 et 1440 px sur 16 adresses (données de Batdark copiées en local) : aucun
+    défilement horizontal, console sans erreur hors le 404 attendu d'une invitation inexistante.
+- **Mise en page de chaque page : choisie par Dylan le 15/12/2026** sur la page de choix
+  `/choix-declinaison` (37 points, retours envoyés par « Envoyer à Claude »), appliquée le jour même ;
+  la page de choix est supprimée. Ce qui est retenu :
+  - plan d'élevage : en-tête en panneau à bandeau (couples retenus sur possibles), interrupteur
+    « Sans mutations » à deux états, stats à améliorer en en-têtes de colonne cliquables avec la
+    meilleure valeur de la lignée dessous, couple en panneau à coins coupés, « 3/6 » doré au lieu du
+    score (score au survol, étoile sur le 1er), valeurs en cases teintées D-28 avec points **et
+    valeur en jeu du bébé** (demande de Dylan), niveau du bébé et probabilités en phrases « 1 sur N »,
+    « Accoupler » en icône (détail au survol), plafond de 20 mutations en pastille « 20/20 » sur le
+    nom, stat mutée des deux côtés en réserve dans la phrase du niveau, états vides en panneau avec le
+    compte et le lien d'ajout ;
+  - fiche d'un dino : rendu du dino à côté du nom, tableau Stat / Valeur / Points (teintés D-28) /
+    Meilleur de la lignée (M×n gardé à côté des points, points domestiques au survol), compteurs
+    « n / 20 » avec « Corriger », colonne d'identité à gauche (couleurs, mutations, fixe dès 1024 px),
+    arbre réduit aux parents et grands-parents avec « Voir 5 générations » ;
+  - minuteurs : liste d'abord, formulaire derrière « + Nouveau minuteur », minuteur fini annoncé en
+    doré (« Fini … ») à sa place, sans opacité réduite ;
+  - tribu : gros bouton « Copier le lien d'invitation » en tête, onglets Membres / Serveur / Zone
+    sensible (flèches du clavier), réglages du serveur en trois étapes (serveur partagé ou officiel,
+    Game.ini, vérifier et enregistrer ou publier) ;
+  - ajout à la main : identité à gauche, tableau d'inventaire à droite (En jeu, Sauvage, Domestique) ;
+  - espèces : vignettes dessinées seulement quand elles approchent de l'écran (IntersectionObserver),
+    dessin de l'espèce dans l'en-tête de la fiche (un seul bouton, « Ajouter à mon élevage »), stats
+    de base en barres du gain sauvage (stats en pourcentage listées à part, gain domestique gardé dans
+    le texte) ;
+  - accueil : titre « De l'apprivoisement au dino parfait » (choisi par Dylan), aligné à gauche, trois
+    portes numérotées (Bibliothèque, Apprivoiser, Espèces ; pas de nombre d'espèces : il chargerait
+    toutes les données d'ASB sur l'accueil), arguments en liste à filets ;
+  - connexion en deux colonnes, suppression du compte repliée, mentions légales en panneaux,
+    chargement en panneaux vides (`LoadingPanels`, sans animation), 404 en panneau avec Bibliothèque
+    et Espèces.
+- **Envoi des retours d'une page de choix** (14/12/2026) : bouton principal « Envoyer à Claude »
+  (contour cyan, sans animation), « Copier mes retours » gardé en secours. En dev seulement, le plugin
+  Vite `apps/web/vite-plugins/retours.ts` (`apply: "serve"`, absent du build et du Worker) reçoit
+  `POST /__retours/<page>` (JSON `{ page, envoyeLe, retours: [{ point, titre, choix, commentaire }] }`,
+  200 Ko max) et écrit `.retours/<page>.json` à la racine du dépôt (fichier temporaire puis renommage)
+  plus un historique `<page>-<horodatage>.json` ; `.retours/` est ignoré par git. Tous les points
+  partent, un point sans choix vaut « Actuel ». Hors du serveur de dev, le message propose la copie.
+  Toute future page de choix réutilise le plugin en postant sous son propre nom.
 - Finition (validée par Dylan le 01/11/2026 sur ordinateur et téléphone) :
   - critique Impeccable traitée : import en bouton principal une fois la bibliothèque remplie, avec
     à côté la copie du chemin de DinoExports (D-38)
@@ -74,7 +149,7 @@ Note 20/40, rapport dans `.impeccable/critique/`. Corrigé dans la maquette :
 - **Signal des meilleures** : aucune marque quand l'espèce n'a qu'un dino ; pas de fond teinté quand plus de la moitié de la lignée partage la valeur (chiffre vert seul).
 - **Plus proche du parfait** : étoile dorée dessinée (plus de caractère ★) avec le score écrit (« 4/6 ») ; ligne « Plus proche du parfait : nom, 4/6 » dans l'en-tête de l'espèce ; ces dinos passent en tête de leur lignée.
 - **Noms identiques** : le nom est l'en-tête de sa ligne, les cases à cocher annoncent sexe et niveau, la liste des meilleures dit « 11 dinos » sur une égalité et renvoie à la ligne quand il n'y en a qu'un.
-- **Tablette et mobile** : case et nom fixés à gauche quand le tableau défile ; menu en icônes seules de 721 à 1024 px ; barre d onglets en bas sous 720 px ; compteurs retirés sur mobile ; champs à 16 px (pas de zoom sur iPhone).
+- **Tablette et mobile** : case et nom fixés à gauche quand le tableau défile ; menu en icônes seules de 768 à 1023 px ; barre d'onglets en bas sous 768 px (corrigé le 14/12/2026 d'après le code) ; compteurs retirés sur mobile ; champs à 16 px (pas de zoom sur iPhone).
 
 Reste (P2, plus tard) : bandeau d'import en simple bouton, contour des champs à 3:1, placeholder à 4,5:1, cases de 24 px, lien d'évitement, légende du tableau.
 

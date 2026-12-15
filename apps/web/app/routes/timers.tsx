@@ -15,7 +15,7 @@ import { redirect, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { SpeciesPicker } from "~/components/library/species-picker";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Gauge, PageHeader, Panel } from "~/components/layout/page";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
@@ -111,6 +111,10 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- gainOf only reads speciesData and tribe
   }, [now, timers, speciesData, tribe]);
 
+  const [creating, setCreating] = useState(false);
+  const finished = timers.filter((t) => Date.parse(t.endsAt) <= now).length;
+  const running = timers.length - finished;
+
   async function remove(t: Timer) {
     try {
       await deleteTimer(t.id);
@@ -122,29 +126,50 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Minuteurs d'élevage</h1>
-          <p className="text-sm text-muted-foreground">
+      <PageHeader
+        title="Minuteurs d'élevage"
+        subtitle={
+          <>
             {tribe.name} · partagés avec ta tribu · durées aux réglages du serveur
             {tribe.server ? ` « ${tribe.server.name} »` : " de la tribu"}
-          </p>
-        </div>
-        <NotificationButton />
-      </div>
+          </>
+        }
+        actions={<NotificationButton />}
+      />
 
-      {speciesData ? (
-        <NewTimer speciesData={speciesData} settings={tribe.settings} onCreated={() => void revalidator.revalidate()} />
-      ) : (
-        <p role="status" className="text-muted-foreground">
-          Chargement des espèces…
-        </p>
-      )}
+      {/* D-35, point 18: the list first, the form behind a button */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {running} en cours{finished > 0 && ` · ${finished} terminé${finished > 1 ? "s" : ""}`}
+          </p>
+          <Button type="button" size="sm" aria-expanded={creating} aria-controls="nouveau-minuteur" onClick={() => setCreating((v) => !v)}>
+            {creating ? "Fermer" : "+ Nouveau minuteur"}
+          </Button>
+        </div>
+        {creating &&
+          (speciesData ? (
+            <div id="nouveau-minuteur">
+              <NewTimer
+                speciesData={speciesData}
+                settings={tribe.settings}
+                onCreated={() => {
+                  setCreating(false);
+                  void revalidator.revalidate();
+                }}
+              />
+            </div>
+          ) : (
+            <p role="status" className="text-muted-foreground">
+              Chargement des espèces…
+            </p>
+          ))}
+      </div>
 
       {timers.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">Aucun minuteur en cours.</p>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2" aria-label="Minuteurs">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="Minuteurs">
           {timers.map((t) => {
             const start = Date.parse(t.startsAt);
             const end = Date.parse(t.endsAt);
@@ -157,11 +182,11 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
             const species = speciesData?.byId(t.speciesId)?.label ?? t.speciesId;
             return (
               <li key={t.id}>
-                <Card className={cn(done && "opacity-70")}>
-                  <CardContent className="space-y-2">
+                {/* D-35, point 20: a finished timer keeps its place, its end announced in gold */}
+                <Panel bodyClassName="space-y-2 py-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-medium">{t.name || species}</p>
+                      <div className="min-w-0">
+                        <p className="text-lg leading-tight font-semibold break-words [font-stretch:75%]">{t.name || species}</p>
                         <p className="text-sm text-muted-foreground">
                           {KIND_LABELS[t.kind]} · {species}
                           {t.createdBy && ` · lancé par ${t.createdBy}`}
@@ -171,19 +196,10 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
                         <Trash2 className="size-4" aria-hidden />
                       </Button>
                     </div>
-                    <p className={cn("text-lg font-semibold tabular-nums", done && "text-primary")}>
-                      {done ? `Terminé ${at(end)}` : waiting ? `Commence ${at(start)}` : `Encore ${formatDuration((end - now) / 1000)}`}
+                    <p className={cn("text-2xl font-semibold tabular-nums [font-stretch:75%]", done && "text-gold")}>
+                      {done ? `Fini ${at(end)}` : waiting ? `Commence ${at(start)}` : `Encore ${formatDuration((end - now) / 1000)}`}
                     </p>
-                    <div
-                      className="h-2 overflow-hidden rounded-full bg-muted"
-                      role="progressbar"
-                      aria-valuenow={Math.round(progress * 100)}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label="Avancement"
-                    >
-                      <div className="h-full bg-primary" style={{ width: `${progress * 100}%` }} />
-                    </div>
+                    <Gauge value={progress} label={`Avancement : ${t.name || species}`} />
                     <p className="text-sm text-muted-foreground">
                       {done ? "" : waiting ? `Dans ${formatDuration((start - now) / 1000)} · fin ${at(end)}` : `Fin ${at(end)}`}
                     </p>
@@ -194,8 +210,7 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
                         {c.next && ` · prochain ${at(c.next)} (dans ${formatDuration((c.next - now) / 1000)})`}
                       </p>
                     )}
-                  </CardContent>
-                </Card>
+                </Panel>
               </li>
             );
           })}
@@ -280,13 +295,7 @@ function NewTimer({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Nouveau minuteur</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Panel title="Nouveau minuteur">
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <Label htmlFor="minuteur-espece">Espèce</Label>
@@ -307,7 +316,7 @@ function NewTimer({
           </div>
           <div className="space-y-1">
             <Label htmlFor="minuteur-nom">Nom (facultatif)</Label>
-            <Input id="minuteur-nom" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} placeholder="Œuf de Rex n°3" />
+            <Input id="minuteur-nom" autoComplete="off" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} placeholder="Œuf de Rex n°3" />
           </div>
           <div className="space-y-1">
             <Label htmlFor="minuteur-ecoule">Déjà écoulé (minutes)</Label>
@@ -324,7 +333,6 @@ function NewTimer({
             </p>
           </div>
         </form>
-      </CardContent>
-    </Card>
+    </Panel>
   );
 }

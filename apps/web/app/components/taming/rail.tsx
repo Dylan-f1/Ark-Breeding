@@ -102,7 +102,7 @@ function RateInput({ f, rates, onRates }: { f: (typeof RATE_FIELDS)[number]; rat
 function Settings(p: RailProps) {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer py-1 text-muted-foreground">
+      <summary className="cursor-pointer py-1 text-muted-foreground [overflow-wrap:anywhere]">
         {p.source}, élixir {p.elixir ? "oui" : "non"}, {p.awake ? "éveillée" : "mise KO"}.{" "}
         <span className="text-primary underline decoration-dotted underline-offset-4">Changer</span>
       </summary>
