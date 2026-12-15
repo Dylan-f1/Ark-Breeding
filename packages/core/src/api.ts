@@ -2,6 +2,7 @@
 
 import type { Creature, CreatureInput } from "./creature";
 import type { ServerSettings } from "./server-settings";
+import type { Timer } from "./timers";
 
 export interface PublicUser {
   id: string;
@@ -93,3 +94,30 @@ export interface SaveCreaturesResponse {
 export type UpdateCreatureRequest = Partial<
   Pick<Creature, "name" | "status" | "sex" | "mutationsMother" | "mutationsFather" | "motherId" | "fatherId">
 >;
+
+/** Format name and version of the export file (EF-21): bump the version on any breaking change. */
+export const ACCOUNT_EXPORT_FORMAT = "ark-breeding-export";
+export const ACCOUNT_EXPORT_VERSION = 1;
+
+/**
+ * EF-21: everything a player can take away (RGPD portability). Keys are French: it is a file
+ * read by players. No session, no invitation code, nothing of other players but their pseudo.
+ */
+export interface AccountExport {
+  format: typeof ACCOUNT_EXPORT_FORMAT;
+  version: typeof ACCOUNT_EXPORT_VERSION;
+  exporteLe: string;
+  compte: { id: string; pseudo: string; avatarUrl: string | null; creeLe: string };
+  tribus: {
+    id: string;
+    nom: string;
+    proprietaire: boolean;
+    creeeLe: string;
+    membres: { pseudo: string; proprietaire: boolean }[];
+    /** Effective settings: the shared server's when the tribe follows one (EF-27). */
+    reglagesServeur: ServerSettings;
+    serveurPartage: { nom: string } | null;
+    creatures: Creature[];
+    minuteurs: Timer[];
+  }[];
+}
