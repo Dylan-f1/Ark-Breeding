@@ -1,6 +1,7 @@
-import { hasTrustedEffectiveness, type FoodResult, type TamingSpecies } from "@ark-breeding/core";
+import { hasTrustedEffectiveness, type FoodResult, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
 import { PawPrint } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { foodLabel } from "~/lib/food-names";
 import { formatDuration as fd } from "~/lib/species-page";
@@ -258,6 +259,94 @@ export function Unavailable({ special, label, imageName }: { special: boolean; l
         >
           Ouvrir le wiki d'ARK<span className="sr-only"> (nouvel onglet)</span>
         </a>
+      </div>
+    </section>
+  );
+}
+
+const KIND_LABELS: Record<TamingMethodKind, string> = {
+  egg: "Œuf à voler",
+  minigame: "Épreuves sur son dos",
+  offering: "Offrande et mini-jeu",
+  passive: "Sans mise KO",
+  altar: "Autel et combats",
+  evolution: "Par évolution",
+  "not-tameable": "Ne s'apprivoise pas",
+};
+
+const day = (iso: string) => iso.split("-").reverse().join("/");
+
+/** D-42: a creature tamed another way, with its steps written from the ARK wiki (no figure computed). */
+export function MethodPanel({ method, label, imageName, speciesSlug }: { method: TamingMethod; label: string; imageName: string; speciesSlug: string | null }) {
+  return (
+    <section aria-labelledby="method-title" className={cn("space-y-4 bg-card p-4", PANEL_CUT)}>
+      <div className="flex items-start gap-4">
+        <TamingCreature name={imageName} className="size-20 shrink-0" />
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">{KIND_LABELS[method.kind]}</p>
+          <h2 id="method-title" className="text-xl font-semibold">
+            {label}
+          </h2>
+          <p>{method.summary}</p>
+        </div>
+      </div>
+
+      {method.notInAsb && (
+        <p className="border-l-2 border-mut pl-3 text-sm">
+          Nouveauté de {method.notInAsb.dlc}, sortie le {day(method.notInAsb.released)}. ARK Smart Breeding n'a pas encore ses
+          valeurs : ni stats ni temps d'élevage ici, et elle n'entre pas encore dans la bibliothèque.
+        </p>
+      )}
+
+      {method.steps.length > 0 && (
+        <ol className="space-y-3">
+          {method.steps.map((step, i) => (
+            <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3">
+              <span aria-hidden="true" className={cn("grid size-9 place-items-center border border-primary text-lg font-semibold text-primary tabular-nums", PANEL_CUT)}>
+                {i + 1}
+              </span>
+              <span className="pt-1.5">{step}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {method.watchOut && method.watchOut.length > 0 && (
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold">À éviter</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {method.watchOut.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {method.toConfirm && (
+        <p className="text-sm font-semibold">À confirmer en jeu : la page du wiki est récente ou se contredit.</p>
+      )}
+
+      <div className="space-y-1 text-xs text-muted-foreground">
+        <p>
+          Écrit avec nos mots d'après le wiki d'ARK (
+          {method.sources.map((src, i) => (
+            <span key={src.url}>
+              {i > 0 && ", "}
+              <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                {src.title}
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            </span>
+          ))}
+          ), lu le {day(method.consulted)}, licence CC BY-NC-SA 4.0.
+        </p>
+        {speciesSlug && method.kind !== "not-tameable" && (
+          <p>
+            <Link to={`/especes/${speciesSlug}`} className="underline underline-offset-2">
+              Incubation et maturation : fiche de l'espèce
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );

@@ -1,10 +1,26 @@
 # État du projet
 
-Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
 
+- **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
+  (EF-29, D-42 **en attente de validation de Dylan**, PR du CDC à part). Branche
+  `feature/EF-29-dragontopia`. Dragontopia = extension payante d'ASA sortie le 10/12/2026 (11 créatures,
+  dont 8 absentes d'ASB). Nouvelle source : le wiki d'ARK (CC BY-NC-SA 4.0), étapes réécrites avec nos
+  mots, page et date citées. Fait : `packages/core/src/taming-methods.ts` (32 fiches), `tamingDisplay`
+  (une méthode passe avant ASB), panneau « étapes » (`MethodPanel`), groupe « Autre méthode » dans le
+  sélecteur, crédits dans les mentions légales, 122 tests au total. Couverture : 113 calculables, 22 avec
+  étapes + 2 « ne s'apprivoise pas », 2 spéciales (Astral, D-39), 42 sans données, + 8 de Dragontopia hors catalogue. Rien
+  d'ajouté pour la reproduction (le wiki n'a pas les temps des œufs de Dragontopia). Vu à 375 et
+  1440 px (Khoron, Umbra, Rock Drake, Rex). Détails : `docs/DODODEX.md`.
+  **Reste** : validation de D-42 par Dylan ; vérifier en jeu les étapes « à confirmer » ; ajouter les 8
+  créatures à la bibliothèque quand ASB publiera leurs valeurs (un test échoue alors pour le rappeler) ;
+  Reaper et Bloodstalker hors catalogue (D-23, à trancher) ; Kirayli et Pulmonoscorpius Monarch
+  (ni apprivoisables ni reproductibles d'après le wiki) à retirer du catalogue si Dylan le décide ; Veilwyn sans
+  données ni étapes alors que Malwyn et Solwyn en dépendent. e2e passés sur un port à part (8797, copie temporaire
+  du test : 8787 était pris par un autre agent), avec une relance après deux coupures de connexion inactive.
 - **Nuit du 14/12/2026, sur la même branche (commité le 15/12/2026 : `ab86341`, `76a6fa5`)** : correctif D-28 du plan d'élevage (vert de la meilleure sans mutation
   gardé quand une mutation la dépasse ; calcul partagé avec la Bibliothèque dans `packages/core`, 3 tests),
   page Tribu en deux colonnes dès 1280 px et champs bornés (tribu, compte, ajout, parents de la fiche,
@@ -28,7 +44,7 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
     vérifié : typecheck, 88 tests, build, pages publiques vues à l'écran (accueil, connexion, espèces,
     fiche Rex, mentions, 404) sans erreur console. **Pas vérifié** : les pages connectées (plan,
     fiche, minuteurs, tribu, ajout, compte) à l'écran, faute de session dans le navigateur de
-    Claude, et le rendu téléphone. Rien n'est commité (commit refusé par les permissions de la session).
+    Claude, et le rendu téléphone. Commité le 15/12/2026 (`59f7296`).
     Ancienne page `/choix-declinaison` : 37 points, chacun avec l'actuel et 3 options, retours en `localStorage`,
     bouton « Copier mes retours » (`1 — B — commentaire`) et, en dev, « Envoyer à Claude » qui écrit
     tous les points dans `.retours/choix-declinaison.json` (plugin Vite `apps/web/vite-plugins/retours.ts`,
