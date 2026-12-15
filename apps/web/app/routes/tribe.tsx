@@ -86,9 +86,12 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
         }
       />
 
+      {/* Full width (D-35), but no field stretched over the whole screen: from 1280 px the tribe
+          (name, invitation, members, sensitive zone) sits on the left, the server settings on the right */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-rows-[auto_auto_auto_auto_1fr] xl:items-start">
       {tribe.isOwner && (
         <form
-          className="flex items-end gap-2"
+          className="flex max-w-xl items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void run(() => renameTribe(name.trim()), "Tribu renommée.", "Le nom doit faire entre 3 et 40 caractères.");
@@ -96,7 +99,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
         >
           <div className="flex-1 space-y-1">
             <Label htmlFor="nom">Nom de la tribu</Label>
-            <Input id="nom" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+            <Input id="nom" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           </div>
           <Button type="submit" variant="outline" disabled={name.trim() === tribe.name || name.trim().length < 3}>
             Renommer
@@ -108,7 +111,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
       <Panel title="Inviter des joueurs" description="Partage ce lien dans le Discord de ta tribu. Il est valable 7 jours." bodyClassName="space-y-3">
           {inviteUrl ? (
             <>
-              <div className="flex gap-2">
+              <div className="flex max-w-2xl gap-2">
                 <Input readOnly value={inviteUrl} aria-label="Lien d'invitation" onFocus={(e) => e.target.select()} />
                 <Button
                   type="button"
@@ -181,7 +184,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
         </Panel>
 
       {/* EF-05 */}
-      <Panel title="Réglages du serveur" description="Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les sinon l'extraction échoue.">
+      <Panel className="xl:col-start-2 xl:row-span-5 xl:row-start-1" title="Réglages du serveur" description="Les niveaux se calculent avec les multiplicateurs de ton serveur. Sur un serveur non officiel, renseigne-les sinon l'extraction échoue.">
           <ServerSettingsForm key={`${tribe.server?.id ?? ""}-${JSON.stringify(tribe.settings)}`} tribe={tribe} onSaved={refresh} />
         </Panel>
 
@@ -203,7 +206,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
               <Label htmlFor="confirmer" className="block [overflow-wrap:anywhere]">
                 Supprimer la tribu et ses {tribe.creatureCount} créatures. Tape « {tribe.name} » pour confirmer.
               </Label>
-              <div className="flex gap-2">
+              <div className="flex max-w-xl gap-2">
                 <Input id="confirmer" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} autoComplete="off" />
                 <Button type="submit" variant="destructive" disabled={confirmName.trim() !== tribe.name}>
                   Supprimer
@@ -232,6 +235,7 @@ export default function Tribe({ loaderData }: Route.ComponentProps) {
             </Button>
           )}
         </Panel>
+      </div>
     </div>
   );
 }

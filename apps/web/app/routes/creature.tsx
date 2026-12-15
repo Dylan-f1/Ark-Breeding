@@ -109,21 +109,31 @@ export default function CreaturePage({ loaderData }: Route.ComponentProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Panel title="Stats" className="self-start" bodyClassName="overflow-x-auto">
+        <Panel title="Stats" className="self-start" bodyClassName="overflow-x-auto px-2 sm:px-4 max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5">
+            {/* headers shortened on phones: the 5 columns fit at 360 px instead of scrolling (read in full by screen readers) */}
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Stat</TableHead>
                   <TableHead className="text-right">Valeur</TableHead>
-                  <TableHead className="text-right">Sauvage</TableHead>
-                  <TableHead className="text-right">Mutations</TableHead>
-                  <TableHead className="text-right">Domestique</TableHead>
+                  <TableHead className="text-right">
+                    <span aria-hidden className="sm:hidden">Sauv.</span>
+                    <span className="sr-only sm:not-sr-only">Sauvage</span>
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <span aria-hidden className="sm:hidden">Mut.</span>
+                    <span className="sr-only sm:not-sr-only">Mutations</span>
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <span aria-hidden className="sm:hidden">Dom.</span>
+                    <span className="sr-only sm:not-sr-only">Domestique</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {stats.map((s) => (
                   <TableRow key={s}>
-                    <TableCell>{STAT_NAMES_FR[s]}</TableCell>
+                    <TableCell className="whitespace-normal">{STAT_NAMES_FR[s]}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatValue(creature.statValues[s] ?? 0, s)}</TableCell>
                     <TableCell className="text-right tabular-nums">{(creature.levelsWild[s] ?? 0) < 0 ? "?" : creature.levelsWild[s]}</TableCell>
                     <TableCell
@@ -505,7 +515,7 @@ function ParentsCard(props: {
           const options = candidates.filter((c) => c.sex === p.sex || c.sex === "unknown");
           const value = p.current?.id ?? NONE;
           return (
-            <div key={p.key} className="space-y-1">
+            <div key={p.key} className="max-w-xl space-y-1">
               <Label htmlFor={p.key}>{p.label}</Label>
               <Select
                 value={value}

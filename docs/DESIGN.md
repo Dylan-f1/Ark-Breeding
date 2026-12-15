@@ -37,9 +37,12 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
   - les cartes shadcn (arrondies, ombrées) sont remplacées par `Panel` sur la fiche d'un dino, le plan
     d'élevage, les minuteurs, la tribu, l'ajout à la main, la fiche espèce, l'accueil, la connexion,
     l'invitation et le compte ; titres étroits aussi sur la liste des espèces, les mentions légales
-    et la page d'erreur ; pied de page aligné sur le contenu (`max-w-7xl`) ;
-  - plan d'élevage : la case des valeurs transmissibles suit D-28 (vert si un parent porte la valeur
-    sans mutation, ambre si elle ne vient que d'une mutation), comme la Bibliothèque ;
+    et la page d'erreur ; pied de page sur toute la largeur, comme le contenu ;
+  - plan d'élevage : la case des valeurs transmissibles suit D-28 exactement comme la Bibliothèque,
+    avec le même calcul (`lineBests` / `bestMark` dans `packages/core/src/breeding.ts`, testé) : vert
+    si la valeur transmise est la meilleure sans mutation de la lignée, même quand une mutation la
+    dépasse ; ambre si c'est la meilleure grâce à une mutation (corrigé le 14/12/2026 : le vert
+    disparaissait dès qu'une mutation dépassait la meilleure valeur propre) ;
   - noms longs : titres et noms passent à la ligne au lieu de déborder ; dino sans nom affiché « Sans nom ».
   - **Pleine largeur (décision de Dylan, 14/12/2026 : « prends tout l'écran »)** : aucune page n'est
     bornée en largeur ; le contenu occupe toute la place à côté de la barre latérale, à toutes les
@@ -48,6 +51,20 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
     4 colonnes, couples du plan d'élevage sur 2 colonnes en très grand écran, saisie des stats sur
     2 colonnes). Seule exception : un paragraphe de texte courant peut garder une ligne lisible
     (`max-w-[80ch]` sur les paragraphes des crédits), pas sa page ni son panneau.
+  - **Champs bornés, pas les pages (14/12/2026)** : sur grand écran, un champ seul ne s'étire plus sur
+    toute la largeur. La page Tribu passe en deux colonnes dès 1280 px (tribu, invitation, membres et
+    zone sensible à gauche, réglages du serveur à droite) ; nom de la tribu, lien d'invitation,
+    confirmation de suppression et nom du serveur à publier en `max-w-xl` / `max-w-2xl`, recherche de
+    serveur et confirmation de suppression du compte en `max-w-md`, Game.ini en `max-w-[100ch]` ; ajout à
+    la main : espèce en `max-w-xl` dès 1280 px, nom et sexe sur 4 colonnes ; parents de la fiche en
+    `max-w-xl` ; filtres de la bibliothèque sur 4 colonnes dès 1536 px. Les panneaux restent pleine
+    largeur. Contrôle : aucun champ de plus de 700 px de 360 à 2560 px.
+  - Passes du 14/12/2026 (Impeccable réduit au détecteur, 0 défaut, plus une revue des captures, pas
+    une critique notée ; mobile-native ; web-design-guidelines) : en-têtes du
+    tableau des stats de la fiche abrégés sous 640 px (Sauv., Mut., Dom., lus en entier) pour que les
+    5 colonnes tiennent à 360 px ; Game.ini à 16 px sur téléphone (pas de zoom iOS) ; minuteur terminé
+    à 85 % d'opacité au lieu de 70 % (texte gris à 3,7:1, sous le seuil AA) ; jauge des minuteurs
+    nommée d'après le minuteur ; `autocomplete="off"` sur les noms (tribu, serveur, minuteur).
   - Vérifié à 375, 768 et 1440 px sur 16 adresses (données de Batdark copiées en local) : aucun
     défilement horizontal, console sans erreur hors le 404 attendu d'une invitation inexistante.
 - **Mise en page de chaque page : à trancher par Dylan** sur la page de choix temporaire

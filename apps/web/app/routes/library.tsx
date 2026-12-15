@@ -279,7 +279,7 @@ export default function Library({ loaderData }: Route.ComponentProps) {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3" role="search" aria-label="Filtres">
+      <div className="grid gap-3 sm:grid-cols-3 2xl:grid-cols-4" role="search" aria-label="Filtres">
         <div className="space-y-1">
           <Label htmlFor="filtre-nom">Recherche</Label>
           <Input

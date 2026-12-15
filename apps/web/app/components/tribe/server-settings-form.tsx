@@ -210,7 +210,7 @@ function SharedServerPicker(props: {
       <p className="text-sm text-muted-foreground">
         Les réglages publiés par l'admin d'un serveur. Si le serveur change ses réglages, ta tribu suit automatiquement.
       </p>
-      <Input type="search" placeholder="Rechercher un serveur…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher un serveur" />
+      <Input type="search" className="max-w-md" placeholder="Rechercher un serveur…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Rechercher un serveur" />
       {shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {servers.length ? "Aucun serveur ne correspond." : "Aucun serveur partagé pour l'instant. Publie le tien depuis « Réglages personnalisés »."}
@@ -270,8 +270,8 @@ function PublishServer({ disabled, onPublish }: { disabled: boolean; onPublish(n
       <p className="text-xs text-muted-foreground">
         Les autres joueurs le choisiront dans « Serveur partagé » sans rien coller. Toi seul pourras le modifier.
       </p>
-      <div className="flex gap-2">
-        <Input id="nom-serveur" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="ex. Les ailes Faucheuses PvE #1" />
+      <div className="flex max-w-xl gap-2">
+        <Input id="nom-serveur" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="ex. Les ailes Faucheuses PvE #1" />
         <Button type="submit" variant="outline" disabled={disabled || !valid}>
           Publier
         </Button>
@@ -314,7 +314,7 @@ function SettingsEditor({ draft, setDraft }: { draft: ServerSettings; setDraft: 
           onChange={(e) => setIni(e.target.value)}
           rows={5}
           placeholder={"PerLevelStatsMultiplier_DinoTamed[0]=0.2\nBabyImprintingStatScaleMultiplier=1.0\nOverrideOfficialDifficulty=5.0"}
-          className="w-full rounded-md border bg-transparent p-3 font-mono text-xs"
+          className="w-full max-w-[100ch] rounded-md border bg-transparent p-3 font-mono text-base md:text-xs"
         />
         <Button type="button" variant="outline" size="sm" onClick={readIni} disabled={!ini.trim()}>
           Lire les réglages

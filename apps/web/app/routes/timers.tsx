@@ -157,7 +157,8 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
             const species = speciesData?.byId(t.speciesId)?.label ?? t.speciesId;
             return (
               <li key={t.id}>
-                <Panel className={cn(done && "opacity-70")} bodyClassName="space-y-2 py-4">
+                {/* finished: dimmed, but the grey lines stay at 4.5:1 (70 % fell to 3.7:1) */}
+                <Panel className={cn(done && "opacity-85")} bodyClassName="space-y-2 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-lg leading-tight font-semibold break-words [font-stretch:75%]">{t.name || species}</p>
@@ -173,7 +174,7 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
                     <p className={cn("text-2xl font-semibold tabular-nums [font-stretch:75%]", done && "text-primary")}>
                       {done ? `Terminé ${at(end)}` : waiting ? `Commence ${at(start)}` : `Encore ${formatDuration((end - now) / 1000)}`}
                     </p>
-                    <Gauge value={progress} label="Avancement" />
+                    <Gauge value={progress} label={`Avancement : ${t.name || species}`} />
                     <p className="text-sm text-muted-foreground">
                       {done ? "" : waiting ? `Dans ${formatDuration((start - now) / 1000)} · fin ${at(end)}` : `Fin ${at(end)}`}
                     </p>
@@ -290,7 +291,7 @@ function NewTimer({
           </div>
           <div className="space-y-1">
             <Label htmlFor="minuteur-nom">Nom (facultatif)</Label>
-            <Input id="minuteur-nom" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} placeholder="Œuf de Rex n°3" />
+            <Input id="minuteur-nom" autoComplete="off" value={name} maxLength={64} onChange={(e) => setName(e.target.value)} placeholder="Œuf de Rex n°3" />
           </div>
           <div className="space-y-1">
             <Label htmlFor="minuteur-ecoule">Déjà écoulé (minutes)</Label>

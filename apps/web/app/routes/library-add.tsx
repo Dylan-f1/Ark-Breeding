@@ -168,7 +168,7 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="space-y-1 sm:col-span-2">
+        <div className="space-y-1 sm:col-span-2 xl:max-w-xl">
           <Label htmlFor="espece">Espèce</Label>
           {speciesData ? (
             <SpeciesPicker id="espece" options={speciesData.options} value={speciesId} onChange={setSpeciesId} />
@@ -251,7 +251,7 @@ export default function LibraryAdd({ loaderData }: Route.ComponentProps) {
       )}
 
       {species && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Field id="nom" label="Nom (facultatif)" value={name} onChange={setName} inputMode="text" />
           {!species.raw.noGender && (
             <div className="space-y-1">

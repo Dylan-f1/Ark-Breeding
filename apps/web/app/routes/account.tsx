@@ -70,7 +70,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
               ))}
               <li>Les créatures que tu as ajoutées aux autres tribus y restent.</li>
             </ul>
-            <div className="space-y-1">
+            <div className="max-w-md space-y-1">
               <Label htmlFor="confirmer-suppression">Tape « {ACCOUNT_DELETION_WORD} » pour confirmer</Label>
               <Input
                 id="confirmer-suppression"

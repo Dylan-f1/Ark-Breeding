@@ -2149,20 +2149,30 @@ function MinuteursPoints() {
             title: "Frise",
             note: "Tous les minuteurs sur un même axe de temps ; le trait cyan marque maintenant.",
             node: (
-              <div className="relative space-y-2 pt-1">
-                <span className="absolute top-0 bottom-0 w-px bg-primary" style={{ left: x(d.now) }} aria-hidden />
-                {list.map((t) => (
-                  <div key={t.id} className="relative h-9">
-                    <div
-                      className={cn("absolute inset-y-0 border px-1.5 text-xs leading-tight", Date.parse(t.endsAt) <= d.now ? "border-border text-muted-foreground" : "border-primary/60 bg-primary/10")}
-                      style={{ left: x(Date.parse(t.startsAt)), width: `calc(${x(Date.parse(t.endsAt))} - ${x(Date.parse(t.startsAt))})` }}
-                    >
-                      <span className="block truncate">{t.name || label(t)}</span>
-                      <span className="block truncate text-muted-foreground">{TIMER_LABELS[t.kind]}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              // labels beside the bars, not inside: a short timer gives a thin bar, its name stays whole
+              <ul className="space-y-2.5">
+                {list.map((t) => {
+                  const finished = Date.parse(t.endsAt) <= d.now;
+                  return (
+                    <li key={t.id} className="grid gap-1 @md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] @md:items-center @md:gap-3">
+                      <div className="min-w-0 text-xs leading-tight">
+                        <p className="font-medium break-words">{t.name || label(t)}</p>
+                        <p className="text-muted-foreground">
+                          {TIMER_LABELS[t.kind]} · <TimerStatus t={t} now={d.now} />
+                        </p>
+                      </div>
+                      <div className="relative h-3 bg-panel-2">
+                        <span
+                          className={cn("absolute inset-y-0 border", finished ? "border-border" : "border-primary/60 bg-primary/25")}
+                          style={{ left: x(Date.parse(t.startsAt)), width: `calc(${x(Date.parse(t.endsAt))} - ${x(Date.parse(t.startsAt))})` }}
+                          aria-hidden
+                        />
+                        <span className="absolute -inset-y-1 w-px bg-primary" style={{ left: x(d.now) }} aria-hidden />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             ),
           },
         ]}

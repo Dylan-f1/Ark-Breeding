@@ -5,8 +5,20 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
-- **Déclinaison du design D-35 à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`,
-  non commitée)** :
+- **Nuit du 14/12/2026, sur la même branche (non commité : gpg-agent n'a aucune clé en cache et
+  la signature reste bloquée sans réponse, même en `--pinentry-mode error` ; à commiter par Dylan)** : correctif D-28 du plan d'élevage (vert de la meilleure sans mutation
+  gardé quand une mutation la dépasse ; calcul partagé avec la Bibliothèque dans `packages/core`, 3 tests),
+  page Tribu en deux colonnes dès 1280 px et champs bornés (tribu, compte, ajout, parents de la fiche,
+  filtres de la bibliothèque, publication de serveur),
+  frise du point 19 de la page de choix (libellés à côté des barres, plus de texte coupé), corrections
+  d'accessibilité des passes Impeccable / mobile-native / web-design-guidelines (détail dans DESIGN.md).
+  Vérifié : typecheck, 88 tests (un premier passage lancé en même temps que le build a eu 3 échecs,
+  repassés seuls : 88/88), build, e2e tribus 61/61, 15 adresses × 6 largeurs (360 à 2560) sans
+  défilement horizontal ni erreur console (hors 404 attendu d'une invitation inexistante).
+  **À trancher par Dylan** : le compteur « N / M meilleures stats de la lignée » d'un couple suit
+  toujours le maximum de la lignée (mutations comprises), il peut donc annoncer moins de stats que de
+  cases vertes ; le score du plan (EF-12) n'a pas été touché.
+- **Déclinaison du design D-35 à toutes les pages (14/12/2026, branche `feature/D-35-declinaison-design`)** :
   - appliqué directement (déjà tranché) : panneaux à coins coupés et titres étroits partout
     (`components/layout/page.tsx` : `PageHeader`, `Panel`, `Gauge`), cartes shadcn retirées des pages,
     jauges plates, vert/ambre D-28 sur le plan d'élevage, noms longs qui passent à la ligne ;
