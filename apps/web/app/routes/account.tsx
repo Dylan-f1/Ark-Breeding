@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { deleteAccount, fetchCurrentUser, fetchTribes } from "~/lib/api";
+import { ACCOUNT_EXPORT_URL, deleteAccount, fetchCurrentUser, fetchTribes } from "~/lib/api";
 import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {
@@ -44,7 +44,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Mon compte</h1>
 
       <Card>
@@ -65,6 +65,26 @@ export default function Account({ loaderData }: Route.ComponentProps) {
               Membre de {tribes.length} tribu{tribes.length > 1 ? "s" : ""}
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Exporter mes données</h2>
+          </CardTitle>
+          <CardDescription>
+            Un fichier JSON avec ton compte et, pour chacune de tes tribus, ses membres (pseudo seulement), les réglages du
+            serveur, toutes les créatures et les minuteurs. Rien d'autre ne sort : ni session, ni lien d'invitation.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild>
+            {/* a plain link: the router must not catch it, the server sends the file */}
+            <a href={ACCOUNT_EXPORT_URL} download>
+              Exporter mes données (JSON)
+            </a>
+          </Button>
         </CardContent>
       </Card>
 

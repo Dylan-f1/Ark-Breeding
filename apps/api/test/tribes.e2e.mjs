@@ -14,6 +14,8 @@ const tokens = {
   E: "test-token-e",
   F: "test-token-f",
   G: "test-token-g",
+  H: "test-token-h",
+  I: "test-token-i",
 };
 let failures = 0;
 
@@ -226,6 +228,60 @@ r = await call("C", "DELETE", `/timers/${timerId}`);
 check("ni ne peut le supprimer", r.status === 404);
 r = await call("A", "DELETE", `/timers/${timerId}`);
 check("A supprime son minuteur", r.status === 204);
+
+// EF-21: H belongs to two tribes holding 120 creatures (more than the 100 bound parameters of D1)
+const many = (prefix, n) => Array.from({ length: n }, (_, i) => ({ ...creature, name: `${prefix} ${i + 1}` }));
+await call("H", "POST", "/tribes", { name: "Export un" });
+const exportOne = (await call("H", "GET", "/tribes/current")).data;
+await call("H", "POST", "/creatures", { creatures: many("Un", 60) });
+await call("I", "POST", "/tribes", { name: "Tribu de I" });
+const foreign = (await call("I", "GET", "/tribes/current")).data;
+await call("I", "POST", "/creatures", { creatures: [{ ...creature, name: "Créature de I" }] });
+await call("I", "POST", "/timers", { ...timer, name: "Minuteur de I" });
+await call("H", "POST", "/tribes", { name: "Export deux" });
+const exportTwo = (await call("H", "GET", "/tribes/current")).data;
+await call("H", "POST", "/creatures", { creatures: many("Deux", 60) });
+await call("H", "POST", "/timers", { ...timer, name: "Minuteur de H" });
+const expected = new Set();
+for (const tribe of [exportTwo, exportOne]) {
+  await call("H", "PUT", "/tribes/current", { tribeId: tribe.id });
+  for (const cr of (await call("H", "GET", "/creatures")).data.creatures) expected.add(cr.id);
+}
+const exportRes = await fetch(`${API}/auth/account/export`, { headers: { Cookie: `session=${tokens.H}`, Connection: "close" } });
+const exportText = await exportRes.text();
+const exported = exportRes.ok ? JSON.parse(exportText) : null;
+check(
+  "EF-21 H télécharge un fichier JSON daté",
+  exportRes.status === 200 &&
+    /^attachment; filename="ark-breeding-\d{4}-\d{2}-\d{2}\.json"$/.test(exportRes.headers.get("content-disposition") ?? ""),
+  exportRes.headers.get("content-disposition") ?? String(exportRes.status),
+);
+check(
+  "EF-21 format versionné",
+  exported?.format === "ark-breeding-export" && exported.version === 1 && exported.compte.pseudo === "Testeur H",
+);
+const exportedIds = exported ? exported.tribus.flatMap((t) => t.creatures.map((cr) => cr.id)) : [];
+check(
+  "EF-21 100 % des créatures de ses tribus",
+  expected.size === 120 && exportedIds.length === expected.size && exportedIds.every((id) => expected.has(id)),
+  `${exportedIds.length} exportées / ${expected.size} attendues`,
+);
+check(
+  "EF-21 les deux tribus, leurs membres et le minuteur",
+  exported?.tribus.length === 2 &&
+    exported.tribus.every((t) => t.membres.length === 1 && t.membres[0].pseudo === "Testeur H" && t.reglagesServeur) &&
+    exported.tribus.some((t) => t.minuteurs.some((m) => m.name === "Minuteur de H")),
+);
+check(
+  "EF-21 rien d'une tribu dont il n'est pas membre",
+  !exportText.includes("Créature de I") && !exportText.includes("Minuteur de I") && !exportText.includes(foreign.id),
+);
+check(
+  "EF-21 ni lien d'invitation ni session dans le fichier",
+  !exportText.includes(exportOne.invite.code) && !exportText.includes(exportTwo.invite.code) && !exportText.includes(tokens.H),
+);
+r = await call(null, "GET", "/auth/account/export");
+check("EF-21 refusé sans session", r.status === 401);
 
 // EF-20
 r = await call("D", "POST", "/tribes", { name: "Tribu partagée" });

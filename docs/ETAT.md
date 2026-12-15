@@ -65,6 +65,13 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - Vu à l'écran à 1600 px et 375 px (pas de débordement), cas éveillée, sans données, « Suffisant » et « Trop court ».
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
+- **EF-21 export JSON** (branche `feature/EF-21-export-json`, PR vers dev) : bouton « Exporter mes données (JSON) »
+  dans la page Compte, route `GET /api/auth/account/export` (fichier `ark-breeding-AAAA-MM-JJ.json`, format
+  `ark-breeding-export` version 1 : compte, et pour chaque tribu dont le joueur est membre ses membres (pseudo seulement),
+  ses réglages serveur, toutes ses créatures et ses minuteurs ; ni session ni lien d'invitation). Une requête par tribu et
+  par table (limite D1 de 100 paramètres). La page Compte prend toute la largeur. Vérifié le 14/12/2026 : typecheck, 85 tests, build, e2e
+  61/61 (dont 7 pour EF-21 : 120 créatures exportées sur 120, rien de la tribu d'un autre joueur, 401 sans session).
+  Pas encore vu à l'écran ni passé à l'audit anti-IA (bouton seul, style D-35 existant).
 - **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
 - **Livré** : refonte « Console de tribu » sur main le 01/11/2026 (PR #40, avec #39) ; correctif de
   l'erreur React #418 sur les URL inconnues dans dev (PR #41).
@@ -99,7 +106,7 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - D-39 (Astral retirés du catalogue, CDC v1.25) : branche `feature/D-39-astral`, PR à valider ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
-  - refonte du design global (et avec elle : export JSON/CSV, multilingue).
+  - refonte du design global (et avec elle : export CSV, multilingue).
 - **Prochaine action** : décliner la direction C aux autres pages (fiche d'un dino, plan
   d'élevage, minuteurs, tribu, espèces), une page à la fois avec Dylan. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
