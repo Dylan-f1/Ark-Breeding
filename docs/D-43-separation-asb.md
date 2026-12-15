@@ -1,7 +1,7 @@
-# D-42 (proposition) · Se séparer d'ARK Smart Breeding
+# D-43 (proposition) · Se séparer d'ARK Smart Breeding
 
 Statut : **brouillon, à valider par Dylan**. Rien n'est changé dans le code ni dans le cahier des
-charges tant que la PR du CDC (v1.24) n'est pas validée.
+charges tant que la PR du CDC (v1.26) n'est pas validée.
 
 Demande de Dylan, 15/12/2026 : « je voulais recopier ASB mais maintenant qu'on est allé plus loin,
 on peut s'en séparer et faire la nôtre ». Portée choisie : **tout, données comprises**.
@@ -79,9 +79,9 @@ régression tant que notre chaîne est jeune.
 - **C. Garder les données d'ASB en secours** : nos données d'abord, celles d'ASB pour une espèce
   qu'on n'a pas encore extraite. Le plus prudent, mais on ne s'est pas tout à fait séparé.
 
-## 5. Ce que la PR du cahier des charges (v1.24) devra changer
+## 5. Ce que la PR du cahier des charges (v1.26) devra changer
 
-- **D-42** : la décision, sa portée, l'option de coupure retenue.
+- **D-43** : la décision, sa portée, l'option de coupure retenue.
 - **ENF-04** réécrite : « 100 % des espèces ASA domesticables extraites des fichiers du jeu ; mise à
   jour au plus N jours après un patch ASA ». La licence MIT d'ASB reste jointe tant qu'on utilise
   son code ou ses données (y compris comme témoin).
@@ -106,6 +106,6 @@ régression tant que notre chaîne est jeune.
 ## 7. Suite
 
 1. Commiter le travail D-35 en cours (PR #58) : ce chantier part de `dev` sur sa propre branche.
-2. Branche `docs/D-42-separation-asb` : PR du CDC v1.24 (D-42, ENF-04, ENF-07, R-01, R-12, §10 en
+2. Branche `docs/D-43-separation-asb` : PR du CDC v1.26 (D-43, ENF-04, ENF-07, R-01, R-12, §10 en
    Should, règle de `CLAUDE.md`), validée par Dylan.
-3. Après validation : `feature/D-42-calcul` pour l'étape 2, ASB en témoin dans les tests.
+3. Après validation : `feature/D-43-calcul` pour l'étape 2, ASB en témoin dans les tests.
