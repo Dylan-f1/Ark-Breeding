@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { deleteAccount, fetchCurrentUser, fetchTribes } from "~/lib/api";
+import { ACCOUNT_EXPORT_URL, deleteAccount, fetchCurrentUser, fetchTribes } from "~/lib/api";
 import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {
@@ -60,6 +60,19 @@ export default function Account({ loaderData }: Route.ComponentProps) {
             </p>
           </div>
         </Panel>
+
+      <Panel
+        title="Exporter mes données"
+        className="max-w-3xl"
+        description="Un fichier JSON avec ton compte et, pour chacune de tes tribus, ses membres (pseudo seulement), les réglages du serveur, toutes les créatures et les minuteurs. Rien d'autre ne sort : ni session, ni lien d'invitation."
+      >
+        <Button asChild>
+          {/* a plain link: the router must not catch it, the server sends the file */}
+          <a href={ACCOUNT_EXPORT_URL} download>
+            Exporter mes données (JSON)
+          </a>
+        </Button>
+      </Panel>
 
       {/* D-35, point 35: the red zone only opens on demand */}
       {!deleting ? (

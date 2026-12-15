@@ -100,6 +100,13 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - Vu à l'écran à 1600 px et 375 px (pas de débordement), cas éveillée, sans données, « Suffisant » et « Trop court ».
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
+- **EF-21 export JSON** (branche `feature/EF-21-export-json`, PR vers dev) : bouton « Exporter mes données (JSON) »
+  dans la page Compte, route `GET /api/auth/account/export` (fichier `ark-breeding-AAAA-MM-JJ.json`, format
+  `ark-breeding-export` version 1 : compte, et pour chaque tribu dont le joueur est membre ses membres (pseudo seulement),
+  ses réglages serveur, toutes ses créatures et ses minuteurs ; ni session ni lien d'invitation). Une requête par tribu et
+  par table (limite D1 de 100 paramètres). La page Compte prend toute la largeur. Vérifié le 14/12/2026 : typecheck, 85 tests, build, e2e
+  61/61 (dont 7 pour EF-21 : 120 créatures exportées sur 120, rien de la tribu d'un autre joueur, 401 sans session).
+  Pas encore vu à l'écran ni passé à l'audit anti-IA (bouton seul, style D-35 existant).
 - **D-40 livré** (PR #46 et #47, en production le 15/11/2026).
 - **Livré** : refonte « Console de tribu » sur main le 01/11/2026 (PR #40, avec #39) ; correctif de
   l'erreur React #418 sur les URL inconnues dans dev (PR #41).
@@ -113,10 +120,18 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - débordements mobiles corrigés (arbre généalogique, en-tête) ;
   - plusieurs serveurs (D-37) : une tribu par serveur, serveur affiché dans le menu et choisi à la
     création de la tribu (intégré à la refonte, testé en local avec une tribu supprimée ensuite).
-- **À faire (audit ponytail du 05/12/2026)** : sauvegarde de 100 exports d'un coup (101 paramètres
-  pour D1, limite 100 : baisser `MAX_CREATURES_PER_SAVE` à 90, branche `fix/` à part, EF-06) ;
-  lancer les tests e2e dans le workflow de déploiement ; test de la ré-importation d'un dino
-  existant ; purge des sessions expirées dans la tâche quotidienne ; fichier `_headers`.
+- **Audit ponytail du 05/12/2026, traité le 14/12/2026** (branche `chore/audit-ponytail`, PR vers `dev`) :
+  - sauvegarde limitée à 90 créatures par requête (`MAX_CREATURES_PER_SAVE`, EF-06 ; D1 refuse plus de
+    100 paramètres liés) : 90 créées puis 90 réimportées passent en local, 91 refusées (400) ;
+  - tests e2e lancés dans `deploy.yml` avant les migrations et le déploiement, avec `Connection: close`
+    dans `call()` (sans ça l'e2e plantait en local sur `ECONNRESET`) ; jamais encore exécuté sur GitHub
+    Actions : à surveiller au prochain déploiement ;
+  - test de ré-importation d'un dino dans `tribes.e2e.mjs` (pas de doublon, nom gardé D-33, mutations
+    gardées D-26) ;
+  - purge des sessions expirées dans la tâche quotidienne (vérifiée en local par `/__scheduled`) ;
+  - `apps/web/public/_headers` (nosniff, Referrer-Policy, X-Frame-Options et CSP `frame-ancestors 'none'`,
+    cache d'un an des `/assets/*` hachés) : servi par `wrangler dev` sur le build, pas sur `/api/*` ;
+    à contrôler avec `curl -I` en production après déploiement.
 - **Bloqué / en attente de Dylan** :
   - onglet de plus sur mobile (5 au lieu de 4), valeurs à saisir à la main pour les espèces sans données, comparaison avec le
     jeu (kibble : 614 s calculées contre 384 s au wiki ASE, à trancher en jeu) ;
@@ -126,9 +141,10 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - D-39 (Astral retirés du catalogue) : PR #60 (`feature/D-39-astral`), à relire ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
-  - refonte du design global (et avec elle : export JSON/CSV, multilingue).
-- **Prochaine action** : Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu,
-  ajout, compte) sur ordinateur et téléphone, puis commite et pousse sur la PR #58. Tester sur un vrai
+  - refonte du design global (et avec elle : export CSV, multilingue).
+- **Prochaine action** : fusionner les PR dans `dev` (#56, #57, #60, #59, #58), puis `dev` → `main` ;
+  Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
+  ordinateur et téléphone. Ensuite : PR du CDC v1.26 pour D-43 (`docs/D-43-separation-asb.md`). Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
   pages espèces publiques. Sans image : Astral Mammoth, Astral Rock Drake, Cat, Dire Polar Bear,
   Kirayli, Scorpion, Unicorn.

@@ -18,7 +18,7 @@ import type { AppEnv } from "../env";
 import { getCurrentTribe, summarizeTribe } from "../tribes";
 import { parseBody } from "../validation";
 
-function toCreature(row: schema.CreatureRow): Creature {
+export function toCreature(row: schema.CreatureRow): Creature {
   const { createdBy: _createdBy, createdAt, updatedAt, ...rest } = row;
   return { ...rest, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() };
 }
