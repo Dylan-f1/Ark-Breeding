@@ -36,6 +36,19 @@ jobs:
           npm run typecheck
           npm test
 
+      # Tribe rules against the local API (local D1, no secret needed: the tests seed their own sessions).
+      # A failure stops the job, so nothing below (remote migrations, deployment) runs.
+      - name: Tests e2e (API locale)
+        run: |
+          npm run db:migrate:local
+          npm run dev -w @ark-breeding/api > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8787/api/auth/me > /dev/null && break
+            [ "$i" = 60 ] && { cat api.log; echo "API locale injoignable"; exit 1; }
+            sleep 2
+          done
+          npm run test:e2e -w @ark-breeding/api || { cat api.log; exit 1; }
+
       - name: Migrations de la base (D1)
         run: npm run db:migrate:remote
 
