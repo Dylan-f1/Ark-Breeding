@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
@@ -71,17 +71,15 @@ Mis à jour le 13/12/2026. Le journal des décisions est le cahier des charges (
   - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
     (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
     déclinaison du design page par page ;
-  - D-39 (Astral retirés du catalogue) : mis de côté localement (`git stash list`, « D-39 en attente de
-    commit GPG »), à reprendre sur la branche `feature/astral-non-apprivoisables` avec
-    `git stash pop --index` ;
+  - D-39 (Astral retirés du catalogue, CDC v1.25) : branche `feature/D-39-astral`, PR à valider ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export JSON/CSV, multilingue).
 - **Prochaine action** : décliner la direction C aux autres pages (fiche d'un dino, plan
   d'élevage, minuteurs, tribu, espèces), une page à la fois avec Dylan. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
-  pages espèces publiques. Sans image : Astral Mammoth, Astral Rock Drake, Cat, Dire Polar Bear,
-  Kirayli, Scorpion, Unicorn.
+  pages espèces publiques. Sans image : Cat, Dire Polar Bear, Kirayli,
+  Scorpion, Unicorn.
 
 ## Branches et livraisons
 
