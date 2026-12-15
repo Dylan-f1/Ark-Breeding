@@ -44,6 +44,7 @@ sql(
 async function call(who, method, path, body) {
   const res = await fetch(`${API}${path}`, {
     method,
+    // no keep-alive: a pooled socket left idle during a slow sql() is dropped by the server (ECONNRESET)
     headers: { Connection: "close", ...(who ? { Cookie: `session=${tokens[who]}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -179,6 +180,37 @@ r = await call("C", "POST", "/creatures/delete", { ids: [toDelete] });
 check("D-26 un joueur d'une autre tribu ne supprime rien", r.status === 200 && r.data.deleted === 0);
 r = await call("A", "POST", "/creatures/delete", { ids: [toDelete] });
 check("D-26 suppression groupée dans sa tribu", r.status === 200 && r.data.deleted === 1);
+
+// EF-06 / D-33 / D-26 importing the same creature again
+const imported = { ...creature, name: "Rex importé", arkId: "123456789012345", mutationsMother: 0 };
+r = await call("A", "POST", "/creatures", { creatures: [imported] });
+const importedId = r.data.creatures[0].id;
+check("EF-06 premier import : une créature créée", r.status === 201 && r.data.created === 1 && r.data.updated === 0);
+// the player renames it; a mutation was found from the parents (2 levels moved from wild to mutated)
+await call("A", "PATCH", `/creatures/${importedId}`, { name: "Mon Rex" });
+const mutatedLevels = [...imported.levelsMutated];
+mutatedLevels[2] = 2;
+const wildLevels = [...imported.levelsWild];
+wildLevels[2] -= 2;
+r = await call("A", "PUT", "/creatures/levels", {
+  creatures: [
+    { id: importedId, levelsWild: wildLevels, levelsMutated: mutatedLevels, levelsDom: imported.levelsDom, tamingEffectiveness: null, imprintingBonus: 1, extractionUnique: true, mutationsMother: 1 },
+  ],
+});
+check("D-26 niveaux mutés enregistrés sur la créature", r.status === 204);
+r = await call("A", "POST", "/creatures", { creatures: [{ ...imported, level: 151 }] });
+check("EF-06 réimport : mise à jour, pas de doublon", r.status === 201 && r.data.created === 0 && r.data.updated === 1 && r.data.creatures[0].id === importedId);
+const again = r.data.creatures[0];
+check("EF-06 le réimport met à jour les valeurs de l'export", again.level === 151);
+check("D-33 le réimport garde le nom donné sur le site", again.name === "Mon Rex", again.name);
+check(
+  "D-26 le réimport garde les niveaux mutés et le compteur de mutations",
+  again.levelsMutated[2] === 2 && again.levelsWild[2] === 147 && again.mutationsMother === 1,
+  `muté ${again.levelsMutated[2]}, sauvage ${again.levelsWild[2]}, mère ${again.mutationsMother}`,
+);
+r = await call("A", "GET", "/creatures");
+check("EF-06 une seule ligne en bibliothèque pour cet arkId", r.data.creatures.filter((c) => c.arkId === imported.arkId).length === 1);
+await call("A", "POST", "/creatures/delete", { ids: [importedId] });
 
 // D-25 timers
 const timer = { speciesId: "Rex_Character_BP", kind: "birth", name: "Œuf de Rex", startsAt: new Date().toISOString(), durationSeconds: 18000, cuddleInterval: null };

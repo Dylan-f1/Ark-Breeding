@@ -68,10 +68,18 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - débordements mobiles corrigés (arbre généalogique, en-tête) ;
   - plusieurs serveurs (D-37) : une tribu par serveur, serveur affiché dans le menu et choisi à la
     création de la tribu (intégré à la refonte, testé en local avec une tribu supprimée ensuite).
-- **À faire (audit ponytail du 05/12/2026)** : sauvegarde de 100 exports d'un coup (101 paramètres
-  pour D1, limite 100 : baisser `MAX_CREATURES_PER_SAVE` à 90, branche `fix/` à part, EF-06) ;
-  lancer les tests e2e dans le workflow de déploiement ; test de la ré-importation d'un dino
-  existant ; purge des sessions expirées dans la tâche quotidienne ; fichier `_headers`.
+- **Audit ponytail du 05/12/2026, traité le 14/12/2026** (branche `chore/audit-ponytail`, PR vers `dev`) :
+  - sauvegarde limitée à 90 créatures par requête (`MAX_CREATURES_PER_SAVE`, EF-06 ; D1 refuse plus de
+    100 paramètres liés) : 90 créées puis 90 réimportées passent en local, 91 refusées (400) ;
+  - tests e2e lancés dans `deploy.yml` avant les migrations et le déploiement, avec `Connection: close`
+    dans `call()` (sans ça l'e2e plantait en local sur `ECONNRESET`) ; jamais encore exécuté sur GitHub
+    Actions : à surveiller au prochain déploiement ;
+  - test de ré-importation d'un dino dans `tribes.e2e.mjs` (pas de doublon, nom gardé D-33, mutations
+    gardées D-26) ;
+  - purge des sessions expirées dans la tâche quotidienne (vérifiée en local par `/__scheduled`) ;
+  - `apps/web/public/_headers` (nosniff, Referrer-Policy, X-Frame-Options et CSP `frame-ancestors 'none'`,
+    cache d'un an des `/assets/*` hachés) : servi par `wrangler dev` sur le build, pas sur `/api/*` ;
+    à contrôler avec `curl -I` en production après déploiement.
 - **Bloqué / en attente de Dylan** :
   - onglet de plus sur mobile (5 au lieu de 4), valeurs à saisir à la main pour les espèces sans données, comparaison avec le
     jeu (kibble : 614 s calculées contre 384 s au wiki ASE, à trancher en jeu) ;
