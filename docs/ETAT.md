@@ -12,7 +12,8 @@ Mis à jour le 16/12/2026. Le journal des décisions est le cahier des charges (
 - **En attente de Dylan (16/12/2026)** :
   - PR #62 `feature/D-35-couleurs-especes` : couleurs sauvages des dinos sur les pages publiques
     (typecheck, 125 tests, build OK ; à relire et fusionner dans `dev`) ;
-  - D-43 « se séparer d'ASB » : PR du CDC v1.26 tirée de `docs/D-43-separation-asb.md`, à valider.
+  - D-43 « se séparer d'ASB » : PR #64 du CDC v1.26 (D-43, ENF-08 nouvelle en Should, R-12), à valider ;
+    ensuite `feature/D-43-calcul` (étape 2 : notre calcul, ASB en témoin dans les tests).
 - **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
   (EF-29, D-42 validé : CDC v1.24, PR #56 ; livré par #57 et #61). Branche
   `feature/EF-29-dragontopia`. Dragontopia = extension payante d'ASA sortie le 10/12/2026 (11 créatures,
@@ -149,7 +150,7 @@ Mis à jour le 16/12/2026. Le journal des décisions est le cahier des charges (
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export CSV, multilingue).
-- **Prochaine action** : Dylan relit et fusionne la PR #62, valide la PR du CDC v1.26 (D-43) ;
+- **Prochaine action** : Dylan relit et fusionne la PR #62, valide la PR #64 (CDC v1.26, D-43) ;
   Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
   ordinateur et téléphone. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
