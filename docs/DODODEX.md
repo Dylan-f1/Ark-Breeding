@@ -86,6 +86,18 @@ usure du torpeur exponentielle `ps0 + (niveau-1)^0,8004 / (22,3967 / ps0)`, effi
   Dylan (D-23) avant d'écrire leurs étapes. Les 30 espèces passives calculables gardent leur
   calcul sans étapes.
 
+### Mise à jour du 17/12/2026 : une seule croquette (D-44, demande de Dylan)
+
+La liste des nourritures ne garde qu'**une croquette** par espèce : le palier le plus bas qui donne la
+pleine affinité (`preferredKibble` et `displayedTamingFoods` dans `packages/core/src/taming.ts`).
+Paliers, du plus bas au plus haut : Basic, Simple, Regular, Superior, Exceptional, Extraordinary ; une
+espèce a 400 d'affinité sur ceux qu'elle accepte pleinement et 16 sur ceux du dessous. Rex, Giganotosaurus
+et Quetzal : Exceptional ; Raptor : Simple ; Argentavis : Superior ; Dodo : Basic. Retirés de la liste :
+les autres paliers, la croquette générique « Kibble » et toutes les « Augmented ». La croquette gardée
+est une nourriture comme les autres (même tri), sans groupe ni mention « à confirmer en jeu » ; l'écart
+de durée avec le wiki d'ASE (614 s contre 384 s) est laissé de côté. Seule la nourriture que les données
+d'ASB marquent non confirmée (`Archelon Algae (ASA)`) garde cette mention et passe après les autres.
+
 - Une nourriture propre à un jeu existe (`Archelon Algae (ASA)`) : reprendre la règle d'ASB pour
   masquer celles qui n'existent pas dans le jeu choisi.
 

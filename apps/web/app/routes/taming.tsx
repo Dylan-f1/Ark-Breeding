@@ -208,8 +208,8 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Calculs tirés d'ARK Smart Breeding (licence MIT) et relus sur le wiki d'ARK. Les croquettes : à tester en jeu avant de
-        t'y fier.
+        Calculs tirés d'ARK Smart Breeding (licence MIT) et relus sur le wiki d'ARK. Une seule croquette est listée : la plus
+        basse qui donne à l'espèce sa pleine affinité.
       </p>
     </div>
   );

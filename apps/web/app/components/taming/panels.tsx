@@ -78,14 +78,14 @@ export function Verdict({ result, asleep }: { result: FoodResult; asleep: number
 
 /**
  * Foods from the most to the least effective (the closer to 100 %, the better), the quickest first on a tie.
- * The kibbles, whose effectiveness is not confirmed, come after, quickest first.
+ * The foods ASB marks as unconfirmed (Archelon Algae) come after, quickest first.
  */
 export function rankRows(rows: FoodRow[]): FoodRow[] {
   // tenth of a percent: the same figure on screen is a tie
   const eff = (r: FoodRow) => Math.round(r.result.effectiveness * 1000);
   const confirmed = rows.filter((r) => !r.unconfirmed).sort((a, b) => eff(b) - eff(a) || a.result.seconds - b.result.seconds);
-  const kibble = rows.filter((r) => r.unconfirmed).sort((a, b) => a.result.seconds - b.result.seconds);
-  return [...confirmed, ...kibble];
+  const unconfirmed = rows.filter((r) => r.unconfirmed).sort((a, b) => a.result.seconds - b.result.seconds);
+  return [...confirmed, ...unconfirmed];
 }
 
 /** The food picked in the list: how many, how long, how well. */
@@ -131,10 +131,9 @@ function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpeci
   );
 }
 
-/** Foods from the quickest to the slowest, the kibbles (to confirm in the game) after; the one picked is detailed above. */
+/** Foods from the most to the least effective (already ranked); the one picked is detailed above. */
 export function FoodPanel({ rows, current, onPick, species, title }: { rows: FoodRow[]; current: FoodRow; onPick: (name: string) => void; species: TamingSpecies; title: string }) {
-  const confirmed = rows.filter((r) => !r.unconfirmed);
-  const kibble = rows.filter((r) => r.unconfirmed);
+  const mostEffective = rows.find((r) => !r.unconfirmed);
   const longest = Math.max(...rows.map((r) => r.result.seconds));
   const item = (row: FoodRow) => (
     <li key={row.name} className="relative">
@@ -159,39 +158,22 @@ export function FoodPanel({ rows, current, onPick, species, title }: { rows: Foo
         <label className="block space-y-1 text-sm lg:hidden">
           <span className="text-muted-foreground">Nourriture</span>
           <select value={current.name} onChange={(e) => onPick(e.target.value)} className="h-11 w-full rounded-md border bg-background px-2 text-base [&>*]:bg-card">
-            <optgroup label="Nourritures">
-              {confirmed.map((r) => (
-                <option key={r.name} value={r.name}>
-                  {foodLabel(r.name)} · {fd(r.result.seconds)}
-                </option>
-              ))}
-            </optgroup>
-            {kibble.length > 0 && (
-              <optgroup label="Croquettes · à confirmer">
-                {kibble.map((r) => (
-                  <option key={r.name} value={r.name}>
-                    {foodLabel(r.name)} · {fd(r.result.seconds)}
-                  </option>
-                ))}
-              </optgroup>
-            )}
+            {rows.map((r) => (
+              <option key={r.name} value={r.name}>
+                {foodLabel(r.name)} · {fd(r.result.seconds)}
+              </option>
+            ))}
           </select>
         </label>
       )}
       <div aria-live="polite">
-        <FoodDetail row={current} species={species} best={current === confirmed[0]} />
+        <FoodDetail row={current} species={species} best={current === mostEffective} />
       </div>
       {rows.length > 1 && (
         <div className="hidden space-y-1 lg:block">
           <p className="text-sm text-muted-foreground">Toutes les nourritures, de la plus efficace à la moins efficace</p>
           <div className="border lg:max-h-72 lg:overflow-y-auto">
-            <ul>{confirmed.map(item)}</ul>
-            {kibble.length > 0 && (
-              <>
-                <p className="border-t px-3 pt-2 pb-1 text-xs tracking-wide text-muted-foreground uppercase">Croquettes, à confirmer en jeu</p>
-                <ul>{kibble.map(item)}</ul>
-              </>
-            )}
+            <ul>{rows.map(item)}</ul>
           </div>
         </div>
       )}

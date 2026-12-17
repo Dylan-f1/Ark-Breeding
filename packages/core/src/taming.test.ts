@@ -3,7 +3,11 @@ import { ASA_SPECIES } from "./species-data";
 import { buildCatalog } from "./catalog";
 import { speciesIdFromBlueprint } from "./creature";
 import {
+  displayedTamingFoods,
+  findFood,
+  KIBBLE_TIERS,
   knockoutCounts,
+  preferredKibble,
   OFFICIAL_TAMING_RATES,
   tameWithFood,
   tamingDisplay,
@@ -68,10 +72,53 @@ describe("tameWithFood against the wiki tables", () => {
 });
 
 // Kibble: same number of pieces as the wiki (Rex level 1: 3), but ASB's ASA data gives each piece a food
-// value of 85.25 where the ASE table implies about 53.3, so 614 s instead of the wiki's 384 s. Not settled
-// without the game (ASA may have changed kibble): the page marks kibble times « à confirmer en jeu ».
+// value of 85.25 where the ASE table implies about 53.3, so 614 s instead of the wiki's 384 s. Dylan does
+// not mind the gap (D-44): the page shows a single kibble, like any other food.
 it("Rex level 1 needs 3 Exceptional Kibble, as in the wiki", () => {
   expect(tameWithFood(species("Rex"), DEFAULT_FOODS, 1, "Exceptional Kibble")!.pieces).toBe(3);
+});
+
+describe("the one kibble shown (D-44)", () => {
+  const kibble = (name: string) => preferredKibble(species(name), DEFAULT_FOODS)?.name;
+  it("is the lowest tier that gives the full affinity", () => {
+    expect(kibble("Rex")).toBe("Exceptional Kibble");
+    expect(kibble("Giganotosaurus")).toBe("Exceptional Kibble");
+    expect(kibble("Quetzal")).toBe("Exceptional Kibble");
+    expect(kibble("Raptor")).toBe("Simple Kibble");
+    expect(kibble("Argentavis")).toBe("Superior Kibble");
+    expect(kibble("Dodo")).toBe("Basic Kibble");
+  });
+
+  it("keeps the other foods and no other kibble, no generic one, no Augmented one", () => {
+    for (const name of ["Rex", "Raptor", "Argentavis", "Dodo", "Quetzal", "Giganotosaurus"]) {
+      const foods = displayedTamingFoods(species(name), DEFAULT_FOODS).map((f) => f.name);
+      expect(foods.filter((f) => /kibble/i.test(f))).toHaveLength(1);
+      expect(foods).not.toContain("Kibble");
+      expect(foods.some((f) => /augmented/i.test(f))).toBe(false);
+      expect(foods).toContain(preferredKibble(species(name), DEFAULT_FOODS)!.name);
+    }
+    const rex = displayedTamingFoods(species("Rex"), DEFAULT_FOODS).map((f) => f.name);
+    expect(rex).toContain("Raw Meat");
+  });
+
+  it("gives every species of the catalog at most one kibble, always at its best affinity", () => {
+    for (const entry of buildCatalog(ASA_SPECIES)) {
+      const taming = findTamingSpecies(entry.raw.blueprintPath);
+      if (!taming) continue;
+      const foods = displayedTamingFoods(taming, DEFAULT_FOODS);
+      const kibbles = foods.filter((f) => /kibble/i.test(f.name));
+      expect(kibbles.length).toBeLessThanOrEqual(1);
+      const tiers = KIBBLE_TIERS.flatMap((t) => findFood(taming, DEFAULT_FOODS, t) ?? []);
+      if (tiers.length === 0) expect(kibbles).toHaveLength(0);
+      else expect(kibbles[0]!.food.a).toBe(Math.max(...tiers.map((t) => t.a)));
+    }
+  });
+
+  it("is null for a species that eats no kibble", () => {
+    const none: TamingSpecies = { blueprintPath: "x", name: "X", eats: ["Raw Meat", "Kibble", "Exceptional Augmented Kibble"] };
+    expect(preferredKibble(none, DEFAULT_FOODS)).toBeNull();
+    expect(displayedTamingFoods(none, DEFAULT_FOODS).map((f) => f.name)).toEqual(["Raw Meat"]);
+  });
 });
 
 describe("knockoutCounts against the wiki", () => {
