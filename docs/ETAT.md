@@ -1,12 +1,33 @@
 # État du projet
 
-Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
 
+- **Livré le 15/12/2026 (PR #61, `dev` → `main`)** : déclinaison du design D-35 à toutes les pages (#58),
+  export JSON EF-21 (#59), créatures astrales retirées D-39 / CDC v1.25 (#60), étapes d'apprivoisement
+  et Dragontopia EF-29 / D-42 (#56, #57), audit ponytail (#55). Déploiement GitHub Actions réussi,
+  **tests e2e compris** (première exécution dans `deploy.yml`).
+- **Fusionné dans `dev` le 17/12/2026, pas encore en production** :
+  - PR #62, couleurs des dinos sur les pages publiques : choix de Dylan sur la page `/choix-couleurs`
+    (supprimée) : couleurs sauvages tirées à chaque visite (point 1 B), la fiche d'une espèce garde le
+    tirage de sa vignette (point 2 A). Détail dans DESIGN.md ;
+  - PR #64, CDC v1.26 : D-43 « se séparer d'ASB » (ENF-08 nouvelle en Should, R-12 à P 4 × I 3). Suite :
+    `feature/D-43-calcul` (étape 2 : notre calcul, ASB en témoin dans les tests).
+- **En attente (17/12/2026)** :
+  - croquettes sur `/apprivoiser` (D-44, demande de Dylan du 17/12/2026) : n'afficher que le palier le
+    plus bas à pleine affinité de l'espèce (Rex : exceptionnelles, Raptor : simples), sans « à confirmer ».
+    Branche `feature/EF-29-croquettes` créée, rien de codé : l'ouvrier `claude -p` a été bloqué par le mode
+    auto, en attente de l'accord de Dylan ; PR du CDC (D-44, modifie D-41) à faire ;
+  - nom de domaine : **wayark.fr** libre au 17/12/2026 (wayark.com pris). Cloudflare ne vend pas le .fr :
+    achat par Dylan chez un registrar (OVHcloud, Gandi), puis DNS sur Cloudflare et domaine attaché au Worker ;
+  - nom du site : Dylan pense à « Way of Ark » / « Wayark » (comme ses serveurs Way of Survivors). Changer
+    le nom passe par le CDC (D-09, annexe B) ;
+  - audits ENF-01 / RSE-01 / RSE-02 : quota du jour de PageSpeed Insights épuisé le 17/12/2026 ; Lighthouse
+    en local (`npx lighthouse`) attend l'accord de Dylan.
 - **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
-  (EF-29, D-42 **en attente de validation de Dylan**, PR du CDC à part). Branche
+  (EF-29, D-42 validé : CDC v1.24, PR #56 ; livré par #57 et #61). Branche
   `feature/EF-29-dragontopia`. Dragontopia = extension payante d'ASA sortie le 10/12/2026 (11 créatures,
   dont 8 absentes d'ASB). Nouvelle source : le wiki d'ARK (CC BY-NC-SA 4.0), étapes réécrites avec nos
   mots, page et date citées. Fait : `packages/core/src/taming-methods.ts` (32 fiches), `tamingDisplay`
@@ -15,7 +36,7 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   étapes + 2 « ne s'apprivoise pas », 2 spéciales (Astral, D-39), 42 sans données, + 8 de Dragontopia hors catalogue. Rien
   d'ajouté pour la reproduction (le wiki n'a pas les temps des œufs de Dragontopia). Vu à 375 et
   1440 px (Khoron, Umbra, Rock Drake, Rex). Détails : `docs/DODODEX.md`.
-  **Reste** : validation de D-42 par Dylan ; vérifier en jeu les étapes « à confirmer » ; ajouter les 8
+  **Reste** : vérifier en jeu les étapes « à confirmer » ; ajouter les 8
   créatures à la bibliothèque quand ASB publiera leurs valeurs (un test échoue alors pour le rappeler) ;
   Reaper et Bloodstalker hors catalogue (D-23, à trancher) ; Kirayli et Pulmonoscorpius Monarch
   (ni apprivoisables ni reproductibles d'après le wiki) à retirer du catalogue si Dylan le décide ; Veilwyn sans
@@ -100,7 +121,7 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - Vu à l'écran à 1600 px et 375 px (pas de débordement), cas éveillée, sans données, « Suffisant » et « Trop court ».
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
-- **EF-21 export JSON** (branche `feature/EF-21-export-json`, PR vers dev) : bouton « Exporter mes données (JSON) »
+- **EF-21 export JSON** (PR #59, en production par #61) : bouton « Exporter mes données (JSON) »
   dans la page Compte, route `GET /api/auth/account/export` (fichier `ark-breeding-AAAA-MM-JJ.json`, format
   `ark-breeding-export` version 1 : compte, et pour chaque tribu dont le joueur est membre ses membres (pseudo seulement),
   ses réglages serveur, toutes ses créatures et ses minuteurs ; ni session ni lien d'invitation). Une requête par tribu et
@@ -124,8 +145,8 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - sauvegarde limitée à 90 créatures par requête (`MAX_CREATURES_PER_SAVE`, EF-06 ; D1 refuse plus de
     100 paramètres liés) : 90 créées puis 90 réimportées passent en local, 91 refusées (400) ;
   - tests e2e lancés dans `deploy.yml` avant les migrations et le déploiement, avec `Connection: close`
-    dans `call()` (sans ça l'e2e plantait en local sur `ECONNRESET`) ; jamais encore exécuté sur GitHub
-    Actions : à surveiller au prochain déploiement ;
+    dans `call()` (sans ça l'e2e plantait en local sur `ECONNRESET`) ; passés sur GitHub Actions au
+    déploiement de la PR #61 (15/12/2026) ;
   - test de ré-importation d'un dino dans `tribes.e2e.mjs` (pas de doublon, nom gardé D-33, mutations
     gardées D-26) ;
   - purge des sessions expirées dans la tâche quotidienne (vérifiée en local par `/__scheduled`) ;
@@ -138,13 +159,12 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
   - cahier des charges, ce qui reste : EF-19 (infos des serveurs), EF-02 (nom de domaine), ENF-07
     (50 exports de référence), audits finaux ENF-01/RSE-01/RSE-02 (Lighthouse, EcoIndex, RGAA),
     déclinaison du design page par page ;
-  - D-39 (Astral retirés du catalogue, CDC v1.25) : fusionné dans `dev` (PR #60) ;
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export CSV, multilingue).
-- **Prochaine action** : fusionner la PR #58 dans `dev` (#56, #57, #59, #60 y sont déjà), puis `dev` → `main` ;
+- **Prochaine action** : livraison `dev` → `main` (#62, #64, #63) ; acheter wayark.fr ; accord pour l'ouvrier des croquettes (D-44) ;
   Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
-  ordinateur et téléphone. Ensuite : PR du CDC v1.26 pour D-43 (`docs/D-43-separation-asb.md`). Tester sur un vrai
+  ordinateur et téléphone. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les
   pages espèces publiques. Sans image : Cat, Dire Polar Bear, Kirayli,
   Scorpion, Unicorn.
@@ -152,8 +172,8 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
 ## Branches et livraisons
 
 - `main` : production (déploiement automatique à chaque fusion, `.github/workflows/deploy.yml`).
-  Dernière livraison : PR #40 (01/11/2026).
-- `dev` : au niveau de main depuis la PR #37 (01/11/2026).
+  Dernière livraison : PR #61 (15/12/2026).
+- `dev` : au niveau de main depuis la PR #61 (15/12/2026).
 - Données de test : `npm run db:copy-prod -w @ark-breeding/api -- <pseudo>` copie les données d'un
   joueur de la prod vers la base locale (fait pour Batdark le 26/10/2026).
 

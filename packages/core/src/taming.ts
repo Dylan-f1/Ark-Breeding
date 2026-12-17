@@ -140,6 +140,29 @@ export function tamingFoods(species: TamingSpecies, defaults: FoodTable): { name
   });
 }
 
+/** The kibble tiers of ASA, from the lowest to the highest (D-44). The plain "Kibble" and the "Augmented" ones are not tiers. */
+export const KIBBLE_TIERS = ["Basic Kibble", "Simple Kibble", "Regular Kibble", "Superior Kibble", "Exceptional Kibble", "Extraordinary Kibble"] as const;
+
+/**
+ * The only kibble worth showing (D-44): the lowest tier that gives the species its full affinity, so
+ * a Rex gets the Exceptional Kibble (the tiers below give it 16 instead of 400). Null if it eats no kibble tier.
+ */
+export function preferredKibble(species: TamingSpecies, defaults: FoodTable): { name: string; food: TamingFood } | null {
+  const tiers = KIBBLE_TIERS.flatMap((name) => {
+    const food = findFood(species, defaults, name);
+    return food ? [{ name, food }] : [];
+  });
+  if (tiers.length === 0) return null;
+  const best = Math.max(...tiers.map((t) => t.food.a));
+  return tiers.find((t) => t.food.a === best) ?? null;
+}
+
+/** The foods to show: every food that is not a kibble, plus the preferred kibble (D-44). */
+export function displayedTamingFoods(species: TamingSpecies, defaults: FoodTable): { name: string; food: TamingFood }[] {
+  const kibble = preferredKibble(species, defaults);
+  return [...tamingFoods(species, defaults).filter(({ name }) => !/kibble/i.test(name)), ...(kibble ? [kibble] : [])];
+}
+
 /** Torpor lost per second by a wild creature of this level (exponential fit, as ASB). */
 export function torporDepletionPerSecond(ps0: number, level: number, torporDrain: number): number {
   if (!(ps0 > 0)) return 0;

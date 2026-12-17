@@ -44,6 +44,20 @@ const isDomesticable = (s) =>
 
 const stripBlueprintSuffix = (bp) => (bp.endsWith("_C") ? bp.slice(0, -2) : bp);
 
+// Colour ids as ASB's ArkColors.InitializeArkColors() assigns them with the ASA values loaded:
+// base colours from 1, then the ASA dyes from its dyeStartIndex (128), overriding the ASE dyes.
+const colors = new Map();
+base.colorDefinitions.forEach(([name, rgba], i) => colors.set(i + 1, { id: i + 1, name, rgba }));
+asa.dyeDefinitions.forEach(([name, rgba], i) => {
+  const id = asa.dyeStartIndex + i;
+  if (id <= 255) colors.set(id, { id, name, rgba, dye: true });
+});
+
+// D-35: wild colours of each region, by species name, for the public pages (a random wild look
+// per visit instead of the same green everywhere). Colour names resolved to the ids above.
+const colorIdByName = new Map([...colors.values()].map((c) => [c.name, c.id]));
+const wildColors = new Map();
+
 const species = [];
 // Taming calculator data (D-41), kept apart from the library data. Food lists are keyed by species
 // name, like Values.InitializeSpeciesAndColors() in ASB does.
@@ -78,6 +92,13 @@ for (const override of asa.species) {
     ...(merged.colors && { colorRegions: merged.colors.map((c) => c?.name ?? null) }),
   });
 
+  // the first entry of a name wins (the base species comes before its event variants once sorted below)
+  const wild = merged.colors?.map((c) => {
+    const ids = (c?.colors ?? []).map((n) => colorIdByName.get(n)).filter((id) => id != null);
+    return ids.length ? ids : null;
+  });
+  if (wild?.some(Boolean) && (!wildColors.has(merged.name) || !merged.variants?.length)) wildColors.set(merged.name, wild);
+
   // same species as the library catalog (src/catalog.ts keeps the ones that breed)
   if (merged.taming && merged.breeding) {
     const t = merged.taming;
@@ -96,15 +117,6 @@ for (const override of asa.species) {
 }
 
 species.sort((a, b) => a.name.localeCompare(b.name) || a.blueprintPath.localeCompare(b.blueprintPath));
-
-// Colour ids as ASB's ArkColors.InitializeArkColors() assigns them with the ASA values loaded:
-// base colours from 1, then the ASA dyes from its dyeStartIndex (128), overriding the ASE dyes.
-const colors = new Map();
-base.colorDefinitions.forEach(([name, rgba], i) => colors.set(i + 1, { id: i + 1, name, rgba }));
-asa.dyeDefinitions.forEach(([name, rgba], i) => {
-  const id = asa.dyeStartIndex + i;
-  if (id <= 255) colors.set(id, { id, name, rgba, dye: true });
-});
 
 await mkdir(outDir, { recursive: true });
 await writeFile(
@@ -127,6 +139,18 @@ await writeFile(
     // values of the foods when a species has no special value for them
     defaultFoods: foods.tamingFoodData.default.specialFoodValues,
     species: taming,
+  }),
+);
+const usedIds = new Set([...wildColors.values()].flat(2).filter((id) => id != null));
+await writeFile(
+  new URL("wild-colors-asa.json", outDir),
+  JSON.stringify({
+    source: "ARK Smart Breeding (https://github.com/cadon/ARKStatsExtractor), MIT License",
+    asbRef: ref,
+    // linear RGBA of the colours used below, by id
+    palette: Object.fromEntries([...usedIds].sort((a, b) => a - b).map((id) => [id, colors.get(id).rgba])),
+    // species name -> for each of the 6 regions, the ids of its wild colours (null: region unused)
+    species: Object.fromEntries([...wildColors].sort(([a], [b]) => a.localeCompare(b))),
   }),
 );
 await writeFile(new URL("ASB-LICENSE.txt", outDir), license);

@@ -42,7 +42,9 @@ npm run deploy           # build du front + déploiement du Worker
 - Les données d'espèces et l'extracteur viennent d'ASB (licence MIT, `cadon/ARKStatsExtractor`).
   `npm run build:species -w @ark-breeding/core` régénère `packages/core/data/` ; la licence
   (`data/ASB-LICENSE.txt`) reste jointe et s'affiche sur la page « Mentions légales et crédits ».
-  Le port garde la structure du C# d'ASB pour rester comparable : ne pas le « simplifier ».
+  Le site se sépare d'ASB (D-43, ENF-08) : notre calcul puis nos données remplacent le port ;
+  ASB reste témoin dans les tests, et tout écart avec lui doit être expliqué. Tant que l'étape 2
+  n'est pas livrée, le port existant garde la structure du C# d'ASB.
 - Secrets (Discord, mails) dans `apps/api/.dev.vars` en local (non versionné) et via
   `wrangler secret put` en production. Jamais dans le code.
 - Commits sans ligne `Co-Authored-By`.
@@ -55,7 +57,7 @@ npm run deploy           # build du front + déploiement du Worker
 ## Cahier des charges
 
 Le cahier des charges est la référence du projet (v1.0 validée par Dylan le 12/10/2026, en
-vigueur : v1.25). Ses décisions (§ Décisions, D-xx) servent de journal ; l'état du projet et la
+vigueur : v1.27). Ses décisions (§ Décisions, D-xx) servent de journal ; l'état du projet et la
 section « Reprendre ici » sont dans `docs/ETAT.md`, à tenir à jour.
 
 @CAHIER-DES-CHARGES.md
