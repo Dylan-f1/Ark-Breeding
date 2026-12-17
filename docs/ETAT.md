@@ -5,6 +5,11 @@ Mis à jour le 14/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
+- **Couleurs des dinos sur les pages publiques (15/12/2026, branche `feature/D-35-couleurs-especes`)** :
+  choix de Dylan sur la page `/choix-couleurs` (supprimée) : couleurs sauvages tirées à chaque visite
+  (point 1 B), la fiche d'une espèce garde le tirage de sa vignette (point 2 A). Détail dans DESIGN.md.
+- **Nom du site** : Dylan pense à « Way of Ark » (comme ses serveurs Way of Survivors). Changer le
+  nom passe par le CDC (D-09, annexe B).
 - **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
   (EF-29, D-42 **en attente de validation de Dylan**, PR du CDC à part). Branche
   `feature/EF-29-dragontopia`. Dragontopia = extension payante d'ASA sortie le 10/12/2026 (11 créatures,
