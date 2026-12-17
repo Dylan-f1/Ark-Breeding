@@ -98,6 +98,15 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
   - connexion en deux colonnes, suppression du compte repliée, mentions légales en panneaux,
     chargement en panneaux vides (`LoadingPanels`, sans animation), 404 en panneau avec Bibliothèque
     et Espèces.
+- **Couleurs des dinos sur les pages publiques** (choix de Dylan du 15/12/2026, page `/choix-couleurs`
+  supprimée) : plus de vert, ardoise et sable pour tout le monde. Chaque région prend une des couleurs
+  qu'ASB liste pour l'espèce à l'état sauvage, tirée au hasard une fois par visite (un rechargement
+  tire à nouveau) ; la fiche d'une espèce montre donc le même tirage que sa vignette, et Apprivoiser
+  aussi. Données : `packages/core/data/wild-colors-asa.json` (palette utilisée et couleurs par région,
+  par nom d'espèce, 13 Ko compressé), produit par `build:species`. Pendant le pré-rendu et
+  l'hydratation, tirage 0 (même rendu que la page statique), puis le tirage de la visite
+  (`useSyncExternalStore`). Une espèce sans couleurs sauvages dans ASB garde l'ancien trio. Nom
+  accessible du dessin : le nom de l'espèce. Les dinos de la bibliothèque gardent leurs couleurs.
 - **Envoi des retours d'une page de choix** (14/12/2026) : bouton principal « Envoyer à Claude »
   (contour cyan, sans animation), « Copier mes retours » gardé en secours. En dev seulement, le plugin
   Vite `apps/web/vite-plugins/retours.ts` (`apply: "serve"`, absent du build et du Worker) reçoit

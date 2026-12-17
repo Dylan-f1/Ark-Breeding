@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 16/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
@@ -8,12 +8,24 @@ Mis à jour le 16/12/2026. Le journal des décisions est le cahier des charges (
 - **Livré le 15/12/2026 (PR #61, `dev` → `main`)** : déclinaison du design D-35 à toutes les pages (#58),
   export JSON EF-21 (#59), créatures astrales retirées D-39 / CDC v1.25 (#60), étapes d'apprivoisement
   et Dragontopia EF-29 / D-42 (#56, #57), audit ponytail (#55). Déploiement GitHub Actions réussi,
-  **tests e2e compris** (première exécution dans `deploy.yml`). `main` et `dev` sont au même niveau.
-- **En attente de Dylan (16/12/2026)** :
-  - PR #62 `feature/D-35-couleurs-especes` : couleurs sauvages des dinos sur les pages publiques
-    (typecheck, 125 tests, build OK ; à relire et fusionner dans `dev`) ;
-  - D-43 « se séparer d'ASB » : PR #64 du CDC v1.26 (D-43, ENF-08 nouvelle en Should, R-12), à valider ;
-    ensuite `feature/D-43-calcul` (étape 2 : notre calcul, ASB en témoin dans les tests).
+  **tests e2e compris** (première exécution dans `deploy.yml`).
+- **Fusionné dans `dev` le 17/12/2026, pas encore en production** :
+  - PR #62, couleurs des dinos sur les pages publiques : choix de Dylan sur la page `/choix-couleurs`
+    (supprimée) : couleurs sauvages tirées à chaque visite (point 1 B), la fiche d'une espèce garde le
+    tirage de sa vignette (point 2 A). Détail dans DESIGN.md ;
+  - PR #64, CDC v1.26 : D-43 « se séparer d'ASB » (ENF-08 nouvelle en Should, R-12 à P 4 × I 3). Suite :
+    `feature/D-43-calcul` (étape 2 : notre calcul, ASB en témoin dans les tests).
+- **En attente (17/12/2026)** :
+  - croquettes sur `/apprivoiser` (D-44, demande de Dylan du 17/12/2026) : n'afficher que le palier le
+    plus bas à pleine affinité de l'espèce (Rex : exceptionnelles, Raptor : simples), sans « à confirmer ».
+    Branche `feature/EF-29-croquettes` créée, rien de codé : l'ouvrier `claude -p` a été bloqué par le mode
+    auto, en attente de l'accord de Dylan ; PR du CDC (D-44, modifie D-41) à faire ;
+  - nom de domaine : **wayark.fr** libre au 17/12/2026 (wayark.com pris). Cloudflare ne vend pas le .fr :
+    achat par Dylan chez un registrar (OVHcloud, Gandi), puis DNS sur Cloudflare et domaine attaché au Worker ;
+  - nom du site : Dylan pense à « Way of Ark » / « Wayark » (comme ses serveurs Way of Survivors). Changer
+    le nom passe par le CDC (D-09, annexe B) ;
+  - audits ENF-01 / RSE-01 / RSE-02 : quota du jour de PageSpeed Insights épuisé le 17/12/2026 ; Lighthouse
+    en local (`npx lighthouse`) attend l'accord de Dylan.
 - **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
   (EF-29, D-42 validé : CDC v1.24, PR #56 ; livré par #57 et #61). Branche
   `feature/EF-29-dragontopia`. Dragontopia = extension payante d'ASA sortie le 10/12/2026 (11 créatures,
@@ -150,7 +162,7 @@ Mis à jour le 16/12/2026. Le journal des décisions est le cahier des charges (
   - vérifier la prod et un vrai téléphone (encoche, barre d'état, notifications) ;
   - infos des serveurs pour la page « Join us » (EF-19) ;
   - refonte du design global (et avec elle : export CSV, multilingue).
-- **Prochaine action** : Dylan relit et fusionne la PR #62, valide la PR #64 (CDC v1.26, D-43) ;
+- **Prochaine action** : livraison `dev` → `main` (#62, #64, #63) ; acheter wayark.fr ; accord pour l'ouvrier des croquettes (D-44) ;
   Dylan regarde les pages connectées (plan d'élevage, fiche, minuteurs, tribu, ajout, compte) sur
   ordinateur et téléphone. Tester sur un vrai
   téléphone ce que l'émulation ne montre pas (encoche, barre d'état, appui long). Idées en suspens : miniature dans la bibliothèque et image sur les

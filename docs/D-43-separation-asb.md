@@ -1,7 +1,7 @@
 # D-43 (proposition) · Se séparer d'ARK Smart Breeding
 
-Statut : **brouillon, à valider par Dylan**. Rien n'est changé dans le code ni dans le cahier des
-charges tant que la PR du CDC (v1.26) n'est pas validée.
+Statut : **proposé au cahier des charges v1.26** (D-43, ENF-08), en attente de la validation de
+Dylan sur la PR du CDC. Rien n'est changé dans le code avant cette validation.
 
 Demande de Dylan, 15/12/2026 : « je voulais recopier ASB mais maintenant qu'on est allé plus loin,
 on peut s'en séparer et faire la nôtre ». Portée choisie : **tout, données comprises**.
@@ -105,7 +105,6 @@ régression tant que notre chaîne est jeune.
 
 ## 7. Suite
 
-1. Commiter le travail D-35 en cours (PR #58) : ce chantier part de `dev` sur sa propre branche.
-2. Branche `docs/D-43-separation-asb` : PR du CDC v1.26 (D-43, ENF-04, ENF-07, R-01, R-12, §10 en
+1. Branche `docs/D-43-separation-asb` : PR du CDC v1.26 (D-43, ENF-04, ENF-07, R-01, R-12, §10 en
    Should, règle de `CLAUDE.md`), validée par Dylan.
-3. Après validation : `feature/D-43-calcul` pour l'étape 2, ASB en témoin dans les tests.
+2. Après validation : `feature/D-43-calcul` pour l'étape 2, ASB en témoin dans les tests.

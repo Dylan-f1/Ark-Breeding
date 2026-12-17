@@ -118,6 +118,7 @@ export function ArkCreatureImage({
   className,
   quiet = false,
   missing,
+  label,
 }: {
   /** ASB display name of the species ("Rex", "Therizinosaur"…). */
   speciesName: string;
@@ -127,6 +128,8 @@ export function ArkCreatureImage({
   quiet?: boolean;
   /** Shown in the picture's place when the species has no picture. */
   missing?: ReactNode;
+  /** Accessible name in place of the list of regions and colours. */
+  label?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
@@ -161,7 +164,7 @@ export function ArkCreatureImage({
         ref={canvas}
         className={cn("size-full object-contain", state !== "ready" && "invisible")}
         role="img"
-        aria-label={`${speciesName} aux couleurs : ${regions.map((r) => `${r.name} ${r.color?.name ?? "—"}`).join(", ")}`}
+        aria-label={label ?? `${speciesName} aux couleurs : ${regions.map((r) => `${r.name} ${r.color?.name ?? "—"}`).join(", ")}`}
       />
       {state === "missing" && missing}
       {state !== "ready" && !quiet && (
