@@ -1,9 +1,9 @@
 ---
-titre: Ark-breeding (nom provisoire)
+titre: Way of Ark
 sous_titre: Cahier des charges
 client: Projet personnel public — joueurs d'ARK Survival Ascended
 agence: Dylan (seul)
-version: "1.25"
+version: "1.28"
 statut: Validé par le chef d'équipe
 date: 2026-10-12
 auteur: Dylan Fernandes
@@ -41,6 +41,7 @@ confidentialite: Document de projet — diffusable
 | v1.25 | 14/12/2026 | D-39 : Astral Mammoth et Astral Rock Drake retirés du catalogue (alphas d'Astraeos) ; Enigmasaur déjà présent via les données d'ASB | Dylan, rédaction assistée par Claude |
 | v1.26 | 16/12/2026 | D-43 : se séparer d'ARK Smart Breeding (notre calcul, puis nos données), ASB gardé comme témoin dans les tests ; ENF-08 ajoutée, ENF-04 sans délai chiffré, R-01 revu, R-12 ajouté | Dylan, rédaction assistée par Claude |
 | v1.27 | 17/12/2026 | D-44 : sur « Apprivoiser », une seule croquette par espèce, le palier minimum à pleine affinité, sans mention « à confirmer » (remplace une partie de D-41) | Dylan, rédaction assistée par Claude |
+| v1.28 | 18/12/2026 | D-45 : nom du site « Way of Ark », domaines wayofark.fr et wayofark.com (remplace D-09) ; budget du domaine revu | Dylan, rédaction assistée par Claude |
 
 ## §1 · Contexte
 
@@ -230,7 +231,7 @@ joueurs. Le MVP est construit pour le servir.
 
 | Famille | Contrainte | Origine | Conséquence sur le projet |
 | --- | --- | --- | --- |
-| Budget | Aucun budget hors nom de domaine (≈ 10 à 15 € par an) | Dylan, cadrage | Offres gratuites uniquement : Cloudflare, Discord, service de mails gratuit |
+| Budget | Aucun budget hors noms de domaine (≈ 20 € par an pour wayofark.fr et wayofark.com, D-45) | Dylan, cadrage | Offres gratuites uniquement : Cloudflare, Discord, service de mails gratuit |
 | Délais | Aucune date ferme | Dylan, cadrage | Planning par jalons, sans dates ; risque d'étalement (R-02) |
 | Techniques | Hébergement du front comme du back sur Cloudflare | Dylan, cadrage | Back exécuté sur Workers (pas de Node.js complet), base D1 (SQLite) |
 | Techniques | ARK Survival Ascended uniquement pour le MVP | Dylan, cadrage | Données de stats ASA seulement ; ASE en LATER |
@@ -314,7 +315,7 @@ MIT), pour ne développer que l'expérience multi-support, la tribu et l'extract
 | Sécurité | OK | Hachage, cookies HttpOnly, tests d'isolement entre tribus (ENF-02) |
 | Accessibilité | Sous réserve | Arbre généalogique et 3D sont graphiques : prévoir une alternative en liste pour RSE-02 |
 | Données | OK | Valeurs d'espèces ASB sous MIT, mises à jour à chaque patch |
-| Financière | OK | Offre gratuite Cloudflare + domaine ≈ 12 € par an |
+| Financière | OK | Offre gratuite Cloudflare + 2 domaines ≈ 20 € par an (D-45) |
 | Délais | OK | Aucune date imposée ; le MVP resserré (D-06) limite le risque d'étalement |
 
 ## §10 · Priorisation & roadmap
@@ -416,16 +417,16 @@ porte que sur le fonctionnement.
 | Cloudflare Pages, Workers, D1 (offre gratuite) | 0 € |
 | Connexion Discord (OAuth) | 0 € |
 | Service d'envoi de mails (offre gratuite, V1) | 0 € |
-| Nom de domaine (≈ 12 € par an) ⚠️ prix exact selon l'extension choisie | ≈ 1 € |
+| Noms de domaine wayofark.fr et wayofark.com (≈ 10 € par an chacun) ⚠️ prix exact à l'achat | ≈ 1,70 € |
 | Maintenance | temps bénévole |
-| **Total** | **≈ 1 €** |
+| **Total** | **≈ 1,70 €** |
 
 ### TCO 3 ans
 
-`TCO = 0 € + 36 × 1 € = 36 €`.
+`TCO = 0 € + 36 × 1,70 € ≈ 61 €`.
 
 Scénario de repli R-07 (dépassement des quotas, passage à Workers Paid à 5 $ par mois, soit
-≈ 4,60 €) : `TCO = 0 € + 36 × 5,60 € ≈ 202 €`.
+≈ 4,60 €) : `TCO = 0 € + 36 × 6,30 € ≈ 227 €`.
 
 Option buy écartée (ASB) : TCO = 0 €, mais elle ne sert pas l'objectif n°1.
 
@@ -443,7 +444,7 @@ d'accepter ≈ 5 $ par mois si le trafic dépasse l'offre gratuite.
 | R-05 | Fuite de données ou compte piraté | 2 | 4 | 8 | Élevé | Réduire | Hachage, limitation du nombre de requêtes, tests d'isolement entre tribus | Invalider toutes les sessions, notifier la CNIL sous 72 h | Dylan |
 | R-06 | Le format du fichier `.ini` change après un patch | 2 | 3 | 6 | Modéré | Réduire | Lecture tolérante des champs, tests sur exports récents | Message d'erreur explicite, saisie manuelle | Dylan |
 | R-07 | Les quotas gratuits de Cloudflare sont dépassés | 2 | 3 | 6 | Modéré | Accepter | Alerte à 80 % des quotas (ENF-06) | Passage à Workers Paid (5 $ par mois) | Dylan |
-| R-08 | Confusion avec la marque Smart Breeding ou ARK, demande de retrait | 2 | 3 | 6 | Modéré | Éviter | Nom sans « Smart Breeding », mention non officielle, attribution MIT | Renommer le site | Dylan |
+| R-08 | Confusion avec la marque Smart Breeding ou ARK, demande de retrait | 2 | 3 | 6 | Modéré | Éviter | Nom sans « Smart Breeding » (« Way of Ark », D-45), mention non officielle, attribution MIT | Renommer le site | Dylan |
 | R-09 | Les données d'ASB tardent sur une nouvelle espèce ASA | 3 | 2 | 6 | Modéré | Accepter | Import automatique hebdomadaire des valeurs d'ASB | Saisie manuelle des valeurs de base de l'espèce | Dylan |
 | R-10 | Faux comptes ou spam d'invitations | 2 | 2 | 4 | Modéré | Réduire | Cloudflare Turnstile ; liens d'invitation limités à 7 jours | Purge des comptes, bannissement | Dylan |
 | R-11 | L'API Discord devient indisponible ou change | 1 | 3 | 3 | Faible | Accepter | Suivi du changelog de l'API Discord | Connexion par email (EF-02, V1) | Dylan |
@@ -510,6 +511,7 @@ pas le MVP.
 | D-42 | EF-29 : les créatures qui ne s'apprivoisent pas par mise KO et nourriture (œuf à voler, mini-jeux, offrande, autel, évolution) affichent sur « Apprivoiser » des étapes numérotées, avec les pièges à éviter, à la place du texte sans chiffres de D-41. Source : le wiki d'ARK (ark.wiki.gg, CC BY-NC-SA 4.0), deuxième source après ASB ; étapes écrites avec nos mots, page et date de lecture citées sous chaque fiche, partagées sous la même licence (mentions légales). Aucun chiffre calculé ; les quelques quantités citées sont celles du wiki. Une méthode écrite à la main passe avant les valeurs d'ASB (ASB classe Umbra, Lumina, Gargantar en apprivoisement éveillé). « Dragontopia » est l'extension payante d'ASA sortie le 10/12/2026 (11 créatures) : Umbra, Lumina, Gargantar étaient déjà dans ASB ; Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Vitryon, Xeranox, Zuffin n'y sont pas encore et n'apparaissent que sur « Apprivoiser », avec leurs étapes et la mention « à confirmer en jeu », jusqu'à ce qu'ASB publie leurs valeurs (bibliothèque, extraction, élevage). Aucun temps d'élevage ajouté : le wiki ne les donne pas pour ces œufs. Couverture du catalogue (181 espèces) : 113 calculables, 22 avec étapes, 2 marquées « ne s'apprivoise pas » (Kirayli, Pulmonoscorpius Monarch, à retirer du catalogue si Dylan le décide, D-23), 2 sans étapes (créatures astrales, D-39), 42 sans données ; plus 8 créatures de Dragontopia. Reaper et Bloodstalker restent hors catalogue (à trancher avec D-23) | Dylan : « les nouvelles données de ARK avec Dragontopia pour la repro et le taming, et aussi ceux qui se tame pas en KO, mais tu mets les étapes de taming » | EF-29, ENF-04, D-23, D-41 | Dylan | 14/12/2026 | v1.24 |
 | D-43 | Le site se sépare d'ARK Smart Breeding en trois étapes : 1) interface et fonctions sans rien garder « parce qu'ASB l'a » (sans changement de CDC) ; 2) notre propre calcul (extracteur, valeurs de stats, apprivoisement, héritage), validé sur des relevés en jeu ; 3) nos propres données d'espèces, extraites du jeu par un script. ASB reste **témoin dans les tests** (option B) : ni son code ni ses données ne servent au site à la fin, mais les tests signalent tout écart avec lui ; son crédit et sa licence MIT restent dans les mentions légales tant que le témoin existe. Priorité Should (V1, ENF-08). La source des données est choisie par Dylan avant l'étape 3, après lecture des conditions d'utilisation (kit de mods officiel, lecture des fichiers du jeu ou autre) ; le risque juridique de cette source est ajouté au §13 à ce moment. Pas de délai fixe de mise à jour après un patch (ENF-04). Analyse : `docs/D-43-separation-asb.md` | Dylan : « je voulais recopier ASB mais maintenant qu'on est allé plus loin, on peut s'en séparer et faire la nôtre » ; réponses du 15/12/2026 | ENF-04, ENF-07, ENF-08, R-01, R-12, D-40, D-41 | Dylan | 16/12/2026 | v1.26 |
 | D-44 | Remplace la phrase de D-41 sur les croquettes : la page « Apprivoiser » n'affiche plus qu'une croquette par espèce, le palier le plus bas qui donne la pleine affinité d'après les données d'ASB (paliers : de base, simples, ordinaires, supérieures, exceptionnelles, extraordinaires ; Rex, Giganotosaurus, Quetzal : exceptionnelles ; Raptor : simples). Les autres paliers, la croquette générique et les croquettes améliorées sont retirés. La croquette retenue est une nourriture comme les autres, sans mention « à confirmer en jeu » ; l'écart de durée avec le wiki d'ASE (614 s calculées contre 384 s) n'est plus suivi | Dylan : « tu mets seulement la kibble la plus haute, par exemple un rex ça se tame avec minimum la kibble exceptionnelle » ; « les écarts des croquettes on s'en fout » | EF-29, D-41 | Dylan | 17/12/2026 | v1.27 |
+| D-45 | Remplace D-09 : le site s'appelle « Way of Ark », sur les domaines wayofark.fr et wayofark.com (libres au 18/12/2026 d'après les registres ; wayark.com et arkbreeding.com étaient pris). « Way of » reprend le nom des serveurs de Dylan, Way of Survivors (O-05) ; « Ark » dit pour quel jeu est le site. Le .fr s'achète chez un registrar (OVHcloud, Gandi : Cloudflare ne vend pas le .fr), le .com chez Cloudflare ; DNS des deux sur Cloudflare, domaines attachés au Worker. Un seul des deux sert d'adresse principale, l'autre y redirige. « ARK » reste une marque de Studio Wildcard : mention « site non officiel » maintenue (R-08). Budget : ≈ 20 € par an au lieu de ≈ 12 € | Dylan : « on part sur wayofark.fr et wayofark.com », parmi Way of Ark, Way of Breeding et Way of Survivors | D-09, §8, §12, R-08, O-02, O-05 | Dylan | 18/12/2026 | v1.28 |
 
 ### Points ouverts
 
@@ -560,11 +562,11 @@ prise de notes : Claude.
 
 | Section | Point | Nature | Qui tranche | Échéance |
 | --- | --- | --- | --- | --- |
-| Frontmatter | Nom définitif du site (avec « ark » et « breeding », sans « Smart Breeding ») ; « Ark-breeding » en attendant (D-09) | à compléter | Dylan | Sans échéance |
+| D-45 | Adresse principale (wayofark.fr ou wayofark.com), l'autre redirigée ; nom du dépôt GitHub à changer ou non | à compléter | Dylan | Avant l'attachement des domaines |
 | §2 | Durée actuelle de saisie d'une créature dans ASB | à vérifier | Dylan | Jalon J2 |
 | §2 | Cible chiffrée de O-05 (clics vers le Discord des serveurs) | non dit | Dylan | Avant la V1 |
 | §4 | Import `.asb` : LATER ou OUT ? | à compléter | Dylan | Avant la V1 |
 | §10 | Source de modèles 3D libres de droits | à compléter | Dylan | Avant la V1 |
-| §12 | Extension du domaine, prix exact | à compléter | Dylan | Jalon J6 |
+| §12 | Prix exact des deux domaines (D-45) | à compléter | Dylan | À l'achat |
 | EF-19 | Liste des serveurs, lien Discord pour la page « Join us » | non dit | Dylan | Avant la V1 |
 | D-43, ENF-08 | Source des données d'espèces (kit de mods officiel, fichiers du jeu…), conditions d'utilisation lues, risque juridique à ajouter au §13 ; nombre de relevés en jeu ; charge du lot | à compléter | Dylan | Avant l'étape 3 de D-43 |
