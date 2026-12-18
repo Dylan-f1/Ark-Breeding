@@ -95,8 +95,18 @@ espèce a 400 d'affinité sur ceux qu'elle accepte pleinement et 16 sur ceux du 
 et Quetzal : Exceptional ; Raptor : Simple ; Argentavis : Superior ; Dodo : Basic. Retirés de la liste :
 les autres paliers, la croquette générique « Kibble » et toutes les « Augmented ». La croquette gardée
 est une nourriture comme les autres (même tri), sans groupe ni mention « à confirmer en jeu » ; l'écart
-de durée avec le wiki d'ASE (614 s contre 384 s) est laissé de côté. Seule la nourriture que les données
-d'ASB marquent non confirmée (`Archelon Algae (ASA)`) garde cette mention et passe après les autres.
+de durée avec le wiki d'ASE (614 s contre 384 s) est laissé de côté.
+
+**Algues d'Archelon (18/12/2026, « les algues on les traite », demande de Dylan)** : c'était la dernière nourriture que les
+données d'ASB marquent non confirmée (champ `u` de `Archelon Algae (ASA)`). Elle est désormais traitée
+comme toutes les autres : même tri (la plus efficace d'abord, à égalité la plus rapide), elle peut être
+« la plus efficace » ou « le plus rapide », et ni la liste ni la fiche n'affichent plus « à confirmer en
+jeu » ni « Efficacité et niveaux bonus : à confirmer » à cause d'elle. La notion `unconfirmed` est
+retirée de `food-results.tsx` (`FoodRow`, `foodRows`) et de `panels.tsx` (`rankRows`, `FoodDetail`,
+`FoodPanel`). Le calcul des quantités et des durées n'a pas changé ; le champ `u` reste dans les données
+et le type `TamingFood`, simplement ignoré. Les « à confirmer » qui restent concernent d'autres sujets :
+les étapes des méthodes spéciales (`taming-methods.ts`), les dégâts des armes et l'efficacité des
+espèces sans paramètres fiables (`hasTrustedEffectiveness`).
 
 - Une nourriture propre à un jeu existe (`Archelon Algae (ASA)`) : reprendre la règle d'ASB pour
   masquer celles qui n'existent pas dans le jeu choisi.
