@@ -4,9 +4,7 @@ export interface FoodRow {
   name: string;
   food: TamingFood;
   result: FoodResult;
-  /** Values ASB marks as unconfirmed (Archelon Algae): shown with « à confirmer en jeu ». */
-  unconfirmed: boolean;
-  /** Fastest of the confirmed foods (an unconfirmed value never wins). */
+  /** The quickest of the foods shown. */
   fastest: boolean;
 }
 
@@ -15,10 +13,9 @@ export function foodRows(species: TamingSpecies, defaults: FoodTable, level: num
   const rows = displayedTamingFoods(species, defaults)
     .flatMap(({ name, food }) => {
       const result = tameWithFood(species, defaults, level, name, rates, options);
-      return result ? [{ name, food, result, unconfirmed: !!food.u, fastest: false }] : [];
+      return result ? [{ name, food, result, fastest: false }] : [];
     })
     .sort((a, b) => a.result.seconds - b.result.seconds);
-  const best = rows.find((r) => !r.unconfirmed);
-  if (best) best.fastest = true;
+  if (rows[0]) rows[0].fastest = true;
   return rows;
 }

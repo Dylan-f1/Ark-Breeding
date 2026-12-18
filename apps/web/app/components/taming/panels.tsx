@@ -78,20 +78,17 @@ export function Verdict({ result, asleep }: { result: FoodResult; asleep: number
 
 /**
  * Foods from the most to the least effective (the closer to 100 %, the better), the quickest first on a tie.
- * The foods ASB marks as unconfirmed (Archelon Algae) come after, quickest first.
  */
 export function rankRows(rows: FoodRow[]): FoodRow[] {
   // tenth of a percent: the same figure on screen is a tie
   const eff = (r: FoodRow) => Math.round(r.result.effectiveness * 1000);
-  const confirmed = rows.filter((r) => !r.unconfirmed).sort((a, b) => eff(b) - eff(a) || a.result.seconds - b.result.seconds);
-  const unconfirmed = rows.filter((r) => r.unconfirmed).sort((a, b) => a.result.seconds - b.result.seconds);
-  return [...confirmed, ...unconfirmed];
+  return [...rows].sort((a, b) => eff(b) - eff(a) || a.result.seconds - b.result.seconds);
 }
 
 /** The food picked in the list: how many, how long, how well. */
 function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpecies; best: boolean }) {
   const r = row.result;
-  const trusted = hasTrustedEffectiveness(species) && !row.unconfirmed;
+  const trusted = hasTrustedEffectiveness(species);
   return (
     <div className="space-y-3">
       <div>
@@ -99,7 +96,6 @@ function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpeci
           {foodLabel(row.name)}
           {best && <span className="ml-2 text-sm font-normal text-primary">la plus efficace</span>}
           {row.fastest && <span className="ml-2 text-sm font-normal text-primary">le plus rapide</span>}
-          {row.unconfirmed && <span className="ml-2 text-sm font-normal text-muted-foreground">à confirmer en jeu</span>}
         </p>
         <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-1">
           <div>
@@ -133,7 +129,7 @@ function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpeci
 
 /** Foods from the most to the least effective (already ranked); the one picked is detailed above. */
 export function FoodPanel({ rows, current, onPick, species, title }: { rows: FoodRow[]; current: FoodRow; onPick: (name: string) => void; species: TamingSpecies; title: string }) {
-  const mostEffective = rows.find((r) => !r.unconfirmed);
+  const mostEffective = rows[0];
   const longest = Math.max(...rows.map((r) => r.result.seconds));
   const item = (row: FoodRow) => (
     <li key={row.name} className="relative">

@@ -5,7 +5,7 @@
 /** The game multiplies every taming gain by 4, on top of the server's TamingSpeedMultiplier. */
 export const HARD_CODED_TAMING_MULTIPLIER = 4;
 
-/** One food, as ASB stores it: affinity, food value, quantity fed at once, "not confirmed". */
+/** One food, as ASB stores it: affinity, food value, quantity fed at once, "not confirmed" (`u`, ignored by the site). */
 export interface TamingFood {
   a: number;
   f: number;
