@@ -206,12 +206,14 @@ export function ServerSettingsForm({ tribe, onSaved }: { tribe: TribeDetail; onS
 function IniReader({ setDraft }: { setDraft: React.Dispatch<React.SetStateAction<ServerSettings>> }) {
   const [ini, setIni] = useState("");
   function readIni() {
-    const { settings: parsed, recognized } = parseServerIni(ini);
+    const { recognized } = parseServerIni(ini);
     if (!recognized.length) {
       toast.error("Aucun réglage d'élevage reconnu dans ce texte.");
       return;
     }
-    setDraft(parsed);
+    // the read lines complete the values of step 3: pasting GameUserSettings.ini (taming rates)
+    // then Game.ini (stat multipliers) must not bring the first file back to official values
+    setDraft((d) => parseServerIni(ini, d).settings);
     toast.success(`${recognized.length} réglage(s) lu(s). Vérifie-les à l'étape 3 puis enregistre.`);
     document.getElementById("etape-valeurs")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -229,7 +231,10 @@ function IniReader({ setDraft }: { setDraft: React.Dispatch<React.SetStateAction
       <Button type="button" variant="outline" size="sm" onClick={readIni} disabled={!ini.trim()}>
         Lire les réglages
       </Button>
-      <p className="text-xs text-muted-foreground">Les réglages absents gardent leur valeur officielle, comme sur le serveur.</p>
+      <p className="text-xs text-muted-foreground">
+        Chaque lecture complète les valeurs de l'étape 3 : les réglages absents du texte n'y changent pas. Tu peux coller
+        un fichier puis l'autre.
+      </p>
     </div>
   );
 }
