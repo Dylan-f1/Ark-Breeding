@@ -1,8 +1,9 @@
-import { hasTrustedEffectiveness, type FoodResult, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
+import { hasTrustedEffectiveness, type FoodResult, type KnockoutWeaponId, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
 import { PawPrint } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { PANEL_CUT } from "~/components/taming/panel";
+import { Input } from "~/components/ui/input";
 import { foodLabel } from "~/lib/food-names";
 import { formatDuration as fd } from "~/lib/species-page";
 import { cn } from "~/lib/utils";
@@ -118,10 +119,14 @@ function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpeci
           <span aria-hidden="true" className="block h-2.5 bg-muted">
             <span className="block h-2.5 bg-clean" style={{ width: `${Math.min(100, Math.max(1, r.effectiveness * 100))}%` }} />
           </span>
-          <p className="mt-1 text-sm text-muted-foreground">+{n(r.bonusLevels)} niveaux bonus à l'apprivoisement</p>
+          <p className="mt-3 text-sm text-muted-foreground">Une fois apprivoisée</p>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-3xl font-semibold whitespace-nowrap tabular-nums">Niveau {n(r.tamedLevel)}</span>
+            <span className="text-sm text-muted-foreground whitespace-nowrap tabular-nums">+{n(r.bonusLevels)} niveaux bonus</span>
+          </p>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">Efficacité et niveaux bonus : à confirmer.</p>
+        <p className="text-sm text-muted-foreground">Efficacité, niveaux bonus et niveau une fois apprivoisée : à confirmer.</p>
       )}
     </div>
   );
@@ -178,7 +183,12 @@ export function FoodPanel({ rows, current, onPick, species, title }: { rows: Foo
 }
 
 interface KoProps {
-  counts: { id: string; label: string; count: number; torpor: number }[];
+  counts: { id: KnockoutWeaponId; label: string; of: string; count: number; scalesWithDamage: boolean }[];
+  /** What is typed in each weapon's damage field (missing = 100). */
+  damageTexts: Partial<Record<KnockoutWeaponId, string>>;
+  onDamageText: (id: KnockoutWeaponId, text: string) => void;
+  /** Leaving a field: it is brought back to the value the page computes with. */
+  onDamageBlur: (id: KnockoutWeaponId) => void;
   torpor: number;
   asleep: number;
   zone: number;
@@ -186,14 +196,47 @@ interface KoProps {
   onAimed: (v: boolean) => void;
 }
 
+/** One weapon: how many hits, then its damage in percent (a crafted weapon is rarely at 100 %). */
+function WeaponSlot({ c, text, onText, onBlur }: { c: KoProps["counts"][number]; text: string; onText: (t: string) => void; onBlur: () => void }) {
+  return (
+    <div className={cn("min-h-20 space-y-2 border bg-card p-3", PANEL_CUT)}>
+      <div>
+        <p className="text-sm text-muted-foreground first-letter:uppercase">{c.label}</p>
+        <p className="text-3xl font-semibold tabular-nums">{n(c.count)}</p>
+      </div>
+      {c.scalesWithDamage && (
+        // on a 360 px phone the slot is narrow: the field goes under "Dégâts" instead of shrinking
+        <label className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>
+            Dégâts<span className="sr-only"> {c.of}, en %</span>
+          </span>
+          <span className="flex items-center gap-1">
+            <Input
+              name={`degats-${c.id}`}
+              autoComplete="off"
+              inputMode="decimal"
+              value={text}
+              onChange={(e) => onText(e.target.value.replace(/[^\d.,]/g, "").slice(0, 7))}
+              // never an error: the field ends on the percentage the page computes with
+              onBlur={onBlur}
+              className="h-10 w-[7ch] px-2 text-right text-foreground tabular-nums"
+            />
+            <span aria-hidden="true">%</span>
+          </span>
+        </label>
+      )}
+    </div>
+  );
+}
+
 /** Hits or shots with every weapon, as slots; then the torpor to reach and how long it lasts. */
-export function KoPanel({ counts, torpor, asleep, zone, aimed, onAimed }: KoProps) {
+export function KoPanel({ counts, damageTexts, onDamageText, onDamageBlur, torpor, asleep, zone, aimed, onAimed }: KoProps) {
   return (
     <Panel title="Mise KO">
       <ul className="grid grid-cols-2 gap-3">
         {counts.map((c) => (
           <li key={c.id}>
-            <Slot label={c.label} value={n(c.count)} />
+            <WeaponSlot c={c} text={damageTexts[c.id] ?? "100"} onText={(t) => onDamageText(c.id, t)} onBlur={() => onDamageBlur(c.id)} />
           </li>
         ))}
       </ul>
@@ -207,7 +250,10 @@ export function KoPanel({ counts, torpor, asleep, zone, aimed, onAimed }: KoProp
         Torpeur à atteindre : <b className="text-base text-foreground tabular-nums">{n(Math.ceil(torpor))}</b>. Ensuite elle dort{" "}
         <b className="text-base text-foreground tabular-nums">{fd(asleep)}</b> sans narcotique.
       </p>
-      <p className="text-xs text-muted-foreground">Dégâts d'une arme sans bonus : ceux d'ARK Smart Breeding, à confirmer en jeu (qualité de l'arme, munitions).</p>
+      <p className="text-xs text-muted-foreground">
+        Les coups dépendent des dégâts saisis pour chaque arme (100 % = arme sans bonus, à lire sur l'arme en jeu). Dégâts de
+        base d'ARK Smart Breeding.
+      </p>
     </Panel>
   );
 }
