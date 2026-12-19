@@ -149,7 +149,8 @@ export const renameTribeSchema = z.object({ name: tribeNameSchema });
 export const switchTribeSchema = z.object({ tribeId: z.string().uuid() });
 export const joinTribeSchema = z.object({ code: z.string().min(10).max(64) });
 export const transferTribeSchema = z.object({ userId: z.string().min(1).max(64) });
-export const deleteTribeSchema = z.object({ confirmName: z.string() });
+// typed to match a tribe name (40 characters at most): longer is never a valid confirmation
+export const deleteTribeSchema = z.object({ confirmName: z.string().max(200) });
 
 /** New levels after the server settings changed (EF-05): only the extraction output is replaced. */
 export const recomputeLevelsSchema = z.object({
