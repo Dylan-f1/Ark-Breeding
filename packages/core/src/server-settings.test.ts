@@ -4,7 +4,9 @@ import {
   OFFICIAL_SERVER_SETTINGS,
   isOfficialSettings,
   parseServerIni,
+  publishServerSchema,
   serverSettingsSchema,
+  updateServerSchema,
   settingsFingerprint,
   tribeSettingsSchema,
 } from "./server-settings";
@@ -102,6 +104,47 @@ describe("empreinte des réglages", () => {
     expect(settingsFingerprint(settings)).toBe(settingsFingerprint(OFFICIAL_SERVER_SETTINGS));
     expect(isOfficialSettings(settings)).toBe(false);
     expect(serverSettingsSchema.safeParse(settings).success).toBe(true);
+  });
+
+  // Signalement de Dylan du 19/12/2026 : Way of Survivors affiché en taming 1 au lieu de 5
+  const GAME_USER_SETTINGS = `
+[ServerSettings]
+TamingSpeedMultiplier=5.000000
+DifficultyOffset=1.000000
+`;
+
+  it("Given GameUserSettings.ini puis Game.ini collés l'un après l'autre, When le second est lu, Then le taming 5 du premier reste", () => {
+    const first = parseServerIni(GAME_USER_SETTINGS);
+    expect(first.recognized).toEqual(["TamingSpeedMultiplier"]);
+    expect(first.settings.taming?.tamingSpeed).toBe(5);
+    const { settings } = parseServerIni(GAME_INI, first.settings);
+    expect(settings.taming?.tamingSpeed).toBe(5);
+    expect(settings.multipliers.statMultipliers[Stat.Health]).toEqual([0.2, 0.44, 0.4, 1]);
+    expect(settings.multipliers.babyMatureSpeedMultiplier).toBe(10);
+    expect(serverSettingsSchema.safeParse(settings).success).toBe(true);
+  });
+
+  it("Given Game.ini puis GameUserSettings.ini, When le second est lu, Then les multiplicateurs du premier restent", () => {
+    const { settings } = parseServerIni(GAME_USER_SETTINGS, parseServerIni(GAME_INI).settings);
+    expect(settings.taming?.tamingSpeed).toBe(5);
+    expect(settings.multipliers.statMultipliers[Stat.Health]).toEqual([0.2, 0.44, 0.4, 1]);
+    expect(settings.multipliers.allowSpeedLeveling).toBe(true);
+    // the base itself is left untouched
+    expect(parseServerIni(GAME_INI).settings.taming).toBeUndefined();
+  });
+
+  it("sans valeurs de départ, un réglage absent du texte reste officiel", () => {
+    const { settings } = parseServerIni(GAME_INI);
+    expect(settings.taming).toBeUndefined();
+    expect(parseServerIni(GAME_USER_SETTINGS).settings.multipliers).toEqual(OFFICIAL_SERVER_SETTINGS.multipliers);
+  });
+
+  it("les taux d'apprivoisement survivent à la publication, la modification et l'enregistrement pour la tribu (EF-27, EF-28)", () => {
+    const settings = parseServerIni(GAME_USER_SETTINGS, parseServerIni(GAME_INI).settings).settings;
+    expect(publishServerSchema.parse({ name: "Way of Survivors", settings }).settings.taming?.tamingSpeed).toBe(5);
+    expect(updateServerSchema.parse({ settings }).settings?.taming?.tamingSpeed).toBe(5);
+    const tribe = tribeSettingsSchema.parse(settings);
+    expect("taming" in tribe && tribe.taming?.tamingSpeed).toBe(5);
   });
 
   it("réglages enregistrés sans taux d'apprivoisement : officiels, valides", () => {
