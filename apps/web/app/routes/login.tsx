@@ -2,10 +2,11 @@ import { Link, redirect, useSearchParams } from "react-router";
 import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { DISCORD_LOGIN_URL, fetchCurrentUser } from "~/lib/api";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/login";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Connexion — Ark-breeding" }];
+  return privateMeta("Connexion — Ark-breeding");
 }
 
 export async function clientLoader() {

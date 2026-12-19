@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Gauge, PageHeader, Panel } from "~/components/layout/page";
 import { TamingCreature } from "~/components/taming/creature";
+import { publicMeta } from "~/lib/meta";
 import { SITE_URL } from "~/lib/site";
 import { formatDuration, formatStat, speciesPageData } from "~/lib/species-page";
 import type { Route } from "./+types/species-detail";
@@ -29,14 +30,22 @@ export function meta({ data }: Route.MetaArgs) {
     : "";
   const title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — Ark-breeding`;
   const description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec Ark-breeding.`;
-  return [
-    { title },
-    { name: "description", content: description },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "article" },
-    { tagName: "link", rel: "canonical", href: `${SITE_URL}/especes/${slug}` },
-  ];
+  return publicMeta({
+    title,
+    description,
+    path: `/especes/${slug}`,
+    type: "article",
+    // the way down the site, for the search engine (Accueil > Espèces > this species)
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Espèces", item: `${SITE_URL}/especes` },
+        { "@type": "ListItem", position: 3, name: label, item: `${SITE_URL}/especes/${slug}` },
+      ],
+    },
+  });
 }
 
 export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {

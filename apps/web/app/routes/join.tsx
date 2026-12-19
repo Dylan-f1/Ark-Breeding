@@ -4,10 +4,11 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { ApiError, DISCORD_LOGIN_URL, fetchCurrentUser, fetchInvite, joinTribe } from "~/lib/api";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/join";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Rejoindre une tribu — Ark-breeding" }];
+  return privateMeta("Rejoindre une tribu — Ark-breeding");
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {

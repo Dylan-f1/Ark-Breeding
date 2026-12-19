@@ -11,9 +11,29 @@ import { useSyncExternalStore } from "react";
 
 import type { Route } from "./+types/root";
 import { LoadingPanels, Panel } from "~/components/layout/page";
+import { RouteAnnouncer } from "~/components/layout/route-announcer";
 import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/sonner";
 import "./app.css";
+
+// The text font is found in the stylesheet only once it is read: asking for it at the top of the
+// page saves a round trip before the first text is drawn (ENF-01, LCP). Latin file only: the
+// extended one is fetched when a page needs a character from it.
+export function links(): Route.LinkDescriptors {
+  return [{ rel: "preload", href: "/fonts/saira-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }];
+}
+
+// Default title and description, for what has no page of its own: the HTML sent before the app
+// starts (home page, legal notice) and unknown addresses. Every page overrides them.
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Ark-breeding — élevage et apprivoisement pour ARK Survival Ascended" },
+    {
+      name: "description",
+      content: "Extracteur de stats, bibliothèque partagée par tribu, plan d'élevage et calculateur d'apprivoisement pour ARK Survival Ascended.",
+    },
+  ];
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,7 +49,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="min-h-dvh antialiased">
         {children}
-        <Toaster richColors closeButton />
+        <Toaster richColors closeButton containerAriaLabel="Notifications" toastOptions={{ closeButtonAriaLabel: "Fermer la notification" }} />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -38,7 +58,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <RouteAnnouncer />
+    </>
+  );
 }
 
 export function HydrateFallback() {

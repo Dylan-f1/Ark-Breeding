@@ -27,7 +27,7 @@ export function SpeciesPicker({ id, options, value, onChange }: Props) {
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
         <Command>
-          <CommandInput placeholder="Rex, Argentavis, Thylacoleo…" />
+          <CommandInput placeholder="Rex, Argentavis, Thylacoleo…" aria-label="Rechercher une espèce" />
           <CommandList>
             <CommandEmpty>Aucune espèce trouvée.</CommandEmpty>
             <CommandGroup>

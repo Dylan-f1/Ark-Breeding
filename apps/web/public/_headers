@@ -7,3 +7,10 @@
 # fichiers hachés par Vite : le nom change à chaque build
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# polices et dessins des créatures : noms stables (pas de hachage), donc pas « immutable ».
+# Sans règle, Cloudflare redemande chaque fichier à chaque visite (max-age=0, revalidation).
+/fonts/*
+  Cache-Control: public, max-age=604800
+/creatures/*
+  Cache-Control: public, max-age=86400

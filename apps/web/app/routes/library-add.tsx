@@ -29,10 +29,11 @@ import { ApiError, fetchTribes, saveCreatures } from "~/lib/api";
 import { linkParentsInLibrary, mutationSummary } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/library-add";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Ajouter une créature — Ark-breeding" }];
+  return privateMeta("Ajouter une créature — Ark-breeding");
 }
 
 export async function clientLoader() {
