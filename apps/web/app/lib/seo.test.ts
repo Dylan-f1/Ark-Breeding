@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { buildCatalog } from "@ark-breeding/core";
 import { ASA_SPECIES } from "@ark-breeding/core/species-data";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { PRIVATE_PATHS, buildRobots, buildSitemap, prerenderPaths, sitemapPaths } from "./seo.ts";
 import { DEFAULT_SITE_URL, normalizeSiteUrl } from "./site-url.ts";
 
@@ -71,8 +71,13 @@ const page = (path: string) => readFileSync(new URL(`${path.replace(/^\//, "")}/
 const tag = (html: string, re: RegExp) => re.exec(html)?.[1];
 
 describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues (build présent)", () => {
-  // the address the build used, read from its own robots.txt (the variable may differ between the build and the test)
-  const configured = readFileSync(new URL("robots.txt", built), "utf8").match(/^Sitemap: (.+)\/sitemap\.xml$/m)![1]!;
+  // The address the build used, read from its own robots.txt (the variable may differ between the build and the test).
+  // Read in beforeAll, not in the describe body: Vitest runs the body even when the suite is skipped, which would
+  // throw ENOENT on a machine without a build (CI runs `npm test` before `npm run build`).
+  let configured = "";
+  beforeAll(() => {
+    configured = readFileSync(new URL("robots.txt", built), "utf8").match(/^Sitemap: (.+)\/sitemap\.xml$/m)![1]!;
+  });
 
   it("chaque page a un titre, une description, une adresse canonique et un Open Graph", () => {
     for (const path of prerendered) {
