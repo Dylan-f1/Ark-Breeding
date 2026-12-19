@@ -85,10 +85,15 @@ const BOOLEAN_KEYS = {
 
 /**
  * Reads the breeding-related lines of Game.ini / GameUserSettings.ini. Anything not set keeps
- * the official value, like on the server itself. Returns the recognised keys.
+ * its value in `base`: the official one by default, like on the server itself. Passing the values
+ * read from the other file lets the two files be pasted one after the other (the taming rates are
+ * in GameUserSettings.ini, the stat multipliers in Game.ini). Returns the recognised keys.
  */
-export function parseServerIni(text: string): { settings: ServerSettings; recognized: string[] } {
-  const settings: ServerSettings = structuredClone(OFFICIAL_SERVER_SETTINGS);
+export function parseServerIni(
+  text: string,
+  base: ServerSettings = OFFICIAL_SERVER_SETTINGS,
+): { settings: ServerSettings; recognized: string[] } {
+  const settings: ServerSettings = structuredClone(base);
   const m = settings.multipliers;
   const recognized: string[] = [];
 
