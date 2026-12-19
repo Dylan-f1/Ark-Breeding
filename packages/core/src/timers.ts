@@ -20,8 +20,12 @@ export interface BreedingTimes {
   matingCooldown: [number, number];
 }
 
-/** Breeding times of a species on a server; null for a species that does not breed. */
-export function breedingTimes(raw: RawSpecies, m: ServerMultipliers): BreedingTimes | null {
+/**
+ * Breeding times of a species on a server; null for a species that does not breed. Only the
+ * species' breeding values are read: a pre-rendered page can ship them alone (EF-18) and apply the
+ * tribe's multipliers in the browser, without the species file.
+ */
+export function breedingTimes(raw: Pick<RawSpecies, "breeding">, m: ServerMultipliers): BreedingTimes | null {
   const b = raw.breeding;
   if (!b || b.maturationTime <= 0) return null;
   const gestation = b.gestationTime > 0;

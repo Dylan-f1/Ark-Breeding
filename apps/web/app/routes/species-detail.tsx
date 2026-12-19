@@ -1,25 +1,34 @@
 import { buildCatalog } from "@ark-breeding/core";
-import { Link } from "react-router";
-import { Button } from "~/components/ui/button";
-import { Gauge, PageHeader, Panel } from "~/components/layout/page";
-import { TamingCreature } from "~/components/taming/creature";
+import { PageTitle } from "~/components/layout/page";
+import { SpeciesActions } from "~/components/species/actions";
+import { MySpeciesLine } from "~/components/species/my-line";
+import { BaseStats, BreedingPanel, SpeciesFigure, SpeciesNeighbours } from "~/components/species/sections";
+import { useSpeciesPlayer } from "~/components/species/use-species-player";
 import { publicMeta } from "~/lib/meta";
 import { SITE_URL } from "~/lib/site";
-import { formatDuration, formatStat, speciesPageData } from "~/lib/species-page";
+import { formatDuration, speciesPageData } from "~/lib/species-page";
 import type { Route } from "./+types/species-detail";
 
-// EF-18: built at compile time for every species (pre-rendered page, ENF-05)
+// EF-18: built at compile time for every species (pre-rendered page, ENF-05). The page is the
+// visitor's; a signed-in player's creatures and server settings come in the browser (choice 8 B).
 export async function loader({ params }: Route.LoaderArgs) {
   const { ASA_SPECIES } = await import("@ark-breeding/core/species-data");
   const catalog = buildCatalog(ASA_SPECIES);
   const i = catalog.findIndex((e) => e.slug === params.slug);
   if (i < 0) throw new Response("Espèce inconnue", { status: 404 });
-  // neighbours: links between the pages, for the crawlers
+  // neighbours: links between the pages, for the crawlers, with their drawing (choice 7 B)
   const near = (j: number) => {
     const e = catalog[j];
-    return e ? { label: e.label, slug: e.slug } : null;
+    return e ? { label: e.label, slug: e.slug, name: e.raw.name } : null;
   };
-  return { species: speciesPageData(catalog[i]!), previous: near(i - 1), next: near(i + 1) };
+  const entry = catalog[i]!;
+  return {
+    species: speciesPageData(entry),
+    // only the breeding values, so the browser applies the tribe's multipliers without the species file
+    breedingValues: { breeding: entry.raw.breeding },
+    previous: near(i - 1),
+    next: near(i + 1),
+  };
 }
 
 export function meta({ data }: Route.MetaArgs) {
@@ -49,133 +58,35 @@ export function meta({ data }: Route.MetaArgs) {
 }
 
 export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
-  const { species, previous, next } = loaderData;
-  const { breeding } = species;
-  const maxWild = Math.max(0, ...species.stats.filter((s) => !s.percent).map((s) => s.perWildLevel));
+  const { species, breedingValues, previous, next } = loaderData;
+  const player = useSpeciesPlayer(species.id);
   return (
     <article className="space-y-6">
-      {/* D-35, point 28: the drawing of the species on the right, as on the taming calculator */}
-      <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)_6rem] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
-        <div className="min-w-0 space-y-3">
-          <PageHeader
-            back={{ to: "/especes", label: "Toutes les espèces" }}
-            title={species.label}
-            subtitle={
-              <>
-                Stats et élevage dans ARK Survival Ascended
-                {species.origin && ` · ${species.origin}`}
-                {species.flyer && " · Volant"}
-                {species.noGender && " · Sans sexe"}
-              </>
-            }
-          />
-          <Button asChild>
-            <Link to={`/bibliotheque/ajouter?espece=${encodeURIComponent(species.id)}`}>Ajouter à mon élevage</Link>
-          </Button>
-        </div>
-        <TamingCreature name={species.name} className="w-full" />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <Panel title="Stats de base">
-            {/* D-35, point 29: level bars, the wild gain compared between stats (percentages listed apart) */}
-            <ul className="space-y-2">
-              {species.stats
-                .filter((s) => !s.percent)
-                .map((s) => (
-                  <li key={s.stat} className="space-y-0.5 text-sm">
-                    <p className="flex flex-wrap justify-between gap-x-2">
-                      <span>{s.name}</span>
-                      <span className="tabular-nums">
-                        {formatStat(s.base, s.percent)}{" "}
-                        <span className="text-muted-foreground">
-                          {s.perWildLevel > 0 ? `+${formatStat(s.perWildLevel, s.percent)} par niveau sauvage` : "fixe"}
-                          {s.perDomLevel > 0 && `, +${formatStat(s.perDomLevel, s.percent)} domestique`}
-                        </span>
-                      </span>
-                    </p>
-                    <Gauge value={maxWild ? s.perWildLevel / maxWild : 0} />
-                  </li>
-                ))}
-            </ul>
-            {species.stats.some((s) => s.percent) && (
-              <ul className="mt-3 space-y-0.5 border-t pt-2 text-sm">
-                {species.stats
-                  .filter((s) => s.percent)
-                  .map((s) => (
-                    <li key={s.stat} className="flex flex-wrap justify-between gap-x-2">
-                      <span>{s.name}</span>
-                      <span className="tabular-nums">
-                        {formatStat(s.base, s.percent)}{" "}
-                        <span className="text-muted-foreground">
-                          {s.perWildLevel > 0 ? `+${formatStat(s.perWildLevel, s.percent)} par niveau sauvage` : "fixe"}
-                          {s.perDomLevel > 0 && `, +${formatStat(s.perDomLevel, s.percent)} domestique`}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            )}
-            <p className="mt-2 text-xs text-muted-foreground">
-              Aux taux officiels. Niveau domestique : créature apprivoisée à 100 % d'efficacité.
+      {/* choice 1 A: the drawing on half the width, the name and the actions beside it; the
+          drawing is square, so the player's blocks arriving in the browser stay within its height */}
+      <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
+        <SpeciesFigure species={species} />
+        <div className="min-w-0 space-y-5">
+          <div>
+            <PageTitle>{species.label}</PageTitle>
+            <p className="mt-1.5 text-muted-foreground [overflow-wrap:anywhere]">
+              Stats et élevage dans ARK Survival Ascended
+              {species.origin && ` · ${species.origin}`}
+              {species.flyer && " · Volant"}
+              {species.noGender && " · Sans sexe"}
             </p>
-          </Panel>
-
-        <div className="space-y-6">
-          <Panel title="Élevage">
-              {breeding ? (
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                  <dt className="text-muted-foreground">{breeding.birth.kind === "egg" ? "Incubation" : "Gestation"}</dt>
-                  <dd>{formatDuration(breeding.birth.seconds)}</dd>
-                  <dt className="text-muted-foreground">Maturation</dt>
-                  <dd>{formatDuration(breeding.maturation)}</dd>
-                  <dt className="text-muted-foreground">Entre deux accouplements</dt>
-                  <dd>
-                    {formatDuration(breeding.matingCooldown[0])} à {formatDuration(breeding.matingCooldown[1])}
-                  </dd>
-                  {breeding.eggTemperature && (
-                    <>
-                      <dt className="text-muted-foreground">Température de l'œuf</dt>
-                      <dd>
-                        {breeding.eggTemperature[0]} à {breeding.eggTemperature[1]} °C
-                      </dd>
-                    </>
-                  )}
-                </dl>
-              ) : (
-                <p className="text-sm text-muted-foreground">Cette créature ne se reproduit pas.</p>
-              )}
-              <p className="mt-3 text-xs text-muted-foreground">Aux taux officiels (x1).</p>
-            </Panel>
-
-          {species.colorRegions.length > 0 && (
-            <Panel title="Régions de couleur">
-                <ul className="space-y-1 text-sm">
-                  {species.colorRegions.map((r) => (
-                    <li key={r.index}>
-                      <span className="text-muted-foreground">Région {r.index} :</span> {r.name}
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-          )}
+          </div>
+          <SpeciesActions speciesId={species.id} label={species.label} breeds={!!species.breeding} player={player} />
+          {player && <MySpeciesLine speciesId={species.id} label={species.label} noGender={species.noGender} player={player} />}
         </div>
       </div>
 
-      <nav aria-label="Espèces voisines" className="flex justify-between gap-4 border-t pt-4 text-sm">
-        {previous ? (
-          <Link to={`/especes/${previous.slug}`} className="underline-offset-2 hover:underline">
-            ← {previous.label}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next && (
-          <Link to={`/especes/${next.slug}`} className="underline-offset-2 hover:underline">
-            {next.label} →
-          </Link>
-        )}
-      </nav>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <BreedingPanel values={breedingValues} eggTemperature={species.breeding?.eggTemperature ?? null} player={player} />
+        <BaseStats stats={species.stats} />
+      </div>
+
+      <SpeciesNeighbours previous={previous} next={next} />
     </article>
   );
 }

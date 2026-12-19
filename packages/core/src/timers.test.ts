@@ -25,6 +25,12 @@ describe("minuteurs d'élevage", () => {
     expect(t.matingCooldown[1]).toBeCloseTo(rex.breeding!.matingCooldownMax / 4);
   });
 
+  it("se contente des valeurs d'élevage de l'espèce (fiche espèce pré-rendue, EF-18)", () => {
+    const fast = { ...OFFICIAL_SERVER_MULTIPLIERS, eggHatchSpeedMultiplier: 4, babyMatureSpeedMultiplier: 8 };
+    expect(breedingTimes({ breeding: rex.breeding }, fast)).toEqual(breedingTimes(rex, fast));
+    expect(breedingTimes({}, OFFICIAL_SERVER_MULTIPLIERS)).toBeNull();
+  });
+
   it("les espèces vivipares ont une gestation", () => {
     const daeodon = ASA_SPECIES.find((s) => s.name === "Daeodon" && !s.variants?.length)!;
     expect(breedingTimes(daeodon, OFFICIAL_SERVER_MULTIPLIERS)!.birth.kind).toBe("gestation");
