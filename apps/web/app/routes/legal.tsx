@@ -1,10 +1,16 @@
 import { Link } from "react-router";
 import asbLicense from "@ark-breeding/core/data/ASB-LICENSE.txt?raw";
 import { PageHeader, Panel } from "~/components/layout/page";
+import { publicMeta } from "~/lib/meta";
 import type { Route } from "./+types/legal";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Mentions légales et crédits — Ark-breeding" }];
+  return publicMeta({
+    title: "Mentions légales et crédits — Ark-breeding",
+    description:
+      "Site de fans non officiel pour ARK Survival Ascended : éditeur, hébergement, données personnelles et crédits des sources utilisées (ARK Smart Breeding, wiki d'ARK, polices).",
+    path: "/mentions-legales",
+  });
 }
 
 export default function Legal() {

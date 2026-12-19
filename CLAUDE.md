@@ -1,7 +1,8 @@
-# Ark-breeding
+# Way of Ark (ex-Ark-breeding)
 
 Site web d'élevage pour ARK Survival Ascended : extracteur de stats, bibliothèque partagée par
-tribu, plan d'élevage, généalogie. Refonte web d'ARK Smart Breeding (ASB). Nom provisoire.
+tribu, plan d'élevage, généalogie. Refonte web d'ARK Smart Breeding (ASB). Nom du site : « Way of Ark », domaines wayofark.fr et
+wayofark.com (D-45).
 
 ## Stack
 
@@ -57,7 +58,7 @@ npm run deploy           # build du front + déploiement du Worker
 ## Cahier des charges
 
 Le cahier des charges est la référence du projet (v1.0 validée par Dylan le 12/10/2026, en
-vigueur : v1.27). Ses décisions (§ Décisions, D-xx) servent de journal ; l'état du projet et la
+vigueur : v1.28). Ses décisions (§ Décisions, D-xx) servent de journal ; l'état du projet et la
 section « Reprendre ici » sont dans `docs/ETAT.md`, à tenir à jour.
 
 @CAHIER-DES-CHARGES.md

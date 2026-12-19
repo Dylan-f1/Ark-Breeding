@@ -24,10 +24,11 @@ import { autoLinkParents, libraryMutations, mutationSummary, mutationsToSave } f
 import { applySettingsToLibrary, recomputeSummary } from "~/lib/recompute";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/library";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Bibliothèque — Ark-breeding" }];
+  return privateMeta("Bibliothèque — Ark-breeding");
 }
 
 export async function clientLoader() {

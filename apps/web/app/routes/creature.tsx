@@ -39,10 +39,11 @@ import { analyseLine, stackLabel, stackTitle, wildPoints } from "~/components/li
 import { creatureMutations, describeMutation, libraryMutations, linkParents, parentCandidates, type MutationInfo } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/creature";
 
 export function meta({ data }: Route.MetaArgs) {
-  return [{ title: `${data?.creature.name ?? "Créature"} — Ark-breeding` }];
+  return privateMeta(`${data?.creature.name ?? "Créature"} — Ark-breeding`);
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
@@ -371,7 +372,7 @@ function FamilyTree({
       <Link
         to={`/creature/${n.creature.id}`}
         className={cn(
-          "block break-words underline-offset-2 hover:underline",
+          "block break-words underline-offset-2 hover:underline focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 focus-visible:outline-none",
           className,
         )}
       >

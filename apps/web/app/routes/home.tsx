@@ -1,17 +1,17 @@
 import { Link } from "react-router";
 import { PANEL_CUT } from "~/components/taming/panel";
+import { WEBSITE_LD, publicMeta } from "~/lib/meta";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Ark-breeding — de l'apprivoisement au dino parfait, sur ARK Survival Ascended" },
-    {
-      name: "description",
-      content:
-        "Extracteur de stats, bibliothèque partagée par tribu, plan d'élevage et suivi des mutations pour ARK Survival Ascended. Sur mobile comme sur PC.",
-    },
-  ];
+  return publicMeta({
+    title: "Ark-breeding — de l'apprivoisement au dino parfait, sur ARK Survival Ascended",
+    description:
+      "Extracteur de stats, bibliothèque partagée par tribu, plan d'élevage et suivi des mutations pour ARK Survival Ascended. Sur mobile comme sur PC.",
+    path: "/",
+    structuredData: WEBSITE_LD,
+  });
 }
 
 const features = [
@@ -60,7 +60,7 @@ export default function Home() {
               <Link
                 to={d.to}
                 className={cn(
-                  "block h-full border bg-card p-4 hover:border-primary hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "block h-full border bg-card p-4 hover:border-primary hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 focus-visible:outline-none",
                   PANEL_CUT,
                 )}
               >
