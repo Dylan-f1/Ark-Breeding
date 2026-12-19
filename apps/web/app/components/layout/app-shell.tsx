@@ -25,7 +25,7 @@ export function AppShell({ signedIn, account }: { signedIn: boolean; account: Re
       >
         Aller au contenu
       </a>
-      <aside className="flex items-center justify-between gap-3 border-b bg-card px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-8 md:border-r md:border-b-0 md:px-0 md:py-5">
+      <header className="flex items-center justify-between gap-3 border-b bg-card px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-8 md:border-r md:border-b-0 md:px-0 md:py-5">
         <Link
           to="/"
           aria-label="Ark-breeding, accueil"
@@ -57,7 +57,7 @@ export function AppShell({ signedIn, account }: { signedIn: boolean; account: Re
           </ul>
         </nav>
         <div className="md:mt-auto md:flex md:justify-center lg:block lg:px-3">{account}</div>
-      </aside>
+      </header>
 
       {/* room for the phone tab bar under the content */}
       <div className="flex min-w-0 flex-col pb-16 md:pb-0">

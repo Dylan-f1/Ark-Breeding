@@ -27,10 +27,11 @@ import { ApiError, createTimer, fetchLibrary } from "~/lib/api";
 import { libraryMutations, type MutationInfo } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/lineage";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Plan d'élevage — Ark-breeding" }];
+  return privateMeta("Plan d'élevage — Ark-breeding");
 }
 
 export async function clientLoader() {
@@ -253,7 +254,8 @@ export default function Lineage({ loaderData, params }: Route.ComponentProps) {
             </Link>
           </Button>
         </Head>
-        <p className="px-3 py-3 text-sm text-muted-foreground">
+        {/* the count changes when a stat is ticked: announced to screen readers */}
+        <p className="px-3 py-3 text-sm text-muted-foreground" role="status">
           <b className="text-foreground">
             {plan.pairs.length} couple{plan.pairs.length > 1 ? "s" : ""}
           </b>{" "}

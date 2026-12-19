@@ -32,7 +32,8 @@ export function PedigreeTree({ creature, creatures }: { creature: Creature; crea
                     {side && <span className="sr-only">{side} : </span>}
                     {c ? (
                       <Link to={`/creature/${c.id}`} className="block truncate font-medium hover:underline">
-                        {SEX_SYMBOL[c.sex]} {c.name}
+                        {/* the position already says mother or father: the symbol is not read out */}
+                        <span aria-hidden>{SEX_SYMBOL[c.sex]}</span> {c.name}
                         <span className="font-normal text-muted-foreground"> · niv. {c.level}</span>
                       </Link>
                     ) : (

@@ -28,10 +28,11 @@ import {
   transferTribe,
 } from "~/lib/api";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/tribe";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Tribu — Ark-breeding" }];
+  return privateMeta("Tribu — Ark-breeding");
 }
 
 export async function clientLoader() {

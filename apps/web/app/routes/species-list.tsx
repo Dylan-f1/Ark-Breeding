@@ -7,18 +7,18 @@ import { PageHeader } from "~/components/layout/page";
 import { TamingCreature } from "~/components/taming/creature";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { cn } from "~/lib/utils";
-import { SITE_URL } from "~/lib/site";
+import { publicMeta } from "~/lib/meta";
 import type { Route } from "./+types/species-list";
 
 const DESCRIPTION =
   "Toutes les créatures d'ARK Survival Ascended que l'on peut apprivoiser et élever : stats de base, temps d'incubation et de maturation.";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Espèces d'ARK Survival Ascended : stats et élevage — Ark-breeding" },
-    { name: "description", content: DESCRIPTION },
-    { tagName: "link", rel: "canonical", href: `${SITE_URL}/especes` },
-  ];
+  return publicMeta({
+    title: "Espèces d'ARK Survival Ascended : stats et élevage — Ark-breeding",
+    description: DESCRIPTION,
+    path: "/especes",
+  });
 }
 
 // EF-18: built once, at compile time (pre-rendered page, ENF-05)
@@ -53,7 +53,7 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
           <li key={s.slug}>
             <Link
               to={`/especes/${s.slug}`}
-              className={cn("block border bg-card p-1.5 text-center text-sm hover:border-primary hover:bg-panel-2", PANEL_CUT)}
+              className={cn("block border bg-card p-1.5 text-center text-sm hover:border-primary hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 focus-visible:outline-none", PANEL_CUT)}
             >
               <LazyCreature name={s.name} />
               <span className="block break-words">{s.label}</span>

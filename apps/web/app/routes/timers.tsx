@@ -22,10 +22,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 import { ApiError, createTimer, deleteTimer, fetchTimers, fetchTribes } from "~/lib/api";
 import { useSpeciesData, type SpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
+import { privateMeta } from "~/lib/meta";
 import type { Route } from "./+types/timers";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Minuteurs d'élevage — Ark-breeding" }];
+  return privateMeta("Minuteurs d'élevage — Ark-breeding");
 }
 
 export async function clientLoader() {

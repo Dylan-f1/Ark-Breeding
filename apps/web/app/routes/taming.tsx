@@ -19,6 +19,7 @@ import { foodRows } from "~/components/taming/food-results";
 import { FoodPanel, KoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
 import { MAX_LEVEL, TamingRail } from "~/components/taming/rail";
 import { fetchCurrentTribe } from "~/lib/api";
+import { publicMeta } from "~/lib/meta";
 import { SITE_URL } from "~/lib/site";
 import type { Route } from "./+types/taming";
 
@@ -26,11 +27,22 @@ const DESCRIPTION =
   "Calculateur d'apprivoisement pour ARK Survival Ascended : nourriture, durée, narcotiques, efficacité et mise KO d'une créature selon son niveau et les taux de ton serveur.";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "Calculateur d'apprivoisement ARK Survival Ascended — Ark-breeding" },
-    { name: "description", content: DESCRIPTION },
-    { tagName: "link", rel: "canonical", href: `${SITE_URL}/apprivoiser` },
-  ];
+  return publicMeta({
+    title: "Calculateur d'apprivoisement ARK Survival Ascended — Ark-breeding",
+    description: DESCRIPTION,
+    path: "/apprivoiser",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "Calculateur d'apprivoisement ARK Survival Ascended",
+      url: `${SITE_URL}/apprivoiser`,
+      description: DESCRIPTION,
+      applicationCategory: "GameApplication",
+      operatingSystem: "Tous (navigateur web)",
+      inLanguage: "fr",
+      isAccessibleForFree: true,
+    },
+  });
 }
 
 
