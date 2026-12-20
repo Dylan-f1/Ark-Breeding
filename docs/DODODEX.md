@@ -78,8 +78,8 @@ usure du torpeur exponentielle `ps0 + (niveau-1)^0,8004 / (22,3967 / ps0)`, effi
   Solwyn, Drakelings ×4, Dreadmare, Pyromane, Umbra, Lumina, Gargantar), 2 marquées « ne s'apprivoise pas »
   (Kirayli et Pulmonoscorpius Monarch, à retirer du catalogue si Dylan le décide), 2 à méthode spéciale sans étapes
   (Astral Mammoth et Astral Rock Drake, en attente de D-39), 42 sans données ; plus 8 créatures de
-  Dragontopia avec étapes seulement. Les étapes des pages récentes ou contradictoires portent
-  « à confirmer en jeu » (les 11 de Dragontopia).
+  Dragontopia avec étapes seulement. Les étapes des 11 créatures de Dragontopia ont été confirmées
+  en jeu par Dylan (D-46, 20/12/2026) : plus de mention « à confirmer en jeu ».
 - **Pas fait** : Reaper et Bloodstalker (cités en exemple) ne sont pas dans le catalogue. ASB les a,
   mais sous des étiquettes que `catalog.ts` écarte (« Bog » pour le Bloodstalker de Genesis,
   « Male, Tamed » pour le Reaper King) : les ajouter change la bibliothèque, c'est à décider avec

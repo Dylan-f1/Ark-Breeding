@@ -26,11 +26,15 @@ interface Action {
   info?: string;
 }
 
-export function SpeciesActions(props: { speciesId: string; label: string; breeds: boolean; player: SpeciesPlayer | null }) {
-  const { speciesId, label, breeds, player } = props;
+/**
+ * `tamingOnly`: a creature with no stat or breeding data yet (D-46) offers the taming page and nothing
+ * else, with no sentence about signing in: nothing a player account would add.
+ */
+export function SpeciesActions(props: { speciesId: string; label: string; breeds: boolean; player: SpeciesPlayer | null; tamingOnly?: boolean }) {
+  const { speciesId, label, breeds, player, tamingOnly = false } = props;
   const links = speciesLinks(speciesId);
   const actions: Action[] = [{ label: `Apprivoiser un ${label}`, to: links.taming }];
-  if (player) {
+  if (player && !tamingOnly) {
     const count = player.line.length;
     actions.push({ label: `Mes ${label}`, to: links.library, info: plural(count, "dino") });
     if (breeds) {
@@ -63,7 +67,7 @@ export function SpeciesActions(props: { speciesId: string; label: string; breeds
           </li>
         ))}
       </ul>
-      {!player && (
+      {!player && !tamingOnly && (
         <p className="text-sm text-muted-foreground">
           <Link to="/connexion" className="inline-flex min-h-10 items-center text-foreground underline underline-offset-2">
             Connecte-toi avec Discord

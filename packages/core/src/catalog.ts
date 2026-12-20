@@ -78,3 +78,55 @@ export function buildCatalog(all: readonly RawSpecies[]): CatalogEntry[] {
     .map(([label, raw]) => ({ id: speciesIdFromBlueprint(raw.blueprintPath), label, slug: speciesSlug(label), raw }))
     .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
+
+/** What `buildPublicCatalog` needs of a taming method: see `TamingMethod` (taming.ts). */
+export interface PublicSpeciesSource {
+  id: string;
+  /** English name, as in the game. */
+  name: string;
+  notInAsb?: { dlc: string; released: string };
+}
+
+/**
+ * A species of the public pages (EF-18). `data` is the catalog entry; it is null for a creature out
+ * in the game that ASB has no values for yet (D-46): the page then has a name, its taming link and
+ * no stat, no breeding time.
+ */
+export interface PublicSpeciesEntry {
+  id: string;
+  label: string;
+  slug: string;
+  /** Name in the game, which keys the drawing. */
+  name: string;
+  data: CatalogEntry | null;
+  /** Set exactly when `data` is null: the DLC the creature comes with and its release day. */
+  pending: { dlc: string; released: string } | null;
+}
+
+/**
+ * The species of the public pages: the catalog plus the creatures of `methods` that ASB does not
+ * have yet (D-46), one list sorted by name. A creature ASB publishes later (same id, or same name)
+ * is a catalog entry like any other: it is never listed twice. Only the public pages use this list;
+ * the library, the extractor, the timers and the breeding plan keep `buildCatalog`.
+ */
+export function buildPublicCatalog(all: readonly RawSpecies[], methods: readonly PublicSpeciesSource[]): PublicSpeciesEntry[] {
+  const catalog = buildCatalog(all);
+  const known = new Set(catalog.flatMap((e) => [e.id, e.slug]));
+  const entries: PublicSpeciesEntry[] = catalog.map((e) => ({
+    id: e.id,
+    label: e.label,
+    slug: e.slug,
+    name: e.raw.name,
+    data: e,
+    pending: null,
+  }));
+  for (const m of methods) {
+    if (!m.notInAsb) continue;
+    const slug = speciesSlug(m.name);
+    if (known.has(m.id) || known.has(slug)) continue;
+    known.add(m.id);
+    known.add(slug);
+    entries.push({ id: m.id, label: m.name, slug, name: m.name, data: null, pending: m.notInAsb });
+  }
+  return entries.sort((a, b) => a.label.localeCompare(b.label, "fr"));
+}

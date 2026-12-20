@@ -1,13 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
-import { buildCatalog } from "@ark-breeding/core";
+import { buildCatalog, buildPublicCatalog } from "@ark-breeding/core";
 import { ASA_SPECIES } from "@ark-breeding/core/species-data";
+import { TAMING_METHODS } from "@ark-breeding/core/taming-methods";
 import { beforeAll, describe, expect, it } from "vitest";
 import { PRIVATE_PATHS, buildRobots, buildSitemap, prerenderPaths, sitemapPaths } from "./seo.ts";
 import { DEFAULT_SITE_URL, normalizeSiteUrl } from "./site-url.ts";
 
 const SITE = "https://exemple.test";
 // same list as react-router.config.ts
-const prerendered = prerenderPaths(buildCatalog(ASA_SPECIES).map((e) => e.slug));
+const prerendered = prerenderPaths(buildPublicCatalog(ASA_SPECIES, TAMING_METHODS).map((e) => e.slug));
 
 describe("sitemap.xml (ENF-05)", () => {
   const xml = buildSitemap(SITE, sitemapPaths(prerendered));
@@ -25,6 +26,14 @@ describe("sitemap.xml (ENF-05)", () => {
     expect(species.length).toBeGreaterThan(100);
     for (const e of species) expect(locs).toContain(`${SITE}/especes/${e.slug}`);
     expect(new Set(locs).size).toBe(locs.length);
+  });
+
+  it("contient aussi une adresse par créature de Dragontopia sans données (D-46)", () => {
+    const slugs = ["khoron", "nanuqo", "pyraxus", "qilin", "silvanor", "vitryon", "xeranox", "zuffin"];
+    for (const slug of slugs) expect(locs).toContain(`${SITE}/especes/${slug}`);
+    // and none of them is in the catalog of the library
+    const catalog = new Set(buildCatalog(ASA_SPECIES).map((e) => e.slug));
+    for (const slug of slugs) expect(catalog.has(slug)).toBe(false);
   });
 
   it("ne liste aucune page privée", () => {
@@ -93,6 +102,16 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
   it("les titres sont uniques d'une page à l'autre", () => {
     const titles = prerendered.map((path) => tag(page(path), /<title>([^<]+)<\/title>/));
     expect(new Set(titles).size).toBe(titles.length);
+  });
+
+  it("la fiche d'une créature sans données annonce « pas encore publiés » et ne promet aucune stat (D-46)", () => {
+    const html = page("/especes/khoron");
+    expect(html).toContain("pas encore publiés");
+    expect(html).toContain("Dragontopia");
+    expect(html).toContain('/apprivoiser?espece=');
+    expect(html).not.toContain("Stats de base et gain par niveau");
+    expect(html).not.toContain("Plan d&#x27;élevage");
+    expect(tag(html, /<title>([^<]+)<\/title>/)).not.toMatch(/stats, incubation/);
   });
 
   it("une fiche espèce porte son fil d'Ariane en données structurées", () => {
