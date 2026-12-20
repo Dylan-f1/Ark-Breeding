@@ -35,7 +35,7 @@ export async function downloadLibrary({ tribe, creatures }: Pick<LibraryResponse
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `ark-breeding-${slug(tribe.name) || "bibliotheque"}-${data.exportedAt.slice(0, 10)}.json`;
+  link.download = `way-of-ark-${slug(tribe.name) || "bibliotheque"}-${data.exportedAt.slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(url);
   return creatures.length;

@@ -50,7 +50,7 @@ export const limitBody: MiddlewareHandler<AppEnv> = bodyLimit({
 /**
  * Headers of the API responses: the static pages get theirs from apps/web/public/_headers, which
  * does not cover /api/* (the Worker answers first). HSTS without includeSubDomains: it must not
- * bind the other subdomains of a future custom domain.
+ * bind the other subdomains of wayofark.com (D-45). No host is written here.
  */
 export const apiSecureHeaders: MiddlewareHandler<AppEnv> = secureHeaders({
   contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },

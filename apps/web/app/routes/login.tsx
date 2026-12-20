@@ -3,10 +3,11 @@ import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { DISCORD_LOGIN_URL, fetchCurrentUser } from "~/lib/api";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/login";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Connexion — Ark-breeding");
+  return privateMeta(`Connexion — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

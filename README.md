@@ -1,8 +1,10 @@
-# Ark-Breeding
+# Way of Ark
 
 Outil web d'élevage pour **ARK: Survival Ascended** : extracteur de stats, bibliothèque
 partagée par tribu, plan d'élevage, généalogie et suivi des mutations. Utilisable sur mobile
-comme sur PC. Nom provisoire.
+comme sur PC. Le site s'appelle « Way of Ark » (D-45, domaines wayofark.fr et wayofark.com) ;
+le dépôt, les paquets npm (`@ark-breeding/*`), le Worker et la base D1 gardent le nom
+technique `ark-breeding`.
 
 > Site de fans non officiel, sans lien avec Studio Wildcard. Données d'espèces issues
 > d'[ARK Smart Breeding](https://github.com/cadon/ARKStatsExtractor) (licence MIT).
@@ -87,10 +89,15 @@ Puis, dans l'application Discord (**OAuth2 > Redirects**), ajouter
 `https://<adresse du site>/api/auth/discord/callback`. En production l'adresse de retour se déduit
 du site : `DISCORD_REDIRECT_URI` ne sert qu'en local, derrière Vite.
 
-Nom de domaine : l'ajouter dans le tableau de bord Cloudflare (**Workers > ark-breeding >
-Domains**), puis ajouter la redirection Discord correspondante.
-Enfin, dans GitHub (**Settings > Secrets and variables > Actions > Variables**), créer la variable
-`SITE_URL` (par exemple `https://ark-breeding.fr`) : liens canoniques et sitemap des pages espèces.
+Noms de domaine (D-45) : `wayofark.com`, `www.wayofark.com`, `wayofark.fr` et `www.wayofark.fr`
+sont déclarés dans `apps/api/wrangler.jsonc` (`routes`, domaines personnalisés) : `npm run deploy`
+les attache au Worker et crée leurs enregistrements DNS. L'adresse principale est
+**https://wayofark.com** ; le Worker redirige les trois autres et l'adresse `workers.dev` vers elle
+(301, 308 hors GET et HEAD, chemin et query gardés, `apps/api/src/canonical-host.ts`). La redirection
+Discord à déclarer est donc `https://wayofark.com/api/auth/discord/callback`.
+L'adresse publique (liens canoniques, sitemap, robots.txt) vient de `apps/web/app/lib/site-url.ts`.
+La variable GitHub `SITE_URL` (**Settings > Secrets and variables > Actions > Variables**) la
+remplace si elle existe : la laisser vide ou à `https://wayofark.com`.
 
 ### Déploiement automatique
 
@@ -99,7 +106,8 @@ tests, migrations D1 puis `npm run deploy`. Il peut aussi être lancé à la mai
 **Actions** de GitHub. À configurer une fois :
 
 1. Cloudflare, **My Profile > API Tokens > Create Token** : modèle « Edit Cloudflare Workers »,
-   puis ajouter la permission **Account > D1 > Edit**.
+   puis ajouter la permission **Account > D1 > Edit**, et pour les domaines (D-45) **Zone > Workers
+   Routes > Edit** et **Zone > DNS > Edit** sur les zones `wayofark.com` et `wayofark.fr`.
 2. GitHub, **Settings > Secrets and variables > Actions > New repository secret** :
    `CLOUDFLARE_API_TOKEN` (le jeton) et `CLOUDFLARE_ACCOUNT_ID` (l'identifiant du compte, affiché
    par `npx wrangler whoami` ou dans la colonne de droite du tableau de bord Cloudflare).

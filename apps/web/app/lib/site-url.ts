@@ -3,10 +3,11 @@
  * sitemap, robots.txt). Plain TypeScript with no `import.meta`, so that react-router.config.ts
  * (Node, at build time) and the app (Vite) read the same value.
  *
- * The domain is changing to https://wayofark.com: when it goes live, change DEFAULT_SITE_URL here
- * (or set VITE_SITE_URL / the SITE_URL variable of the deployment), nowhere else.
+ * D-45: the main address is https://wayofark.com; the Worker redirects www, wayofark.fr and the
+ * workers.dev address to it (apps/api/src/canonical-host.ts). VITE_SITE_URL (the SITE_URL variable of
+ * the deployment) overrides it: leave that variable empty or set to the same address.
  */
-export const DEFAULT_SITE_URL = "https://ark-breeding.df-dev.workers.dev";
+export const DEFAULT_SITE_URL = "https://wayofark.com";
 
 /** The configured address without a trailing slash; the default one when nothing is configured. */
 export function normalizeSiteUrl(configured?: string | null): string {

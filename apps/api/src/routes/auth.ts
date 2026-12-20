@@ -178,7 +178,7 @@ export const auth = new Hono<AppEnv>()
     const day = data.exporteLe.slice(0, 10);
     return c.body(JSON.stringify(data, null, 2), 200, {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="ark-breeding-${day}.json"`,
+      "Content-Disposition": `attachment; filename="way-of-ark-${day}.json"`,
       "Cache-Control": "no-store",
     });
   })

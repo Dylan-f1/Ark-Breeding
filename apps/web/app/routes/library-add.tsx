@@ -30,10 +30,11 @@ import { linkParentsInLibrary, mutationSummary } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/library-add";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Ajouter une créature — Ark-breeding");
+  return privateMeta(`Ajouter une créature — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

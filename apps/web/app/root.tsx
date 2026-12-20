@@ -14,6 +14,7 @@ import { LoadingPanels, Panel } from "~/components/layout/page";
 import { RouteAnnouncer } from "~/components/layout/route-announcer";
 import { Button } from "~/components/ui/button";
 import { Toaster } from "~/components/ui/sonner";
+import { SITE_NAME } from "~/lib/site";
 import "./app.css";
 
 // The text font is found in the stylesheet only once it is read: asking for it at the top of the
@@ -27,7 +28,7 @@ export function links(): Route.LinkDescriptors {
 // starts (home page, legal notice) and unknown addresses. Every page overrides them.
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Ark-breeding — élevage et apprivoisement pour ARK Survival Ascended" },
+    { title: `${SITE_NAME} — élevage et apprivoisement pour ARK Survival Ascended` },
     {
       name: "description",
       content: "Extracteur de stats, bibliothèque partagée par tribu, plan d'élevage et calculateur d'apprivoisement pour ARK Survival Ascended.",

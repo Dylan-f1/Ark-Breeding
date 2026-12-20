@@ -23,10 +23,11 @@ import { ApiError, createTimer, deleteTimer, fetchTimers, fetchTribes } from "~/
 import { useSpeciesData, type SpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/timers";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Minuteurs d'élevage — Ark-breeding");
+  return privateMeta(`Minuteurs d'élevage — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {
@@ -94,7 +95,7 @@ export default function Timers({ loaderData }: Route.ComponentProps) {
     const seen = announced.current!;
     const notify = (message: string) => {
       toast.success(message, { duration: 30_000 });
-      if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("Ark-breeding", { body: message });
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification(SITE_NAME, { body: message });
     };
     for (const t of timers) {
       const label = t.name || speciesData?.byId(t.speciesId)?.label || "Minuteur";

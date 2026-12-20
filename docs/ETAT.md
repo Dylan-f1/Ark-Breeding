@@ -1,9 +1,43 @@
 # État du projet
 
-Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 20/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
+
+- **Domaines wayofark.com et wayofark.fr (D-45), branche `chore/D-45-domaines`, 20/12/2026, pas encore
+  commité ni déployé.** Les deux zones sont sur le compte Cloudflare du Worker, sans DNS.
+  - Fait : `wrangler.jsonc` déclare 4 domaines personnalisés (wayofark.com en premier, www, .fr, www.fr),
+    `workers_dev` reste actif. Le Worker redirige d'abord vers https://wayofark.com : www, .fr, www.fr et
+    `*.workers.dev`, 301 pour GET et HEAD, 308 sinon, chemin et query gardés (`apps/api/src/canonical-host.ts`,
+    avant l'API et les pages). localhost, 127.0.0.1, [::1] et tout hôte inconnu ne sont pas redirigés.
+    `DEFAULT_SITE_URL` = https://wayofark.com (canoniques, og:url, sitemap, robots.txt).
+  - `run_worker_first` passe de `["/api/*"]` à `["/*", "!/assets/*", "!/fonts/*", "!/creatures/*"]` :
+    le Worker voit toutes les pages, donc il peut les rediriger, et `env.ASSETS.fetch` les sert ensuite
+    (vérifié en local : `_headers` appliqué, repli SPA, `/especes/rex/` → `/especes/rex`). Les fichiers
+    statiques restent servis sans le Worker : gratuits, hors quota. **Coût (ENF-06)** : chaque page vue
+    compte maintenant comme une requête Worker (quota gratuit de 100 000 par jour, alerte à 80 %) ; au-delà,
+    Cloudflare répond 429 au lieu de servir la page. Option moins chère si le quota devient un sujet :
+    des Redirect Rules sur les zones pour www et .fr, mais elles ne couvrent pas workers.dev.
+  - `wrangler dev` réécrit l'hôte des requêtes locales avec celui de la **première** route : wayofark.com
+    doit rester en tête de `routes`, sinon tout le local (et les e2e de la CI) serait redirigé.
+  - Connexion Discord : l'adresse de retour se déduit de la requête (`routes/auth.ts`). Après la redirection
+    elle vaut https://wayofark.com/api/auth/discord/callback, rien à changer dans le code.
+  - **À faire par Dylan avant la fusion dans `main`** : 1) portail Discord, OAuth2 > Redirects, ajouter
+    `https://wayofark.com/api/auth/discord/callback` (garder l'ancienne le temps de la bascule) ; 2) jeton
+    Cloudflare de la CI (`CLOUDFLARE_API_TOKEN`) : autorisations « Zone : Workers Routes : Modifier » et
+    « Zone : DNS : Modifier » sur les deux zones, sinon `wrangler deploy` échoue sur les domaines ;
+    3) variable GitHub `SITE_URL` : la supprimer ou la mettre à `https://wayofark.com` (elle remplace
+    l'adresse du code dans le build) ; 4) vérifier que les deux zones sont « Active » dans Cloudflare
+    (serveurs de noms du .fr changés chez le registrar) : sur une zone en attente, l'ajout du domaine
+    échoue et le déploiement s'arrête après les migrations D1 ; 5) après le déploiement, Search Console :
+    ajouter wayofark.com et soumettre le sitemap.
+  - Effet pour les joueurs : une seule déconnexion (le cookie de session appartient à l'hôte workers.dev),
+    et ce que le navigateur garde (`localStorage`) reste sur l'ancienne adresse. Tribus et créatures (D1)
+    ne bougent pas.
+  - Écart avec la demande : `/assets/*`, `/fonts/*` et `/creatures/*` ne sont pas redirigés sur les anciens
+    hôtes (ils répondent 200), pour garder les fichiers hors quota. Passer `run_worker_first` à `true` les
+    redirige aussi, au prix d'une requête Worker par fichier : choix de Dylan.
 
 - **Livré le 15/12/2026 (PR #61, `dev` → `main`)** : déclinaison du design D-35 à toutes les pages (#58),
   export JSON EF-21 (#59), créatures astrales retirées D-39 / CDC v1.25 (#60), étapes d'apprivoisement
@@ -20,10 +54,8 @@ Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (
     plus bas à pleine affinité de l'espèce (Rex : exceptionnelles, Raptor : simples), sans « à confirmer ».
     Branche `feature/EF-29-croquettes` créée, rien de codé : l'ouvrier `claude -p` a été bloqué par le mode
     auto, en attente de l'accord de Dylan ; PR du CDC (D-44, modifie D-41) à faire ;
-  - nom de domaine : **wayark.fr** libre au 17/12/2026 (wayark.com pris). Cloudflare ne vend pas le .fr :
-    achat par Dylan chez un registrar (OVHcloud, Gandi), puis DNS sur Cloudflare et domaine attaché au Worker ;
-  - nom du site : Dylan pense à « Way of Ark » / « Wayark » (comme ses serveurs Way of Survivors). Changer
-    le nom passe par le CDC (D-09, annexe B) ;
+  - nom de domaine et nom du site : tranchés par D-45 (« Way of Ark », wayofark.com et wayofark.fr), voir
+    le point du 20/12/2026 plus haut ;
   - audits ENF-01 / RSE-01 / RSE-02 : quota du jour de PageSpeed Insights épuisé le 17/12/2026 ; Lighthouse
     en local (`npx lighthouse`) attend l'accord de Dylan.
 - **En cours (14/12/2026)** : étapes d'apprivoisement et créatures de Dragontopia sur `/apprivoiser`
@@ -123,7 +155,7 @@ Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
 - **EF-21 export JSON** (PR #59, en production par #61) : bouton « Exporter mes données (JSON) »
-  dans la page Compte, route `GET /api/auth/account/export` (fichier `ark-breeding-AAAA-MM-JJ.json`, format
+  dans la page Compte, route `GET /api/auth/account/export` (fichier `way-of-ark-AAAA-MM-JJ.json`, format
   `ark-breeding-export` version 1 : compte, et pour chaque tribu dont le joueur est membre ses membres (pseudo seulement),
   ses réglages serveur, toutes ses créatures et ses minuteurs ; ni session ni lien d'invitation). Une requête par tribu et
   par table (limite D1 de 100 paramètres). La page Compte prend toute la largeur. Vérifié le 14/12/2026 : typecheck, 85 tests, build, e2e

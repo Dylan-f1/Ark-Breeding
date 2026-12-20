@@ -11,8 +11,20 @@
     // pre-rendered pages (EF-18) live in especes/<slug>/index.html: served at /especes/<slug>,
     // the address in the sitemap, without a redirect to a trailing slash
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/*"]
+    // D-45: the Worker runs first on the pages too, so that www, .fr and workers.dev redirect to
+    // wayofark.com (src/canonical-host.ts). Not on the static files: served free, without using the
+    // daily quota of Worker requests (ENF-06); nothing links to them from another host.
+    "run_worker_first": ["/*","!/assets/*", "!/fonts/*", "!/creatures/*"]
   },
+  // D-45: the domains of the site (zones on the same Cloudflare account). wayofark.com first: it is
+  // the main address. workers.dev stays on, to redirect the old address.
+  "routes": [
+    { "pattern": "wayofark.com", "custom_domain": true },
+    { "pattern": "www.wayofark.com", "custom_domain": true },
+    { "pattern": "wayofark.fr", "custom_domain": true },
+    { "pattern": "www.wayofark.fr", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "d1_databases": [
     {
       "binding": "DB",

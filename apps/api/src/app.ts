@@ -10,7 +10,7 @@ import { timers } from "./routes/timers";
 import { tribes } from "./routes/tribes";
 import { apiSecureHeaders, csrfProtection, limitBody, noStore } from "./security";
 
-// Only /api/* reaches this Worker (wrangler.jsonc `run_worker_first`); the rest is static assets.
+// Only /api/* reaches this app (index.ts sends the pages to the static build, after the D-45 redirect).
 // Kept apart from index.ts so the tests can call it without the Worker entry.
 export const app = new Hono<AppEnv>().basePath("/api");
 

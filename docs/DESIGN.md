@@ -15,6 +15,8 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
 - Boutons en contour : `default` = contour cyan, `outline` = contour discret.
 - Coquille commune `components/layout/app-shell.tsx` (pages connectées et publiques) : onglets
   latéraux à partir de 1024 px, icônes seules de 768 à 1023 px, barre d'onglets en bas en dessous.
+  Nom affiché (20/12/2026, D-45) : « Way of Ark », lu dans `SITE_NAME` (`lib/site.ts`) ; le sigle de
+  la barre en icônes seules passe de « AB » à « WA ».
   Les pages publiques (pré-générées) demandent au navigateur si le joueur est connecté, puis
   affichent les mêmes onglets et le même menu de compte (`components/layout/account-menu.tsx`).
 - Plusieurs serveurs (D-37) : le menu de compte affiche la tribu ouverte et son serveur (barre
