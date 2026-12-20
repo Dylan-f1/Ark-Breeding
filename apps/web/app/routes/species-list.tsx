@@ -1,4 +1,4 @@
-import { buildCatalog } from "@ark-breeding/core";
+import { buildPublicCatalog } from "@ark-breeding/core";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Input } from "~/components/ui/input";
@@ -21,10 +21,16 @@ export function meta({}: Route.MetaArgs) {
   });
 }
 
-// EF-18: built once, at compile time (pre-rendered page, ENF-05)
+// EF-18: built once, at compile time (pre-rendered page, ENF-05). D-46: with the creatures ASB has
+// no values for yet, marked as such.
 export async function loader() {
-  const { ASA_SPECIES } = await import("@ark-breeding/core/species-data");
-  return { species: buildCatalog(ASA_SPECIES).map(({ label, slug, raw }) => ({ label, slug, name: raw.name })) };
+  const [{ ASA_SPECIES }, { TAMING_METHODS }] = await Promise.all([
+    import("@ark-breeding/core/species-data"),
+    import("@ark-breeding/core/taming-methods"),
+  ]);
+  return {
+    species: buildPublicCatalog(ASA_SPECIES, TAMING_METHODS).map(({ label, slug, name, pending }) => ({ label, slug, name, soon: pending?.dlc ?? null })),
+  };
 }
 
 export default function SpeciesList({ loaderData }: Route.ComponentProps) {
@@ -57,6 +63,8 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
             >
               <LazyCreature name={s.name} />
               <span className="block break-words">{s.label}</span>
+              {/* D-46: no stat or breeding time yet */}
+              {s.soon && <span className="block text-xs text-muted-foreground">{s.soon} · à venir</span>}
             </Link>
           </li>
         ))}

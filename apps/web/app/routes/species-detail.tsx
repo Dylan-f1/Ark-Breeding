@@ -1,8 +1,8 @@
-import { buildCatalog } from "@ark-breeding/core";
+import { buildPublicCatalog } from "@ark-breeding/core";
 import { PageTitle } from "~/components/layout/page";
 import { SpeciesActions } from "~/components/species/actions";
 import { MySpeciesLine } from "~/components/species/my-line";
-import { BaseStats, BreedingPanel, SpeciesFigure, SpeciesNeighbours } from "~/components/species/sections";
+import { BaseStats, BreedingPanel, PendingFigure, PendingNotice, SpeciesFigure, SpeciesNeighbours } from "~/components/species/sections";
 import { useSpeciesPlayer } from "~/components/species/use-species-player";
 import { publicMeta } from "~/lib/meta";
 import { SITE_URL } from "~/lib/site";
@@ -11,34 +11,52 @@ import type { Route } from "./+types/species-detail";
 
 // EF-18: built at compile time for every species (pre-rendered page, ENF-05). The page is the
 // visitor's; a signed-in player's creatures and server settings come in the browser (choice 8 B).
+// D-46: the creatures ASB has no values for yet have a page too, with no stat (`kind: "pending"`).
 export async function loader({ params }: Route.LoaderArgs) {
-  const { ASA_SPECIES } = await import("@ark-breeding/core/species-data");
-  const catalog = buildCatalog(ASA_SPECIES);
+  const [{ ASA_SPECIES }, { TAMING_METHODS }] = await Promise.all([
+    import("@ark-breeding/core/species-data"),
+    import("@ark-breeding/core/taming-methods"),
+  ]);
+  const catalog = buildPublicCatalog(ASA_SPECIES, TAMING_METHODS);
   const i = catalog.findIndex((e) => e.slug === params.slug);
   if (i < 0) throw new Response("Espèce inconnue", { status: 404 });
   // neighbours: links between the pages, for the crawlers, with their drawing (choice 7 B)
   const near = (j: number) => {
     const e = catalog[j];
-    return e ? { label: e.label, slug: e.slug, name: e.raw.name } : null;
+    return e ? { label: e.label, slug: e.slug, name: e.name } : null;
   };
   const entry = catalog[i]!;
+  const around = { previous: near(i - 1), next: near(i + 1) };
+  if (!entry.data) {
+    const { id, label, name, slug, pending } = entry;
+    return { kind: "pending" as const, species: { id, label, name, slug, dlc: pending!.dlc, released: pending!.released }, ...around };
+  }
   return {
-    species: speciesPageData(entry),
+    kind: "full" as const,
+    species: speciesPageData(entry.data),
     // only the breeding values, so the browser applies the tribe's multipliers without the species file
-    breedingValues: { breeding: entry.raw.breeding },
-    previous: near(i - 1),
-    next: near(i + 1),
+    breedingValues: { breeding: entry.data.raw.breeding },
+    ...around,
   };
 }
 
 export function meta({ data }: Route.MetaArgs) {
   if (!data) return [{ title: "Espèce introuvable — Ark-breeding" }];
-  const { label, slug, breeding } = data.species;
-  const times = breeding
-    ? ` ${breeding.birth.kind === "egg" ? "Incubation" : "Gestation"} : ${formatDuration(breeding.birth.seconds)}, maturation : ${formatDuration(breeding.maturation)}.`
-    : "";
-  const title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — Ark-breeding`;
-  const description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec Ark-breeding.`;
+  const { label, slug } = data.species;
+  let title: string;
+  let description: string;
+  if (data.kind === "pending") {
+    // D-46: no stat to promise; what the page does hold is the taming link and the DLC
+    title = `${label} (${data.species.dlc}) : apprivoisement dans ARK Survival Ascended — Ark-breeding`;
+    description = `Le ${label}, créature de l'extension ${data.species.dlc} d'ARK Survival Ascended : étapes pour l'apprivoiser. Stats et élevage pas encore publiés.`;
+  } else {
+    const { breeding } = data.species;
+    const times = breeding
+      ? ` ${breeding.birth.kind === "egg" ? "Incubation" : "Gestation"} : ${formatDuration(breeding.birth.seconds)}, maturation : ${formatDuration(breeding.maturation)}.`
+      : "";
+    title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — Ark-breeding`;
+    description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec Ark-breeding.`;
+  }
   return publicMeta({
     title,
     description,
@@ -58,7 +76,36 @@ export function meta({ data }: Route.MetaArgs) {
 }
 
 export default function SpeciesDetail({ loaderData }: Route.ComponentProps) {
-  const { species, breedingValues, previous, next } = loaderData;
+  // two components: the player's hook runs only for a species that has data
+  return loaderData.kind === "pending" ? <PendingSpecies data={loaderData} /> : <FullSpecies data={loaderData} />;
+}
+
+// D-46: out in the game, not yet in the data: name, DLC, taming link, a notice in place of the
+// breeding and stat panels. Nothing of the player's applies (no library, plan, timers, adding).
+function PendingSpecies({ data }: { data: Extract<Route.ComponentProps["loaderData"], { kind: "pending" }> }) {
+  const { species, previous, next } = data;
+  return (
+    <article className="space-y-6">
+      <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
+        <PendingFigure />
+        <div className="min-w-0 space-y-5">
+          <div>
+            <PageTitle>{species.label}</PageTitle>
+            <p className="mt-1.5 text-muted-foreground [overflow-wrap:anywhere]">
+              Extension {species.dlc} (sortie le {species.released.split("-").reverse().join("/")})
+            </p>
+          </div>
+          <SpeciesActions speciesId={species.id} label={species.label} breeds={false} player={null} tamingOnly />
+        </div>
+      </div>
+      <PendingNotice label={species.label} />
+      <SpeciesNeighbours previous={previous} next={next} />
+    </article>
+  );
+}
+
+function FullSpecies({ data }: { data: Extract<Route.ComponentProps["loaderData"], { kind: "full" }> }) {
+  const { species, breedingValues, previous, next } = data;
   const player = useSpeciesPlayer(species.id);
   return (
     <article className="space-y-6">

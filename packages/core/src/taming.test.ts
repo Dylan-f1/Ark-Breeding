@@ -332,7 +332,7 @@ describe("hand-written taming steps (D-42)", () => {
     for (const m of TAMING_METHODS) {
       if (m.notInAsb) {
         expect(asbIds.has(m.id), `${m.name} is in ASB now: move it to the catalog`).toBe(false);
-        expect(m.toConfirm, m.name).toBe(true);
+        expect(m.toConfirm, m.name).toBe(false);
       } else expect(catalogIds.has(m.id), m.name).toBe(true);
     }
   });

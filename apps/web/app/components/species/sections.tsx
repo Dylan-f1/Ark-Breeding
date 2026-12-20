@@ -1,4 +1,5 @@
 import { OFFICIAL_SERVER_MULTIPLIERS, breedingTimes, type RawSpecies } from "@ark-breeding/core";
+import { PawPrint } from "lucide-react";
 import { Link } from "react-router";
 import { Panel } from "~/components/layout/page";
 import { TamingCreature } from "~/components/taming/creature";
@@ -30,6 +31,37 @@ export function SpeciesFigure({ species }: { species: SpeciesPageData }) {
         )}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * D-46: a creature out in the game with no stat or breeding value on the site yet. No picture exists
+ * for it, so the figure is the neutral paw of the lists (the drawing manifest has no such name); the
+ * notice takes the place of the Breeding panel and of the base stats, with no value made up.
+ */
+export function PendingFigure() {
+  return (
+    <figure className="min-w-0 space-y-2">
+      {/* the same grey paw as the tiles of the list, drawn in the pre-rendered page itself */}
+      <div
+        aria-hidden="true"
+        className="mx-auto grid aspect-square w-full max-w-lg place-items-center bg-muted text-muted-foreground [clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]"
+      >
+        <PawPrint className="size-1/3" />
+      </div>
+      <figcaption className="text-sm text-muted-foreground">Pas encore de dessin pour cette créature.</figcaption>
+    </figure>
+  );
+}
+
+export function PendingNotice({ label }: { label: string }) {
+  return (
+    <Panel title="Stats et élevage pas encore publiés">
+      <p className="max-w-prose text-sm">
+        Les stats de base et les temps d'élevage du {label} ne sont pas encore disponibles sur le site. Ils arriveront avec une
+        prochaine mise à jour des données ; les étapes pour l'apprivoiser sont déjà sur la page Apprivoiser.
+      </p>
+    </Panel>
   );
 }
 

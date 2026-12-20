@@ -182,6 +182,32 @@ téléphone où le dessin est petit ou au-dessus : non vérifié dans un navigat
 Adaptation : à partir de 1024 px, Élevage et Stats de base sont côte à côte pour occuper la largeur
 (règle « pleine largeur ») ; empilés en dessous.
 
+### Fiche d'une créature sans données (20/12/2026, D-46)
+
+Les 8 créatures de Dragontopia absentes d'ASB (Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Vitryon,
+Xeranox, Zuffin) ont une fiche `/especes/<slug>`, pré-rendue et dans le sitemap, et une tuile dans la
+liste. Liste dédiée aux pages publiques : `buildPublicCatalog(ASA_SPECIES, TAMING_METHODS)`
+(`packages/core/src/catalog.ts`) = catalogue + méthodes `notInAsb`, champ `data: null` et `pending`
+(extension, date) pour celles-ci. La bibliothèque, l'extracteur, l'ajout à la main, les minuteurs et
+le plan gardent `buildCatalog`. Si ASB publie l'espèce (même identifiant ou même nom), elle redevient
+une fiche normale, sans doublon (testé) ; l'entrée `notInAsb` est alors à retirer de
+`taming-methods.ts` (le test de `taming.test.ts` le rappelle).
+
+- **Fiche** : à la place du dessin, la patte grise des tuiles (coins coupés, tirée dans le HTML
+  pré-rendu), légende « Pas encore de dessin pour cette créature » ; nom, ligne « Extension
+  Dragontopia (sortie le 10/12/2026) » ; une seule action,
+  « Apprivoiser un X » (`/apprivoiser?espece=<id>`), connecté ou non, sans phrase de connexion.
+  Panneau « Stats et élevage pas encore publiés » à la place d'Élevage et des stats de base : les
+  valeurs ne sont pas encore disponibles, elles arriveront avec une prochaine mise à jour des
+  données. Ni Mes dinos, ni plan, ni minuteurs, ni ajout, ni régions de couleur ; aucune valeur
+  inventée. Précédente / Toutes les espèces / Suivante comme les autres, dans l'ordre alphabétique.
+- **Liste** : tuile comme les autres, avec la ligne « Dragontopia · à venir » en petit sous le nom.
+- **SEO** : titre « X (Dragontopia) : apprivoisement dans ARK Survival Ascended », description qui
+  annonce « Stats et élevage pas encore publiés » ; fil d'Ariane comme les autres fiches.
+- Les étapes d'apprivoisement (CC BY-NC-SA) restent sur `/apprivoiser`, qui ne renvoie pas encore vers
+  ces fiches (son lien « fiche de l'espèce » parle d'incubation et de maturation).
+- Non vérifié dans un navigateur (seulement le HTML pré-rendu et les tests).
+
 ## Choix de Dylan (01/11/2026, D-35)
 
 Lien de la combinaison : `/refonte?d=c&carte=2&bouton=2&stat=1&repere=1&anim=1&densite=1&couleurs=3`
