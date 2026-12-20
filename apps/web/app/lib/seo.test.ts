@@ -29,11 +29,16 @@ describe("sitemap.xml (ENF-05)", () => {
   });
 
   it("contient aussi une adresse par créature de Dragontopia sans données (D-46)", () => {
-    const slugs = ["khoron", "nanuqo", "pyraxus", "qilin", "silvanor", "vitryon", "xeranox", "zuffin"];
+    const slugs = ["khoron", "nanuqo", "pyraxus", "qilin", "silvanor", "xeranox", "zuffin"];
     for (const slug of slugs) expect(locs).toContain(`${SITE}/especes/${slug}`);
     // and none of them is in the catalog of the library
     const catalog = new Set(buildCatalog(ASA_SPECIES).map((e) => e.slug));
     for (const slug of slugs) expect(catalog.has(slug)).toBe(false);
+  });
+
+  it("garde l'adresse du Vitryon, passé au catalogue avec nos valeurs (D-47), une seule fois", () => {
+    expect(locs.filter((l) => l === `${SITE}/especes/vitryon`)).toHaveLength(1);
+    expect(buildCatalog(ASA_SPECIES).some((e) => e.slug === "vitryon")).toBe(true);
   });
 
   it("ne liste aucune page privée", () => {

@@ -68,7 +68,9 @@ export interface CatalogEntry {
 export function buildCatalog(all: readonly RawSpecies[]): CatalogEntry[] {
   const byName = new Map<string, RawSpecies>();
   for (const raw of all) {
-    if (!isOwnSpecies(raw) || !raw.breeding || NOT_OWNABLE.has(speciesIdFromBlueprint(raw.blueprintPath))) continue;
+    // D-47: a species of ours breeds even when its breeding times are not measured yet
+    const breeds = !!raw.breeding || !!raw.breedingTimesUnknown;
+    if (!isOwnSpecies(raw) || !breeds || NOT_OWNABLE.has(speciesIdFromBlueprint(raw.blueprintPath))) continue;
     const label = speciesLabel(raw);
     const kept = byName.get(label);
     // the base blueprint has the shortest path (not _Juvenile, _Override…)
@@ -112,7 +114,10 @@ export interface PublicSpeciesEntry {
   data: CatalogEntry | null;
   /** Set exactly when `data` is null: the DLC the creature comes with and its release day. */
   pending: { dlc: string; released: string } | null;
-  /** Picture of a creature with no data (D-48); null for the others, or when it has none yet. */
+  /**
+   * Picture of a creature with no coloured render (D-48): those with no data, and those whose values
+   * are ours (D-47, Vitryon) and that keep their dossier drawing; null for the others.
+   */
   image: SpeciesPicture | null;
 }
 
@@ -125,6 +130,7 @@ export interface PublicSpeciesEntry {
 export function buildPublicCatalog(all: readonly RawSpecies[], methods: readonly PublicSpeciesSource[]): PublicSpeciesEntry[] {
   const catalog = buildCatalog(all);
   const known = new Set(catalog.flatMap((e) => [e.id, e.slug]));
+  const images = new Map(methods.flatMap((m) => (m.image ? [[m.id, m.image] as const] : [])));
   const entries: PublicSpeciesEntry[] = catalog.map((e) => ({
     id: e.id,
     label: e.label,
@@ -132,7 +138,7 @@ export function buildPublicCatalog(all: readonly RawSpecies[], methods: readonly
     name: e.raw.name,
     data: e,
     pending: null,
-    image: null,
+    image: images.get(e.id) ?? null,
   }));
   for (const m of methods) {
     if (!m.notInAsb) continue;

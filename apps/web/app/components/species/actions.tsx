@@ -30,15 +30,23 @@ interface Action {
  * `tamingOnly`: a creature with no stat or breeding data yet (D-46) offers the taming page and nothing
  * else, with no sentence about signing in: nothing a player account would add.
  */
-export function SpeciesActions(props: { speciesId: string; label: string; breeds: boolean; player: SpeciesPlayer | null; tamingOnly?: boolean }) {
-  const { speciesId, label, breeds, player, tamingOnly = false } = props;
+export function SpeciesActions(props: {
+  speciesId: string;
+  label: string;
+  breeds: boolean;
+  player: SpeciesPlayer | null;
+  tamingOnly?: boolean;
+  /** D-47: false for a species that breeds but whose breeding times are not measured yet (default: `breeds`). */
+  timers?: boolean;
+}) {
+  const { speciesId, label, breeds, player, tamingOnly = false, timers = breeds } = props;
   const links = speciesLinks(speciesId);
   const actions: Action[] = [{ label: `Apprivoiser un ${label}`, to: links.taming }];
   if (player && !tamingOnly) {
     const count = player.line.length;
     actions.push({ label: `Mes ${label}`, to: links.library, info: plural(count, "dino") });
-    if (breeds) {
-      actions.push({ label: "Plan d'élevage", to: links.lineage, info: count < 2 ? "2 dinos minimum" : undefined });
+    if (breeds) actions.push({ label: "Plan d'élevage", to: links.lineage, info: count < 2 ? "2 dinos minimum" : undefined });
+    if (breeds && timers) {
       actions.push({
         label: "Minuteurs",
         to: links.timers,

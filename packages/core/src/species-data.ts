@@ -5,10 +5,14 @@ import data from "../data/species-asa.json";
 import type { ArkColor } from "./colors";
 import { correctSpecies } from "./corrections";
 import { speciesIdFromBlueprint } from "./creature";
+import { withOwnSpecies } from "./own-species";
 import type { RawSpecies } from "./species";
 
-/** ASB's values with the game's later changes applied (corrections.ts, D-40). */
-export const ASA_SPECIES: readonly RawSpecies[] = (data.species as RawSpecies[]).map(correctSpecies);
+/**
+ * ASB's values with the game's later changes applied (corrections.ts, D-40), plus the species whose
+ * values we computed ourselves (own-species.ts, D-47), one entry per blueprint.
+ */
+export const ASA_SPECIES: readonly RawSpecies[] = withOwnSpecies((data.species as RawSpecies[]).map(correctSpecies));
 
 /** Colours with their ASA ids (base colours 1-100, dyes 128-254). */
 export const ASA_COLORS: readonly ArkColor[] = data.colors as ArkColor[];

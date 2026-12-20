@@ -195,6 +195,11 @@ le plan gardent `buildCatalog`. Si ASB publie l'espèce (même identifiant ou m�
 une fiche normale, sans doublon (testé) ; l'entrée `notInAsb` est alors à retirer de
 `taming-methods.ts` (le test de `taming.test.ts` le rappelle).
 
+Depuis le 20/12/2026 (D-47), le Vitryon a nos propres valeurs (`packages/core/src/own-species.ts`) et une
+fiche complète ; il n'en reste que 7 sans données. Une espèce sans temps d'élevage relevés
+(`breedingTimesUnknown`) a une fiche et entre dans le plan d'élevage, mais pas dans les minuteurs ; son
+panneau Élevage dit que les temps ne sont pas encore relevés en jeu.
+
 - **Fiche** : le dessin du dossier de la créature dans ARK (D-48, plus bas) ; à défaut, la patte
   grise des tuiles (coins coupés, tirée dans le HTML pré-rendu), légende « Pas encore de dessin pour
   cette créature » ; nom, ligne « Extension

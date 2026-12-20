@@ -5,6 +5,15 @@ Mis à jour le 20/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
+- **Vitryon, nos propres valeurs (D-47), branche `feature/ENF-08-vitryon`, 20/12/2026.** Calculées sur 3 exports
+  de Dylan (Way of Survivors, multiplicateurs officiels) et ses relevés aux jumelles Tek, fichiers dans
+  `packages/core/test-data/vitryon/`. F Vitryon 2 et M Vitryon 1 : niveaux exacts, solution unique. F Vitryon 1
+  (54 points en attaque) : niveaux exacts parmi les solutions proposées, pas par défaut (efficacité
+  d'apprivoisement absente de l'export, même cas que Lumina et Gargantar ; précision de D-47 dans le CDC).
+  Hypothèses à lever par des relevés : gain domestiqué hors attaque, base et gain sauvage de l'attaque
+  (repris de Lumina/Umbra), temps d'élevage (Vitryon hors minuteurs tant qu'ils manquent).
+  Il reste 7 créatures de Dragontopia à faire de la même façon.
+
 - **Domaines wayofark.com et wayofark.fr (D-45), branche `chore/D-45-domaines`, 20/12/2026, pas encore
   commité ni déployé.** Les deux zones sont sur le compte Cloudflare du Worker, sans DNS.
   - Fait : `wrangler.jsonc` déclare 4 domaines personnalisés (wayofark.com en premier, www, .fr, www.fr),

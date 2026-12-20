@@ -34,6 +34,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   return {
     kind: "full" as const,
     species: speciesPageData(entry.data),
+    // D-47, D-48: our own species with no coloured render keep their dossier picture
+    image: entry.image,
     // only the breeding values, so the browser applies the tribe's multipliers without the species file
     breedingValues: { breeding: entry.data.raw.breeding },
     ...around,
@@ -53,8 +55,13 @@ export function meta({ data }: Route.MetaArgs) {
     const { breeding } = data.species;
     const times = breeding
       ? ` ${breeding.birth.kind === "egg" ? "Incubation" : "Gestation"} : ${formatDuration(breeding.birth.seconds)}, maturation : ${formatDuration(breeding.maturation)}.`
-      : "";
-    title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — ${SITE_NAME}`;
+      : data.species.breedingTimesUnknown
+        ? " Temps d'élevage pas encore relevés."
+        : "";
+    // D-47: no incubation or maturation to promise when they are not measured yet
+    title = data.species.breedingTimesUnknown
+      ? `${label} : stats et élevage (ARK Survival Ascended) — ${SITE_NAME}`
+      : `${label} : stats, incubation et maturation (ARK Survival Ascended) — ${SITE_NAME}`;
     description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec ${SITE_NAME}.`;
   }
   return publicMeta({
@@ -105,14 +112,15 @@ function PendingSpecies({ data }: { data: Extract<Route.ComponentProps["loaderDa
 }
 
 function FullSpecies({ data }: { data: Extract<Route.ComponentProps["loaderData"], { kind: "full" }> }) {
-  const { species, breedingValues, previous, next } = data;
+  const { species, image, breedingValues, previous, next } = data;
   const player = useSpeciesPlayer(species.id);
+  const breeds = !!species.breeding || species.breedingTimesUnknown;
   return (
     <article className="space-y-6">
       {/* choice 1 A: the drawing on half the width, the name and the actions beside it; the
           drawing is square, so the player's blocks arriving in the browser stay within its height */}
       <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
-        <SpeciesFigure species={species} />
+        <SpeciesFigure species={species} image={image} />
         <div className="min-w-0 space-y-5">
           <div>
             <PageTitle>{species.label}</PageTitle>
@@ -123,13 +131,18 @@ function FullSpecies({ data }: { data: Extract<Route.ComponentProps["loaderData"
               {species.noGender && " · Sans sexe"}
             </p>
           </div>
-          <SpeciesActions speciesId={species.id} label={species.label} breeds={!!species.breeding} player={player} />
+          <SpeciesActions speciesId={species.id} label={species.label} breeds={breeds} timers={!!species.breeding} player={player} />
           {player && <MySpeciesLine speciesId={species.id} label={species.label} noGender={species.noGender} player={player} />}
         </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <BreedingPanel values={breedingValues} eggTemperature={species.breeding?.eggTemperature ?? null} player={player} />
+        <BreedingPanel
+          values={breedingValues}
+          eggTemperature={species.breeding?.eggTemperature ?? null}
+          player={player}
+          timesUnknown={species.breedingTimesUnknown}
+        />
         <BaseStats stats={species.stats} />
       </div>
 

@@ -126,9 +126,11 @@ export async function loader() {
     const support = tamingDisplay(data, method ?? undefined);
     return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null, method, slug: e.slug };
   });
-  // D-42: creatures out in the game that ASB does not have yet (Dragontopia): steps only
+  // D-42: creatures out in the game that ASB does not have yet (Dragontopia): steps only; never
+  // twice, once the catalog has them (our own values, D-47)
+  const listed = new Set(species.map((s) => s.id));
   for (const m of TAMING_METHODS)
-    if (m.notInAsb) species.push({ id: m.id, label: m.name, imageName: m.name, support: "steps", data: null, method: m, slug: null });
+    if (m.notInAsb && !listed.has(m.id)) species.push({ id: m.id, label: m.name, imageName: m.name, support: "steps", data: null, method: m, slug: null });
   return { species, foods: DEFAULT_FOODS as FoodTable };
 }
 

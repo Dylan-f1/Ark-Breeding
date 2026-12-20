@@ -4,15 +4,16 @@ import { buildCatalog, buildPublicCatalog, speciesSlug } from "./catalog";
 import { ASA_SPECIES } from "./species-data";
 import { TAMING_METHODS } from "./taming-methods";
 
-// D-46: the public pages list the creatures ASB does not have yet; nothing else does.
-const DRAGONTOPIA_NEW = ["Khoron", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Vitryon", "Xeranox", "Zuffin"];
+// D-46: the public pages list the creatures ASB does not have yet; nothing else does. The Vitryon
+// left this list for the catalog with our own values (D-47, own-species.test.ts).
+const DRAGONTOPIA_NEW = ["Khoron", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Xeranox", "Zuffin"];
 
 describe("buildPublicCatalog (D-46)", () => {
   const catalog = buildCatalog(ASA_SPECIES);
   const publicList = buildPublicCatalog(ASA_SPECIES, TAMING_METHODS);
   const pending = publicList.filter((e) => e.pending);
 
-  it("ajoute les 8 créatures de Dragontopia au catalogue, sans toucher à celui-ci", () => {
+  it("ajoute les 7 créatures de Dragontopia sans données au catalogue, sans toucher à celui-ci", () => {
     expect(pending.map((e) => e.label).sort()).toEqual(DRAGONTOPIA_NEW);
     expect(publicList).toHaveLength(catalog.length + DRAGONTOPIA_NEW.length);
     // the library keeps its own list: none of the 8 is in it
@@ -41,8 +42,10 @@ describe("buildPublicCatalog (D-46)", () => {
       expect(bytes.toString("ascii", 12, 16)).toBe("VP8 ");
       expect([bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff]).toEqual([e.image!.width, e.image!.height]);
     }
-    // the others keep their coloured render: no picture field
-    for (const e of publicList.filter((e) => !e.pending)) expect(e.image).toBeNull();
+    // the others keep their coloured render: no picture field, except our own species with no
+    // render, which keep their dossier picture (D-47: Vitryon)
+    const withPicture = publicList.filter((e) => !e.pending && e.image).map((e) => e.label);
+    expect(withPicture).toEqual(["Vitryon"]);
   });
 
   it("une créature sans image reste gérée : image nulle", () => {
