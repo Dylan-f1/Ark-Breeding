@@ -1,14 +1,16 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { buildCatalog } from "@ark-breeding/core";
+import { buildPublicCatalog } from "@ark-breeding/core";
 import { ASA_SPECIES } from "@ark-breeding/core/species-data";
+import { TAMING_METHODS } from "@ark-breeding/core/taming-methods";
 import type { Config } from "@react-router/dev/config";
 import { buildRobots, buildSitemap, prerenderPaths, sitemapPaths } from "./app/lib/seo.ts";
 import { normalizeSiteUrl } from "./app/lib/site-url.ts";
 
 const SITE_URL = normalizeSiteUrl(process.env.VITE_SITE_URL);
-// species pages (EF-18), taming calculator (D-41), legal notice: lib/seo.ts
-const publicPaths = prerenderPaths(buildCatalog(ASA_SPECIES).map((e) => e.slug));
+// species pages (EF-18, with the creatures ASB has no values for yet, D-46), taming calculator
+// (D-41), legal notice: lib/seo.ts
+const publicPaths = prerenderPaths(buildPublicCatalog(ASA_SPECIES, TAMING_METHODS).map((e) => e.slug));
 
 export default {
   // Static build served by the API Worker. The public species pages are pre-rendered (EF-18,

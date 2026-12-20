@@ -36,7 +36,8 @@ Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (
   étapes + 2 « ne s'apprivoise pas », 2 spéciales (Astral, D-39), 42 sans données, + 8 de Dragontopia hors catalogue. Rien
   d'ajouté pour la reproduction (le wiki n'a pas les temps des œufs de Dragontopia). Vu à 375 et
   1440 px (Khoron, Umbra, Rock Drake, Rex). Détails : `docs/DODODEX.md`.
-  **Reste** : vérifier en jeu les étapes « à confirmer » ; ajouter les 8
+  Étapes des 11 créatures confirmées en jeu par Dylan (D-46, 20/12/2026), mention retirée.
+  **Reste** : ajouter les 8
   créatures à la bibliothèque quand ASB publiera leurs valeurs (un test échoue alors pour le rappeler) ;
   Reaper et Bloodstalker hors catalogue (D-23, à trancher) ; Kirayli et Pulmonoscorpius Monarch
   (ni apprivoisables ni reproductibles d'après le wiki) à retirer du catalogue si Dylan le décide ; Veilwyn sans

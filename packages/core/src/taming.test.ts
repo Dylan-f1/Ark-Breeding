@@ -3,6 +3,13 @@ import { ASA_SPECIES } from "./species-data";
 import { buildCatalog } from "./catalog";
 import { speciesIdFromBlueprint } from "./creature";
 import {
+  bonusLevels,
+  clampWeaponDamage,
+  KNOCKOUT_WEAPONS,
+  tamedLevel,
+  totalTorpor,
+  WEAPON_DAMAGE_MAX,
+  WEAPON_DAMAGE_MIN,
   displayedTamingFoods,
   findFood,
   KIBBLE_TIERS,
@@ -132,6 +139,83 @@ describe("knockoutCounts against the wiki", () => {
   it("Dodo level 150", () => expect(counts("Dodo", 150)).toEqual([30, 13, 4, 2, 2, 1]));
 });
 
+describe("knockoutCounts with the weapon damage (19/12/2026)", () => {
+  const rex = () => species("Rex");
+  const byId = (rows: { id: string; count: number }[]) => Object.fromEntries(rows.map((r) => [r.id, r.count]));
+  const zone = () => Math.max(1, ...Object.values(rex().boneDamageAdjusters ?? {}));
+
+  it("100 % everywhere gives the same counts as before", () => {
+    const all100 = Object.fromEntries(KNOCKOUT_WEAPONS.map((w) => [w.id, 100]));
+    expect(knockoutCounts(rex(), 150, 1, all100)).toEqual(knockoutCounts(rex(), 150));
+    expect(knockoutCounts(rex(), 150).every((w) => w.damage === 100)).toBe(true);
+    expect(byId(knockoutCounts(rex(), 150, zone(), all100))).toEqual(byId(knockoutCounts(rex(), 150, zone())));
+  });
+
+  it("200 % halves the hits, rounded up, for every weapon", () => {
+    const base = byId(knockoutCounts(rex(), 150));
+    const all200 = Object.fromEntries(KNOCKOUT_WEAPONS.map((w) => [w.id, 200]));
+    const doubled = byId(knockoutCounts(rex(), 150, 1, all200));
+    for (const w of KNOCKOUT_WEAPONS) expect(doubled[w.id], w.id).toBe(Math.ceil(base[w.id]! / 2));
+  });
+
+  it("200 % combined with the most sensitive body part", () => {
+    // the first species of the catalog with a body part above ×1 (the Rex has none)
+    const s = buildCatalog(ASA_SPECIES)
+      .map((e) => findTamingSpecies(e.raw.blueprintPath))
+      .find((t) => t && tamingSupport(t) === "calculable" && Math.max(1, ...Object.values(t.boneDamageAdjusters ?? {})) > 1)!;
+    const z = Math.max(...Object.values(s.boneDamageAdjusters!));
+    expect(z).toBeGreaterThan(1);
+    const aimed = byId(knockoutCounts(s, 150, z));
+    const both = byId(knockoutCounts(s, 150, z, { crossbow: 200, dart: 200 }));
+    // aiming changes the counts, and the weapon damage comes on top of it
+    expect(aimed.club).toBeLessThan(byId(knockoutCounts(s, 150)).club!);
+    expect(both.crossbow).toBe(Math.ceil(aimed.crossbow! / 2));
+    expect(both.dart).toBe(Math.ceil(aimed.dart! / 2));
+    // the other weapons keep 100 %
+    expect(both.bow).toBe(aimed.bow);
+  });
+
+  it("only the weapon given a percentage changes: Rex level 150, dart at 150 %", () => {
+    const r = knockoutCounts(rex(), 150, 1, { dart: 150 });
+    const dart = r.find((w) => w.id === "dart")!;
+    expect(dart.damage).toBe(150);
+    expect(dart.count).toBe(Math.ceil(totalTorpor(rex(), 150) / (221 * 1.5)));
+    expect(dart.count).toBe(47);
+    expect(byId(r).bow).toBe(172);
+  });
+
+  it("decimals are kept, out-of-range values are brought back between 1 and 1 000 %", () => {
+    const at = (pct: number) => knockoutCounts(rex(), 150, 1, { dart: pct }).find((w) => w.id === "dart")!;
+    expect(at(187.3).damage).toBe(187.3);
+    expect(at(0).damage).toBe(WEAPON_DAMAGE_MIN);
+    expect(at(5000).damage).toBe(WEAPON_DAMAGE_MAX);
+    expect(at(Number.NaN).damage).toBe(100);
+    expect(clampWeaponDamage(-3)).toBe(1);
+  });
+});
+
+describe("level once tamed", () => {
+  it("a level 150 tamed at 100 % comes out level 225 (+75)", () => {
+    expect(bonusLevels(150, 1)).toBe(75);
+    expect(tamedLevel(150, 1)).toBe(225);
+  });
+
+  it("bonus levels are rounded down and follow the effectiveness", () => {
+    expect(tamedLevel(150, 0.99)).toBe(150 + Math.floor(148.5 / 2));
+    expect(tamedLevel(1, 1)).toBe(1);
+    expect(tamedLevel(150, 0)).toBe(150);
+  });
+
+  it("each food gives its own level: wild level + its bonus levels", () => {
+    const rex = species("Rex");
+    for (const { name } of displayedTamingFoods(rex, DEFAULT_FOODS)) {
+      const r = tameWithFood(rex, DEFAULT_FOODS, 150, name)!;
+      expect(r.tamedLevel, name).toBe(150 + r.bonusLevels);
+      expect(r.tamedLevel, name).toBe(tamedLevel(150, r.effectiveness));
+    }
+  });
+});
+
 describe("tameWithFood rules", () => {
   const rex = () => species("Rex");
 
@@ -248,7 +332,7 @@ describe("hand-written taming steps (D-42)", () => {
     for (const m of TAMING_METHODS) {
       if (m.notInAsb) {
         expect(asbIds.has(m.id), `${m.name} is in ASB now: move it to the catalog`).toBe(false);
-        expect(m.toConfirm, m.name).toBe(true);
+        expect(m.toConfirm, m.name).toBe(false);
       } else expect(catalogIds.has(m.id), m.name).toBe(true);
     }
   });

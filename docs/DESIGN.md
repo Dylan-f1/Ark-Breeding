@@ -91,7 +91,7 @@ cahier des charges (§ Décisions) ; ce fichier dit ce qui est en place et ce qu
   - espèces : vignettes dessinées seulement quand elles approchent de l'écran (IntersectionObserver),
     dessin de l'espèce dans l'en-tête de la fiche (un seul bouton, « Ajouter à mon élevage »), stats
     de base en barres du gain sauvage (stats en pourcentage listées à part, gain domestique gardé dans
-    le texte) ;
+    le texte) ; fiche espèce remplacée le 19/12/2026 (voir « Fiche espèce » plus bas) ;
   - accueil : titre « De l'apprivoisement au dino parfait » (choisi par Dylan), aligné à gauche, trois
     portes numérotées (Bibliothèque, Apprivoiser, Espèces ; pas de nombre d'espèces : il chargerait
     toutes les données d'ASB sur l'accueil), arguments en liste à filets ;
@@ -137,6 +137,76 @@ des variantes de composants à combiner. Maquette : `/refonte` (non liée au men
 
 Pourquoi la Bibliothèque : c'est la page où on passe le plus de temps (tableaux de stats, meilleures
 valeurs, mutations), et la plus dense. Si une direction tient là, elle tient partout.
+
+## Fiche espèce (19/12/2026)
+
+Choix de Dylan du 19/12/2026 sur la page `/choix-fiche-espece` (supprimée après le choix), appliqués
+le jour même à `/especes/<slug>` (EF-18), composants dans `apps/web/app/components/species/`. Les 8 points :
+
+1. **A, dessin en grand** : le dessin aux couleurs sauvages prend la moitié de la largeur (dès
+   640 px, carré, 512 px au plus), le nom et la ligne grise à côté ; plus de bouton ni de lien de
+   retour en tête (les actions sont au point 2, la liste des espèces au point 7).
+2. **C, menu de jeu** : liste à filets sous le titre, l'action à gauche, son état à droite (« 12
+   dinos », « 2 en cours », « 2 dinos minimum »), une flèche cyan ; lignes de 44 px. Ordre :
+   apprivoiser, mes dinos, plan d'élevage, minuteurs, ajouter. Plan et minuteurs absents pour une
+   espèce qui ne se reproduit pas. Les minuteurs n'ont pas de filtre par espèce : le lien ouvre la page.
+3. **B + A** : bloc « Mes <espèce> » sous les actions : le nombre dans la tribu avec ♀ / ♂ et
+   « Voir dans la bibliothèque » (`/bibliotheque?espece=<id>`), puis les 3 plus proches du parfait,
+   étoile et score dorés (« 4/6 », « Parfait ») calculés par `analyseLine` comme dans la
+   bibliothèque, avec les réglages de la tribu. Le fichier des espèces n'est chargé que si le
+   joueur a des dinos de l'espèce.
+4. **A** : panneau « Élevage » avec les mêmes lignes, la source sous le titre (« Valeurs
+   officielles », ou « Réglages de la tribu « X » (serveur Y) », suivi de « multiplicateurs
+   d'élevage officiels (x1) » quand c'est le cas) ; durées par `breedingTimes()` de
+   `packages/core/src/timers.ts`, comme les minuteurs ; seules les valeurs d'élevage de l'espèce
+   partent dans la page, les réglages de la tribu s'appliquent dans le navigateur.
+5. **C** : plus de panneau « Régions de couleur » ; les régions en légende sous le dessin
+   (« Régions de couleur : 0 Body · 1 Spine · … », noms d'ASB, en anglais comme avant).
+6. **C** : stats repliées dans un `<details>` natif à l'allure d'un bandeau de panneau (titre
+   étroit, filet cyan, « Afficher / Masquer », chevron), tableau Stat / Base / + Sauv. / + Dom.
+   dedans ; le tableau est dans le HTML pré-rendu. Les barres du gain sauvage sont retirées.
+7. **B + lien vers toutes les espèces** (commentaire de Dylan : « au milieu toutes les espèces ») :
+   en bas, espèce précédente à gauche et suivante à droite avec leur petit dessin, « Toutes les
+   espèces » au milieu.
+8. **B** : le visiteur ne voit que « Apprivoiser un <espèce> » et une phrase « Connecte-toi avec
+   Discord pour… » ; pas de bloc « Mes … ». Connecté sans dino : « Pas encore de … », « Ajouter à
+   la main » et « Importer des exports ».
+
+La page pré-rendue est celle du visiteur (titre, dessin, élevage officiel, couleurs, stats
+repliées, navigation). Connecté, la bibliothèque (`/api/creatures`, 401 pour un visiteur) et les
+minuteurs arrivent dans le navigateur, une fois en arrivant sur les fiches (passer à l'espèce
+voisine ne recharge rien) ; la place des 3 plus proches du parfait est gardée pendant leur calcul.
+Les blocs du joueur peuvent encore pousser le panneau Élevage vers le bas, surtout sur tablette et
+téléphone où le dessin est petit ou au-dessus : non vérifié dans un navigateur.
+
+Adaptation : à partir de 1024 px, Élevage et Stats de base sont côte à côte pour occuper la largeur
+(règle « pleine largeur ») ; empilés en dessous.
+
+### Fiche d'une créature sans données (20/12/2026, D-46)
+
+Les 8 créatures de Dragontopia absentes d'ASB (Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Vitryon,
+Xeranox, Zuffin) ont une fiche `/especes/<slug>`, pré-rendue et dans le sitemap, et une tuile dans la
+liste. Liste dédiée aux pages publiques : `buildPublicCatalog(ASA_SPECIES, TAMING_METHODS)`
+(`packages/core/src/catalog.ts`) = catalogue + méthodes `notInAsb`, champ `data: null` et `pending`
+(extension, date) pour celles-ci. La bibliothèque, l'extracteur, l'ajout à la main, les minuteurs et
+le plan gardent `buildCatalog`. Si ASB publie l'espèce (même identifiant ou même nom), elle redevient
+une fiche normale, sans doublon (testé) ; l'entrée `notInAsb` est alors à retirer de
+`taming-methods.ts` (le test de `taming.test.ts` le rappelle).
+
+- **Fiche** : à la place du dessin, la patte grise des tuiles (coins coupés, tirée dans le HTML
+  pré-rendu), légende « Pas encore de dessin pour cette créature » ; nom, ligne « Extension
+  Dragontopia (sortie le 10/12/2026) » ; une seule action,
+  « Apprivoiser un X » (`/apprivoiser?espece=<id>`), connecté ou non, sans phrase de connexion.
+  Panneau « Stats et élevage pas encore publiés » à la place d'Élevage et des stats de base : les
+  valeurs ne sont pas encore disponibles, elles arriveront avec une prochaine mise à jour des
+  données. Ni Mes dinos, ni plan, ni minuteurs, ni ajout, ni régions de couleur ; aucune valeur
+  inventée. Précédente / Toutes les espèces / Suivante comme les autres, dans l'ordre alphabétique.
+- **Liste** : tuile comme les autres, avec la ligne « Dragontopia · à venir » en petit sous le nom.
+- **SEO** : titre « X (Dragontopia) : apprivoisement dans ARK Survival Ascended », description qui
+  annonce « Stats et élevage pas encore publiés » ; fil d'Ariane comme les autres fiches.
+- Les étapes d'apprivoisement (CC BY-NC-SA) restent sur `/apprivoiser`, qui ne renvoie pas encore vers
+  ces fiches (son lien « fiche de l'espèce » parle d'incubation et de maturation).
+- Non vérifié dans un navigateur (seulement le HTML pré-rendu et les tests).
 
 ## Choix de Dylan (01/11/2026, D-35)
 

@@ -1,6 +1,12 @@
 import {
+  DEFAULT_WEAPON_DAMAGE,
+  KNOCKOUT_WEAPONS,
   OFFICIAL_TAMING_RATES,
+  WEAPON_DAMAGE_MAX,
+  WEAPON_DAMAGE_MIN,
   buildCatalog,
+  clampWeaponDamage,
+  type KnockoutWeaponId,
   knockoutCounts,
   secondsUntilWakingUp,
   tamedAwake,
@@ -50,6 +56,42 @@ const RATE_KEYS = ["tamingSpeed", "foodDrain", "wildFoodDrain", "torporDrain"] a
 
 /** The four rates in a fixed order, for the link. */
 const ratesTuple = (r: TamingRates) => RATE_KEYS.map((k) => r[k]);
+
+type DamageTexts = Partial<Record<KnockoutWeaponId, string>>;
+
+/** A typed percentage ("187,3" or "187.3"), or null when nothing usable is typed. */
+const parsePercent = (t: string | undefined) => {
+  const v = Number.parseFloat((t ?? "").replace(",", "."));
+  return Number.isFinite(v) ? v : null;
+};
+
+/** The weapon damages the page computes with: what is typed, brought back between 1 and 1 000 % (100 % if empty). */
+function weaponDamages(texts: DamageTexts): Partial<Record<KnockoutWeaponId, number>> {
+  return Object.fromEntries(KNOCKOUT_WEAPONS.map((w) => [w.id, clampWeaponDamage(parsePercent(texts[w.id]) ?? DEFAULT_WEAPON_DAMAGE)]));
+}
+
+/** Only the damages that are not 100 %, for the link: "dart:187.3,crossbow:150". */
+function damagesParam(damages: Partial<Record<KnockoutWeaponId, number>>): string | null {
+  const parts = KNOCKOUT_WEAPONS.flatMap((w) => {
+    const v = damages[w.id];
+    return v != null && v !== DEFAULT_WEAPON_DAMAGE ? [`${w.id}:${v}`] : [];
+  });
+  return parts.length ? parts.join(",") : null;
+}
+
+function parseDamages(text: string | null): DamageTexts {
+  const out: DamageTexts = {};
+  for (const part of text?.split(",") ?? []) {
+    const [id, value] = part.split(":");
+    const weapon = KNOCKOUT_WEAPONS.find((w) => w.id === id);
+    const v = Number(value);
+    if (weapon && value && Number.isFinite(v) && v >= WEAPON_DAMAGE_MIN && v <= WEAPON_DAMAGE_MAX) out[weapon.id] = percentText(v);
+  }
+  return out;
+}
+
+/** A percentage written the French way, with a comma. */
+const percentText = (v: number) => String(v).replace(".", ",");
 
 function parseRates(text: string | null): TamingRates | null {
   const v = text?.split(",").map(Number);
@@ -103,6 +145,8 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const [awakeChoice, setAwakeChoice] = useState(false);
   const [elixir, setElixir] = useState(false);
   const [aimed, setAimed] = useState(false);
+  // each weapon's damage as typed; it belongs to the player's weapons, so it stays when the species changes
+  const [damageTexts, setDamageTexts] = useState<DamageTexts>({});
   const [ready, setReady] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
 
@@ -114,6 +158,7 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     setAwakeChoice(params.get("eveillee") === "1");
     setElixir(params.get("elixir") === "1");
     setAimed(params.get("viser") === "1");
+    setDamageTexts(parseDamages(params.get("degats")));
     // rates typed by hand travel in the link and win over the tribe's
     const typed = parseRates(params.get("taux"));
     if (typed) {
@@ -136,6 +181,8 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   // never an error: an empty or out-of-range level is brought back to the nearest one the page can compute
   const level = Math.min(MAX_LEVEL, Math.max(1, Number.parseInt(levelText, 10) || 1));
   const manualRates = source === "Taux saisis ici" ? ratesTuple(rates).join(",") : null;
+  const damages = useMemo(() => weaponDamages(damageTexts), [damageTexts]);
+  const damagesLink = damagesParam(damages);
   useEffect(() => {
     if (!ready) return;
     const next: Record<string, string> = { espece: speciesId, niveau: String(level) };
@@ -143,8 +190,9 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     if (elixir) next.elixir = "1";
     if (aimed) next.viser = "1";
     if (manualRates) next.taux = manualRates;
+    if (damagesLink) next.degats = damagesLink;
     setParams(next, { replace: true, preventScrollReset: true });
-  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, setParams]);
+  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, damagesLink, setParams]);
 
   const entry = species.find((s) => s.id === speciesId)!;
   const data = entry.data;
@@ -160,7 +208,10 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   );
 
   const zone = data ? Math.max(1, ...Object.values(data.boneDamageAdjusters ?? {})) : 1;
-  const counts = useMemo(() => (data && !awake ? knockoutCounts(data, level, aimed ? zone : 1) : []), [data, awake, level, aimed, zone]);
+  const counts = useMemo(
+    () => (data && !awake ? knockoutCounts(data, level, aimed ? zone : 1, damages) : []),
+    [data, awake, level, aimed, zone, damages],
+  );
   // the food picked in the panel; the first of the list (the most effective) until the player picks another
   const current = rows.find((r) => r.name === pick) ?? rows[0];
 
@@ -208,7 +259,19 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
               )}
               <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${awake ? "" : "xl:grid-cols-2 xl:items-start"}`}>
                 <FoodPanel rows={rows} current={current} onPick={setPick} species={data} title={awake ? "Nourriture (apprivoisement éveillé)" : "Nourriture"} />
-                {!awake && <KoPanel counts={counts} torpor={totalTorpor(data, level)} asleep={asleep} zone={zone} aimed={aimed} onAimed={setAimed} />}
+                {!awake && (
+                  <KoPanel
+                    counts={counts}
+                    damageTexts={damageTexts}
+                    onDamageText={(id, text) => setDamageTexts((t) => ({ ...t, [id]: text }))}
+                    onDamageBlur={(id) => setDamageTexts((t) => ({ ...t, [id]: percentText(damages[id] ?? DEFAULT_WEAPON_DAMAGE) }))}
+                    torpor={totalTorpor(data, level)}
+                    asleep={asleep}
+                    zone={zone}
+                    aimed={aimed}
+                    onAimed={setAimed}
+                  />
+                )}
               </div>
             </>
           ) : entry.method ? (

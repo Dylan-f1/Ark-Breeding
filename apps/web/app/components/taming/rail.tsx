@@ -69,15 +69,6 @@ export function TamingRail(p: RailProps) {
           </button>
         </div>
       </div>
-      <input
-        type="range"
-        min={1}
-        max={MAX_LEVEL}
-        value={p.level}
-        onChange={(e) => set(Number(e.target.value))}
-        aria-label="Niveau, curseur"
-        className="h-6 w-full accent-(--primary)"
-      />
       <Settings {...p} />
     </div>
   );

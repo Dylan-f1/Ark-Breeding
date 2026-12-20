@@ -204,6 +204,8 @@ export interface FoodResult {
   effectiveness: number;
   /** Bonus levels: floor(level × effectiveness / 2). */
   bonusLevels: number;
+  /** Level of the creature once tamed: wild level + bonus levels (see tamedLevel). */
+  tamedLevel: number;
   /** Food points the creature has to lose before it eats the last piece. */
   hunger: number;
 }
@@ -256,9 +258,20 @@ export function tameWithFood(
     narcotics: Math.ceil(torporNeeded / (40 + 8 * depletion)),
     bioToxins: Math.ceil(torporNeeded / (80 + 16 * depletion)),
     effectiveness,
-    bonusLevels: Math.floor((level * effectiveness) / 2),
+    bonusLevels: bonusLevels(level, effectiveness),
+    tamedLevel: tamedLevel(level, effectiveness),
     hunger: pieces * food.f,
   };
+}
+
+/** Levels the game adds when the taming ends: half the wild level at 100 % effectiveness, rounded down. */
+export function bonusLevels(wildLevel: number, effectiveness: number): number {
+  return Math.floor((wildLevel * Math.min(1, Math.max(0, effectiveness))) / 2);
+}
+
+/** Level the creature has once tamed: a level 150 tamed at 100 % comes out level 225. */
+export function tamedLevel(wildLevel: number, effectiveness: number): number {
+  return wildLevel + bonusLevels(wildLevel, effectiveness);
 }
 
 /** Seconds before a knocked-out creature wakes up, from a given amount of torpor. */
@@ -267,20 +280,49 @@ export function secondsUntilWakingUp(species: TamingSpecies, level: number, torp
   return depletion > 0 ? Math.floor(torpor / depletion) : 0;
 }
 
-/** Torpor one hit or shot adds, before the species' body-part multiplier (ASB KnockoutInfo). */
+/**
+ * Torpor one hit or shot adds at 100 % weapon damage, before the species' body-part multiplier (ASB
+ * KnockoutInfo). `of` completes "Dégâts …" in the field label. `scalesWithDamage`: the torpor follows
+ * the weapon's damage percentage (a crafted weapon of 150 % adds 1.5 times the torpor); true for every
+ * weapon here, kept per weapon so that one found fixed in game can be switched off alone.
+ */
 export const KNOCKOUT_WEAPONS = [
-  { id: "harpoon", label: "Harpon (carreaux tranquillisants)", torpor: 306 },
-  { id: "shocking-dart", label: "Fléchette améliorée (fusil à canon long)", torpor: 442 },
-  { id: "dart", label: "Fléchette tranquillisante (fusil à canon long)", torpor: 221 },
-  { id: "prod", label: "Aiguillon électrique", torpor: 226 },
-  { id: "crossbow", label: "Arbalète", torpor: 157.5 },
-  { id: "bow", label: "Arc", torpor: 90 },
-  { id: "slingshot", label: "Fronde", torpor: 24.5 },
-  { id: "club", label: "Massue en bois", torpor: 10 },
+  { id: "harpoon", label: "Harpon (carreaux tranquillisants)", of: "du harpon", torpor: 306, scalesWithDamage: true },
+  { id: "shocking-dart", label: "Fléchette améliorée (fusil à canon long)", of: "du fusil à canon long (fléchette améliorée)", torpor: 442, scalesWithDamage: true },
+  { id: "dart", label: "Fléchette tranquillisante (fusil à canon long)", of: "du fusil à canon long (fléchette tranquillisante)", torpor: 221, scalesWithDamage: true },
+  { id: "prod", label: "Aiguillon électrique", of: "de l'aiguillon électrique", torpor: 226, scalesWithDamage: true },
+  { id: "crossbow", label: "Arbalète", of: "de l'arbalète", torpor: 157.5, scalesWithDamage: true },
+  { id: "bow", label: "Arc", of: "de l'arc", torpor: 90, scalesWithDamage: true },
+  { id: "slingshot", label: "Fronde", of: "de la fronde", torpor: 24.5, scalesWithDamage: true },
+  { id: "club", label: "Massue en bois", of: "de la massue", torpor: 10, scalesWithDamage: true },
 ] as const;
 
-/** Hits or shots needed to knock a creature out; `damageMultiplier` is the body part's (1 = no bonus). */
-export function knockoutCounts(species: TamingSpecies, level: number, damageMultiplier = 1) {
+export type KnockoutWeaponId = (typeof KNOCKOUT_WEAPONS)[number]["id"];
+
+/** Weapon damage the player can type, in percent (100 = a weapon with no bonus). */
+export const WEAPON_DAMAGE_MIN = 1;
+export const WEAPON_DAMAGE_MAX = 1000;
+export const DEFAULT_WEAPON_DAMAGE = 100;
+
+/** A damage percentage brought back between the bounds; anything that is not a number gives 100 %. */
+export function clampWeaponDamage(percent: number): number {
+  if (!Number.isFinite(percent)) return DEFAULT_WEAPON_DAMAGE;
+  return Math.min(WEAPON_DAMAGE_MAX, Math.max(WEAPON_DAMAGE_MIN, percent));
+}
+
+/**
+ * Hits or shots needed to knock a creature out. `damageMultiplier` is the body part's (1 = no bonus);
+ * `weaponDamage` gives each weapon's damage in percent (missing = 100 %): torpor per hit × percent / 100.
+ */
+export function knockoutCounts(
+  species: TamingSpecies,
+  level: number,
+  damageMultiplier = 1,
+  weaponDamage: Partial<Record<KnockoutWeaponId, number>> = {},
+) {
   const torpor = totalTorpor(species, level);
-  return KNOCKOUT_WEAPONS.map((w) => ({ ...w, count: Math.ceil(torpor / (w.torpor * damageMultiplier)) }));
+  return KNOCKOUT_WEAPONS.map((w) => {
+    const damage = w.scalesWithDamage ? clampWeaponDamage(weaponDamage[w.id] ?? DEFAULT_WEAPON_DAMAGE) : DEFAULT_WEAPON_DAMAGE;
+    return { ...w, damage, count: Math.ceil(torpor / (w.torpor * damageMultiplier * (damage / 100))) };
+  });
 }

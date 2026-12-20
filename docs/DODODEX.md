@@ -78,8 +78,8 @@ usure du torpeur exponentielle `ps0 + (niveau-1)^0,8004 / (22,3967 / ps0)`, effi
   Solwyn, Drakelings ×4, Dreadmare, Pyromane, Umbra, Lumina, Gargantar), 2 marquées « ne s'apprivoise pas »
   (Kirayli et Pulmonoscorpius Monarch, à retirer du catalogue si Dylan le décide), 2 à méthode spéciale sans étapes
   (Astral Mammoth et Astral Rock Drake, en attente de D-39), 42 sans données ; plus 8 créatures de
-  Dragontopia avec étapes seulement. Les étapes des pages récentes ou contradictoires portent
-  « à confirmer en jeu » (les 11 de Dragontopia).
+  Dragontopia avec étapes seulement. Les étapes des 11 créatures de Dragontopia ont été confirmées
+  en jeu par Dylan (D-46, 20/12/2026) : plus de mention « à confirmer en jeu ».
 - **Pas fait** : Reaper et Bloodstalker (cités en exemple) ne sont pas dans le catalogue. ASB les a,
   mais sous des étiquettes que `catalog.ts` écarte (« Bog » pour le Bloodstalker de Genesis,
   « Male, Tamed » pour le Reaper King) : les ajouter change la bibliothèque, c'est à décider avec
@@ -105,11 +105,42 @@ jeu » ni « Efficacité et niveaux bonus : à confirmer » à cause d'elle. La 
 retirée de `food-results.tsx` (`FoodRow`, `foodRows`) et de `panels.tsx` (`rankRows`, `FoodDetail`,
 `FoodPanel`). Le calcul des quantités et des durées n'a pas changé ; le champ `u` reste dans les données
 et le type `TamingFood`, simplement ignoré. Les « à confirmer » qui restent concernent d'autres sujets :
-les étapes des méthodes spéciales (`taming-methods.ts`), les dégâts des armes et l'efficacité des
-espèces sans paramètres fiables (`hasTrustedEffectiveness`).
+les étapes des méthodes spéciales (`taming-methods.ts`) et l'efficacité des espèces sans paramètres
+fiables (`hasTrustedEffectiveness`). Les dégâts des armes ne sont plus « à confirmer » depuis le
+19/12/2026 : le joueur saisit ceux de son arme (voir plus bas).
 
 - Une nourriture propre à un jeu existe (`Archelon Algae (ASA)`) : reprendre la règle d'ASB pour
   masquer celles qui n'existent pas dans le jeu choisi.
+
+### Mise à jour du 19/12/2026 : niveau final, dégâts des armes, curseur retiré (demande de Dylan)
+
+Demande : « la barre en dessous des niveaux dans apprivoiser on la supprime, il faut aussi qu'il dise
+quel niveau le dino doit ressortir, et pour la mise KO les armes ont un pourcentage donc il faut que ça
+calcule ».
+
+- **Curseur de niveau retiré** (`rail.tsx`) : restent le champ Niveau et les boutons − / +.
+- **Niveau une fois apprivoisée** : `tamedLevel(niveau, efficacité)` = niveau sauvage +
+  `bonusLevels(niveau, efficacité)` = ⌊niveau × efficacité / 2⌋ (même règle qu'avant pour les niveaux
+  bonus, désormais une fonction partagée). Un niveau 150 à 100 % ressort niveau 225 (+75). Aucune
+  nourriture réelle n'atteint exactement 100 % (l'inefficacité est > 0) : un Rex 150 ressort niveau
+  224 avec la croquette exceptionnelle (98,7 %), 220 avec le mouton cru (94,5 %), 191 avec la viande
+  crue (55,2 %), taux officiels. `FoodResult.tamedLevel` porte la valeur ; la fiche de la nourriture choisie affiche
+  « Une fois apprivoisée — Niveau N » en grand, avec « +B niveaux bonus » à côté, et change avec la
+  nourriture. Rien quand l'efficacité n'est pas fiable (`hasTrustedEffectiveness`), rien pour les
+  créatures à étapes (D-42).
+- **Dégâts des armes** : chaque arme de la mise KO a un champ « Dégâts … % » (100 par défaut, de 1 à
+  1 000, virgule acceptée, ramené dans les bornes en quittant le champ). `knockoutCounts(espèce,
+  niveau, zone, dégâts)` : coups = ⌈torpeur totale ÷ (torpeur par coup × zone × % / 100)⌉. À 100 % le
+  résultat est identique à avant (testé), à 200 % c'est la moitié arrondie au-dessus, cumulable avec
+  « viser la zone la plus sensible ». Les valeurs différentes de 100 voyagent dans l'adresse
+  (`degats=dart:150,crossbow:187.3`) et restent quand on change d'espèce (elles décrivent l'arme du
+  joueur, pas la créature).
+- **Non vérifié** : le code d'ASB (`Taming.cs`, `KnockoutInfo`) n'a pas pu être relu le 19/12/2026
+  (accès réseau refusé dans la session). La torpeur est appliquée proportionnellement aux dégâts pour
+  les 8 armes ; chaque arme porte un drapeau `scalesWithDamage` pour retirer le pourcentage à l'une
+  d'elles si le jeu ou ASB montre qu'elle ne suit pas ses dégâts (point le plus douteux : l'aiguillon
+  électrique, puis le harpon, que le test du wiki ne couvre pas). Les deux fléchettes partent du même
+  fusil : le joueur saisit le même pourcentage dans les deux champs.
 
 ## Validation des formules
 
