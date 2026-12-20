@@ -114,6 +114,24 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
     expect(tag(html, /<title>([^<]+)<\/title>/)).not.toMatch(/stats, incubation/);
   });
 
+  it("la fiche d'une créature de Dragontopia affiche le dessin de son dossier, tel quel (D-48)", () => {
+    const html = page("/especes/qilin");
+    const img = html.match(/<img[^>]*Qilin_ASA\.webp[^>]*>/)?.[0] ?? "";
+    expect(img).toContain('src="/creatures/Qilin_ASA.webp"');
+    expect(img).toContain('width="640"');
+    expect(img).toContain('height="479"');
+    expect(img).toContain('alt="Dessin du dossier de Qilin dans ARK"');
+    expect(img).not.toContain("<canvas");
+    expect(html).not.toContain("Pas encore de dessin");
+  });
+
+  it("la liste des espèces ne laisse plus croire que ces créatures ne sont pas sorties (D-48)", () => {
+    const html = page("/especes");
+    expect(html).not.toMatch(/Dragontopia(<!-- -->)? · à venir/);
+    expect(html).toContain("stats à venir");
+    expect(html).toMatch(/<img[^>]*Zuffin_ASA\.webp[^>]*loading="lazy"/);
+  });
+
   it("une fiche espèce porte son fil d'Ariane en données structurées", () => {
     expect(page("/especes/rex")).toContain('"@type":"BreadcrumbList"');
   });

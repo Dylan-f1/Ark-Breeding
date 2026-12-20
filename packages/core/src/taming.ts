@@ -2,6 +2,8 @@
 // ARKBreedingStats/Taming.cs and Values.GetTamingFood). Pure functions, no data: the species
 // values come from `taming-data.ts`, a separate entry point so the library never loads them.
 
+import type { SpeciesPicture } from "./catalog";
+
 /** The game multiplies every taming gain by 4, on top of the server's TamingSpeedMultiplier. */
 export const HARD_CODED_TAMING_MULTIPLIER = 4;
 
@@ -105,6 +107,8 @@ export interface TamingMethod {
    * the taming page only, not in the library (no stats to extract, no breeding times).
    */
   notInAsb?: { dlc: string; released: string };
+  /** Picture of the creature for its public page, when it has no coloured render (D-48). */
+  image?: SpeciesPicture;
 }
 
 /**
