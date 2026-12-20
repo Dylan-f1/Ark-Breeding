@@ -9,10 +9,11 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { ACCOUNT_EXPORT_URL, deleteAccount, fetchCurrentUser, fetchTribes } from "~/lib/api";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/account";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Mon compte — Ark-breeding");
+  return privateMeta(`Mon compte — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

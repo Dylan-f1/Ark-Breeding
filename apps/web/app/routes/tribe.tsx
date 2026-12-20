@@ -29,10 +29,11 @@ import {
 } from "~/lib/api";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/tribe";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Tribu — Ark-breeding");
+  return privateMeta(`Tribu — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

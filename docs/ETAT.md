@@ -123,7 +123,7 @@ Mis à jour le 17/12/2026. Le journal des décisions est le cahier des charges (
   **Reste** : 5e onglet mobile à valider sur un vrai téléphone, valeurs à la main pour les 52 espèces sans données (par valeur,
   avec accord), comparaison kibble avec le jeu (614 s calculées contre 384 s au wiki d'ASE, à trancher en jeu).
 - **EF-21 export JSON** (PR #59, en production par #61) : bouton « Exporter mes données (JSON) »
-  dans la page Compte, route `GET /api/auth/account/export` (fichier `ark-breeding-AAAA-MM-JJ.json`, format
+  dans la page Compte, route `GET /api/auth/account/export` (fichier `way-of-ark-AAAA-MM-JJ.json`, format
   `ark-breeding-export` version 1 : compte, et pour chaque tribu dont le joueur est membre ses membres (pseudo seulement),
   ses réglages serveur, toutes ses créatures et ses minuteurs ; ni session ni lien d'invitation). Une requête par tribu et
   par table (limite D1 de 100 paramètres). La page Compte prend toute la largeur. Vérifié le 14/12/2026 : typecheck, 85 tests, build, e2e

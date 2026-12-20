@@ -8,6 +8,7 @@ import { TamingCreature } from "~/components/taming/creature";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { cn } from "~/lib/utils";
 import { publicMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/species-list";
 
 const DESCRIPTION =
@@ -15,7 +16,7 @@ const DESCRIPTION =
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
-    title: "Espèces d'ARK Survival Ascended : stats et élevage — Ark-breeding",
+    title: `Espèces d'ARK Survival Ascended : stats et élevage — ${SITE_NAME}`,
     description: DESCRIPTION,
     path: "/especes",
   });

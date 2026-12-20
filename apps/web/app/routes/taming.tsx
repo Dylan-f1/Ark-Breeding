@@ -26,7 +26,7 @@ import { FoodPanel, KoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows
 import { MAX_LEVEL, TamingRail } from "~/components/taming/rail";
 import { fetchCurrentTribe } from "~/lib/api";
 import { publicMeta } from "~/lib/meta";
-import { SITE_URL } from "~/lib/site";
+import { SITE_NAME, SITE_URL } from "~/lib/site";
 import type { Route } from "./+types/taming";
 
 const DESCRIPTION =
@@ -34,7 +34,7 @@ const DESCRIPTION =
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
-    title: "Calculateur d'apprivoisement ARK Survival Ascended — Ark-breeding",
+    title: `Calculateur d'apprivoisement ARK Survival Ascended — ${SITE_NAME}`,
     description: DESCRIPTION,
     path: "/apprivoiser",
     structuredData: {

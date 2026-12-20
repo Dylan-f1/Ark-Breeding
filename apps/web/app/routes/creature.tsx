@@ -40,10 +40,11 @@ import { creatureMutations, describeMutation, libraryMutations, linkParents, par
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/creature";
 
 export function meta({ data }: Route.MetaArgs) {
-  return privateMeta(`${data?.creature.name ?? "Créature"} — Ark-breeding`);
+  return privateMeta(`${data?.creature.name ?? "Créature"} — ${SITE_NAME}`);
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {

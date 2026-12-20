@@ -5,10 +5,11 @@ import { Button } from "~/components/ui/button";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { ApiError, DISCORD_LOGIN_URL, fetchCurrentUser, fetchInvite, joinTribe } from "~/lib/api";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/join";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Rejoindre une tribu — Ark-breeding");
+  return privateMeta(`Rejoindre une tribu — ${SITE_NAME}`);
 }
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
@@ -76,7 +77,7 @@ export default function Join({ loaderData, params }: Route.ComponentProps) {
             </>
           )}
           <Button asChild variant="ghost" className="w-full sm:w-auto">
-            <Link to="/">Découvrir Ark-breeding</Link>
+            <Link to="/">Découvrir {SITE_NAME}</Link>
           </Button>
       </Panel>
     </div>
