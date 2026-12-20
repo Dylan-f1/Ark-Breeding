@@ -12,7 +12,11 @@ Mis à jour le 20/12/2026. Le journal des décisions est le cahier des charges (
   d'apprivoisement absente de l'export, même cas que Lumina et Gargantar ; précision de D-47 dans le CDC).
   Hypothèses à lever par des relevés : gain domestiqué hors attaque, base et gain sauvage de l'attaque
   (repris de Lumina/Umbra), temps d'élevage (Vitryon hors minuteurs tant qu'ils manquent).
-  Il reste 7 créatures de Dragontopia à faire de la même façon.
+  Les 7 autres (Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Xeranox, Zuffin) : valeurs du wiki d'ARK (D-50),
+  branche `feature/ENF-08-dragons-wiki`. **Non contrôlées en jeu** : le wiki se trompe sur la mêlée domestique
+  du Vitryon (0,1 au lieu de 0,12 mesuré) et sur la vie de Lumina (contre ASB). Contrôle à faire : 1 export par
+  dragon + jumelles. Le code « stats à venir » (D-46) ne sert plus, gardé. Problème antérieur repéré : le HTML
+  pré-rendu de /mentions-legales ne contient pas les crédits (seulement le JS).
 
 - **Domaines wayofark.com et wayofark.fr (D-45), branche `chore/D-45-domaines`, 20/12/2026, pas encore
   commité ni déployé.** Les deux zones sont sur le compte Cloudflare du Worker, sans DNS.

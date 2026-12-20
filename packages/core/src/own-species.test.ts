@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import asb from "../data/species-asa.json";
 import { buildCatalog, buildPublicCatalog, speciesSlug } from "./catalog";
+import { correctSpecies } from "./corrections";
 import { speciesIdFromBlueprint } from "./creature";
 import { parseExportFile } from "./export-file";
 import { extractCreature, keepLevels } from "./extract-creature";
@@ -14,6 +15,12 @@ import { imprintingGainPerCuddle } from "./extraction";
 import { Stat } from "./stats";
 import { TAMING_METHODS } from "./taming-methods";
 import { breedingTimes } from "./timers";
+
+/**
+ * Public species pages (and sitemap entries) before D-50: the catalog had 180 species (taming.test.ts
+ * then: 113 calculable + 25 with steps + 42 missing), plus the 7 creatures listed as "stats à venir".
+ */
+const PUBLIC_PAGES_BEFORE_D50 = 187;
 
 const SIX = [Stat.Health, Stat.Stamina, Stat.Oxygen, Stat.Food, Stat.Weight, Stat.MeleeDamage];
 
@@ -154,31 +161,166 @@ describe("D-47 Vitryon : nos valeurs, mesurées sur les exports du jeu", () => {
     expect(imprintingGainPerCuddle(species)).toBe(0);
   });
 
-  it("n'a pas de temps d'élevage inventés : pas de minuteur, mais l'espèce se reproduit", () => {
-    const raw = findSpeciesByBlueprint(OWN_SPECIES[0]!.blueprintPath)!;
+  it("D-50 : avec le gain domestique de mêlée du wiki (0,1), les niveaux des jumelles de F Vitryon 1 sont impossibles", () => {
+    const { file, wild, dom } = VITRYONS[0]!;
+    const total = wild.reduce((a, b) => a + b, 0);
+    // Given les valeurs du wiki, identiques aux nôtres sauf la mêlée domestique (0,1 au lieu de 0,12)
+    const ours = findSpeciesById("ClassicDragon_Crystal_Character_BP")!;
+    const wikiMelee: RawSpecies = {
+      ...ours,
+      fullStatsRaw: ours.fullStatsRaw.map((s, i) => (i === Stat.MeleeDamage ? [1, 0.05, 0.1, -0.25, 0.4] : s)),
+    };
+    const exported = readExport(file);
+    // When l'export est extrait avec elles
+    const result = extractCreature({
+      species: prepareSpecies(wikiMelee, OFFICIAL_SERVER_SETTINGS.multipliers),
+      level: exported.level,
+      statValues: exported.statValues,
+      kind: "tamed",
+      highPrecisionInputs: true,
+      maxWildLevel: OFFICIAL_SERVER_SETTINGS.maxWildLevel,
+    });
+    // Then 26 sauvages + 54 domestiques en mêlée ne donnent la valeur de l'export à aucune efficacité
+    // (il faudrait plus de 100 %) : le relevé gagne, nous gardons 0,12
+    expect(result.valid && keepLevels(result, perStat(wild, total), perStat(dom, 0))).toBeFalsy();
+    expect(ours.fullStatsRaw[Stat.MeleeDamage]).toEqual([1, 0.05, 0.12, -0.25, 0.4]);
+  });
+});
+
+// D-50: the seven other creatures of Dragontopia that ASB does not have, with the wiki's values.
+const FROM_WIKI = [
+  { name: "Khoron", id: "DracoHydra_Character_BP", slug: "khoron", wikiPath: "/Game/Dragontopia/Dragons/Hydra/DracoHydra_Character_BP.DracoHydra_Character_BP_C" },
+  { name: "Nanuqo", id: "ClassicDragon_Ice_Character_BP", slug: "nanuqo", wikiPath: "/Game/Dragontopia/Dragons/Classic/Ice/ClassicDragon_Ice_Character_BP.ClassicDragon_Ice_Character_BP_C" },
+  { name: "Pyraxus", id: "ClassicDragon_Fire_Character_BP", slug: "pyraxus", wikiPath: "/Game/Dragontopia/Dragons/Classic/Fire/ClassicDragon_Fire_Character_BP.ClassicDragon_Fire_Character_BP_C" },
+  { name: "Qilin", id: "Qilin_Character_BP", slug: "qilin", wikiPath: "/Game/Dragontopia/Dragons/Qilin/Qilin_Character_BP.Qilin_Character_BP" },
+  { name: "Silvanor", id: "ClassicDragon_Grass_Character_BP", slug: "silvanor", wikiPath: "/Game/Dragontopia/Dragons/Classic/Grass/ClassicDragon_Grass_Character_BP.ClassicDragon_Grass_Character_BP_C" },
+  { name: "Xeranox", id: "XWing_Character_BP", slug: "xeranox", wikiPath: "/Game/Dragontopia/Dragons/XWing/XWing_Character_BP.XWing_Character_BP_C" },
+  { name: "Zuffin", id: "DracoPorcupine_Character_BP", slug: "zuffin", wikiPath: "/Game/Dragontopia/Dragons/Porcupine/DracoPorcupine_Character_BP.DracoPorcupine_Character_BP_C" },
+];
+
+/** Values a tamed creature with these levels shows, computed by the project's own formulas, no rounding. */
+function tamedValues(raw: RawSpecies, wild: number[], dom: number[], tamingEffectiveness: number) {
+  const species = prepareSpecies(raw, OFFICIAL_SERVER_SETTINGS.multipliers);
+  const values = wild.map((w, s) => calculateStatValue(species, s, { wild: w, dom: dom[s] }, { tamed: true, tamingEffectiveness, round: false }));
+  return { species, values };
+}
+
+describe("D-50 les 7 autres créatures de Dragontopia, valeurs du wiki", () => {
+  it.each(FROM_WIKI)("$name : le blueprint d'un export du jeu trouve l'espèce, sous l'identifiant de ses étapes", ({ name, id, wikiPath }) => {
+    // Given un export du jeu de cette créature (celui d'un Vitryon, avec sa classe à elle)
+    const text = readFileSync(new URL("../test-data/vitryon/DinoExport_11454845158205119.ini", import.meta.url), "utf8")
+      .replace(/^DinoClass=.*$/m, `DinoClass=${wikiPath.endsWith("_C") ? wikiPath : `${wikiPath}_C`}`);
+    const exported = parseExportFile(text)!;
+    // When l'import cherche son espèce
+    const raw = findSpeciesByBlueprint(exported.blueprintPath);
+    // Then c'est elle, avec l'identifiant des étapes d'apprivoisement
+    expect(raw?.name).toBe(name);
+    expect(speciesIdFromBlueprint(raw!.blueprintPath)).toBe(id);
+    expect(TAMING_METHODS.find((m) => m.id === id)?.name).toBe(name);
+  });
+
+  it.each(FROM_WIKI)("$name : une créature sauvage apprivoisée est retrouvée exactement par l'extraction", ({ id }) => {
+    // Given une créature apprivoisée à 87 %, niveaux sauvages connus, aucun point dépensé
+    const wild = perStat([31, 18, 27, 40, 22, 35], 173);
+    const { species, values } = tamedValues(findSpeciesById(id)!, wild, Array<number>(12).fill(0), 0.87);
+    // When elle est extraite comme à l'import
+    const result = extractCreature({ species, level: 174, statValues: values, kind: "tamed", highPrecisionInputs: true, maxWildLevel: 150 });
+    // Then une seule solution, celle des niveaux de départ, avec son efficacité
+    expect(result.valid).toBe(true);
+    expect(result.unique).toBe(true);
+    expect(SIX.map((s) => result.results[s]![result.chosen[s]!]!.levelWild)).toEqual([31, 18, 27, 40, 22, 35]);
+    expect(SIX.map((s) => result.results[s]![result.chosen[s]!]!.levelDom)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(result.results[Stat.Torpidity]![result.chosen[Stat.Torpidity]!]!.levelWild).toBe(173);
+    expect(result.tamingEffectiveness).toBeCloseTo(0.87, 2);
+  });
+
+  it.each(FROM_WIKI)("$name : avec des points domestiques, les niveaux de départ sont retrouvés", ({ id }) => {
+    // Given la même créature, avec 20 points en vie et 25 en mêlée
+    const wild = perStat([31, 18, 27, 40, 22, 35], 173);
+    const dom = perStat([20, 0, 0, 0, 0, 25], 0);
+    const { species, values } = tamedValues(findSpeciesById(id)!, wild, dom, 0.87);
+    // When elle est extraite sans connaître l'efficacité
+    const result = extractCreature({ species, level: 219, statValues: values, kind: "tamed", highPrecisionInputs: true, maxWildLevel: 150 });
+    // Then les niveaux de départ sont une solution (le joueur la retient, EF-09 ; comme pour F Vitryon 1,
+    // la mêlée peut en avoir d'autres)
+    expect(result.valid).toBe(true);
+    const kept = keepLevels(result, wild, dom);
+    expect(kept).not.toBeNull();
+    expect(SIX.map((s) => kept!.results[s]![kept!.chosen[s]!]!.levelWild)).toEqual([31, 18, 27, 40, 22, 35]);
+    // And quand l'efficacité est connue, c'est la seule (sauf Zuffin : test suivant)
+    const known = extractCreature({ species, level: 219, statValues: values, kind: "tamed", highPrecisionInputs: true, maxWildLevel: 150, tamingEffectiveness: { min: 0.865, max: 0.875 } });
+    expect(known.valid).toBe(true);
+    if (id === "DracoPorcupine_Character_BP") return;
+    expect(known.unique).toBe(true);
+    expect(SIX.map((s) => known.results[s]![known.chosen[s]!]!.levelWild)).toEqual([31, 18, 27, 40, 22, 35]);
+    expect(SIX.map((s) => known.results[s]![known.chosen[s]!]!.levelDom)).toEqual([20, 0, 0, 0, 0, 25]);
+  });
+
+  it("Zuffin : endurance à +10 % sauvage et +10 % domestique, la répartition reste ambiguë, comme pour la Dreadmare (ASB)", () => {
+    // Given les niveaux du test précédent, efficacité connue
+    const wild = perStat([31, 18, 27, 40, 22, 35], 173);
+    const dom = perStat([20, 0, 0, 0, 0, 25], 0);
+    for (const id of ["DracoPorcupine_Character_BP", "DarkPegasus_Character_BP"]) {
+      const { species, values } = tamedValues(findSpeciesById(id)!, wild, dom, 0.87);
+      // When elle est extraite
+      const known = extractCreature({ species, level: 219, statValues: values, kind: "tamed", highPrecisionInputs: true, maxWildLevel: 150, tamingEffectiveness: { min: 0.865, max: 0.875 } });
+      // Then 18 sauvages valent 4 sauvages + 10 domestiques (1 + 18 × 0,1 = (1 + 4 × 0,1) × (1 + 10 × 0,1)) : plusieurs solutions,
+      // dont exactement les niveaux de départ (le joueur la retient, EF-09)
+      expect(known.valid, id).toBe(true);
+      expect(known.unique, id).toBe(false);
+      const kept = keepLevels(known, wild, dom);
+      expect(kept, id).not.toBeNull();
+      expect(SIX.map((s) => kept!.results[s]![kept!.chosen[s]!]!.levelWild), id).toEqual([31, 18, 27, 40, 22, 35]);
+      expect(SIX.map((s) => kept!.results[s]![kept!.chosen[s]!]!.levelDom), id).toEqual([20, 0, 0, 0, 0, 25]);
+    }
+  });
+
+  it.each(FROM_WIKI)("$name : des points en endurance et en poids restent parmi les solutions", ({ id }) => {
+    // Given 10 points en endurance et 15 en poids : gains sauvage et domestique proches, la répartition
+    // entre les deux est ambiguë pour toute espèce (le joueur choisit, EF-09)
+    const wild = perStat([31, 18, 27, 40, 22, 35], 173);
+    const dom = perStat([0, 10, 0, 0, 15, 0], 0);
+    const { species, values } = tamedValues(findSpeciesById(id)!, wild, dom, 0.87);
+    const result = extractCreature({ species, level: 199, statValues: values, kind: "tamed", highPrecisionInputs: true, maxWildLevel: 150 });
+    // Then les niveaux de départ sont une solution
+    expect(result.valid).toBe(true);
+    expect(keepLevels(result, wild, dom)).not.toBeNull();
+  });
+});
+
+describe("D-49 nos espèces se reproduisent, sans temps d'élevage inventés", () => {
+  it.each(OWN_SPECIES.map((s) => [s.name, s] as const))("%s : pas de minuteur, pas de régions de couleur", (_, own) => {
+    const raw = findSpeciesByBlueprint(own.blueprintPath)!;
+    expect(raw).toBe(own);
     expect(raw.breeding).toBeUndefined();
     expect(raw.breedingTimesUnknown).toBe(true);
     expect(breedingTimes(raw, OFFICIAL_SERVER_SETTINGS.multipliers)).toBeNull();
     expect(raw.colorRegions).toBeUndefined();
+    expect(raw.variants).toBeUndefined();
   });
 });
 
 // D-43: ASB stays a witness. The day it publishes one of our species, this test fails until the
-// difference between its values and ours is explained (and the values settled).
+// difference between its values and ours is explained (and the values settled). ASB's values are
+// compared once corrected for the game's later changes (D-40), as the site would use them.
 describe("D-43 témoin ASB pour nos espèces", () => {
   const asbSpecies = asb.species as RawSpecies[];
+
+  it("couvre nos 8 espèces de Dragontopia", () => {
+    expect(OWN_SPECIES.map((s) => s.name).sort()).toEqual(["Khoron", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Vitryon", "Xeranox", "Zuffin"]);
+  });
 
   it.each(OWN_SPECIES.map((s) => [s.name, s] as const))("%s : ASB ne l'a pas encore, ou a les mêmes valeurs", (_, own) => {
     const theirs = asbSpecies.find((s) => s.blueprintPath === own.blueprintPath);
     if (theirs) {
-      expect(theirs.fullStatsRaw, `ASB publie ${own.name} : comparer ses valeurs aux nôtres (D-43)`).toEqual(own.fullStatsRaw);
+      expect(correctSpecies(theirs).fullStatsRaw, `ASB publie ${own.name} : comparer ses valeurs aux nôtres (D-43)`).toEqual(own.fullStatsRaw);
     } else expect(theirs).toBeUndefined();
   });
 
   it("garde nos valeurs quand ASB publie le même blueprint, sans doublon", () => {
     const own = OWN_SPECIES[0]!;
     const theirs: RawSpecies = { ...own, fullStatsRaw: own.fullStatsRaw.map(() => null) };
-    const merged = withOwnSpecies([theirs], OWN_SPECIES);
+    const merged = withOwnSpecies([theirs], [own]);
     expect(merged).toHaveLength(1);
     expect(merged[0]).toBe(own);
   });
@@ -215,5 +357,36 @@ describe("D-47 Vitryon dans le catalogue", () => {
     expect(method?.name).toBe("Vitryon");
     expect(method?.notInAsb).toBeUndefined();
     expect(method?.steps.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("D-50 les 7 autres créatures de Dragontopia dans le catalogue", () => {
+  const catalog = buildCatalog(ASA_SPECIES);
+  const publicList = buildPublicCatalog(ASA_SPECIES, TAMING_METHODS);
+
+  it.each(FROM_WIKI)("$name : une entrée du catalogue et une seule fiche publique, complète, avec son dessin", ({ name, id, slug }) => {
+    const entries = catalog.filter((e) => e.label === name);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.id).toBe(id);
+    expect(entries[0]!.slug).toBe(slug);
+    const pages = publicList.filter((e) => e.label === name || e.slug === slug);
+    expect(pages).toHaveLength(1);
+    expect(pages[0]!.data).not.toBeNull();
+    expect(pages[0]!.pending).toBeNull();
+    expect(pages[0]!.image?.file).toBe(`${name}_ASA.webp`);
+  });
+
+  it.each(FROM_WIKI)("$name : garde ses étapes d'apprivoisement, sans la marque « pas encore dans ASB »", ({ name, id }) => {
+    const method = TAMING_METHODS.find((m) => m.id === id);
+    expect(method?.name).toBe(name);
+    expect(method?.notInAsb).toBeUndefined();
+    expect(method?.steps.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("plus aucune fiche « stats à venir », et autant de pages publiques qu'avant (sitemap)", () => {
+    expect(publicList.filter((e) => e.pending)).toEqual([]);
+    expect(publicList).toHaveLength(catalog.length);
+    // the 7 moved from "stats à venir" to the catalog: same number of pages
+    expect(publicList).toHaveLength(PUBLIC_PAGES_BEFORE_D50);
   });
 });
