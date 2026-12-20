@@ -1,4 +1,4 @@
-import { buildPublicCatalog } from "@ark-breeding/core";
+import { buildPublicCatalog, type SpeciesPicture } from "@ark-breeding/core";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Input } from "~/components/ui/input";
@@ -30,7 +30,13 @@ export async function loader() {
     import("@ark-breeding/core/taming-methods"),
   ]);
   return {
-    species: buildPublicCatalog(ASA_SPECIES, TAMING_METHODS).map(({ label, slug, name, pending }) => ({ label, slug, name, soon: pending?.dlc ?? null })),
+    species: buildPublicCatalog(ASA_SPECIES, TAMING_METHODS).map(({ label, slug, name, pending, image }) => ({
+      label,
+      slug,
+      name,
+      dlc: pending?.dlc ?? null,
+      image,
+    })),
   };
 }
 
@@ -62,15 +68,36 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
               to={`/especes/${s.slug}`}
               className={cn("block border bg-card p-1.5 text-center text-sm hover:border-primary hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 focus-visible:outline-none", PANEL_CUT)}
             >
-              <LazyCreature name={s.name} />
+              {s.image ? <DossierPicture name={s.name} image={s.image} /> : <LazyCreature name={s.name} />}
               <span className="block break-words">{s.label}</span>
-              {/* D-46: no stat or breeding time yet */}
-              {s.soon && <span className="block text-xs text-muted-foreground">{s.soon} · à venir</span>}
+              {/* D-46: the creature is out; it is the stats and breeding times that are not on the site yet */}
+              {s.dlc && <span className="block text-xs text-muted-foreground">{s.dlc} · stats à venir</span>}
             </Link>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * D-48: the dossier drawing of a creature with no colour mask, as it is (no tint, no filter), in the
+ * square of the other tiles: contained, so nothing of the creature is cut; the stone behind it is part
+ * of the picture, the muted band around it is the tile's.
+ */
+function DossierPicture({ name, image }: { name: string; image: SpeciesPicture }) {
+  return (
+    <span className="relative mx-auto block aspect-square w-full bg-muted">
+      <img
+        src={`/creatures/${encodeURIComponent(image.file)}`}
+        width={image.width}
+        height={image.height}
+        alt={`Dessin du dossier de ${name} dans ARK`}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 size-full object-contain"
+      />
+    </span>
   );
 }
 

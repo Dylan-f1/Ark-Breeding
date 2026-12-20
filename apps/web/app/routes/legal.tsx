@@ -95,6 +95,15 @@ export default function Legal() {
           Studio Wildcard. Elles sont hébergées avec le site, avec leur licence (/creatures/LICENSE.txt).
         </p>
         <p>
+          Les dessins des 8 créatures de Dragontopia qui n'ont pas encore de stats sur le site (Khoron, Nanuqo, Pyraxus, Qilin,
+          Silvanor, Vitryon, Xeranox, Zuffin) sont les images des dossiers de ces créatures dans ARK: Survival Ascended, ©
+          Studio Wildcard. Nous les avons récupérées sur{" "}
+          <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
+            ark.wiki.gg
+          </a>{" "}
+          et recadrées, sans autre retouche. Elles sont retirées sur simple demande de Studio Wildcard.
+        </p>
+        <p>
           La police{" "}
           <a className="underline underline-offset-2" href="https://github.com/Omnibus-Type/Saira" rel="noreferrer" target="_blank">
             Saira

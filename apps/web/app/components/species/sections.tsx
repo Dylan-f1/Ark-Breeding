@@ -1,4 +1,4 @@
-import { OFFICIAL_SERVER_MULTIPLIERS, breedingTimes, type RawSpecies } from "@ark-breeding/core";
+import { OFFICIAL_SERVER_MULTIPLIERS, breedingTimes, type RawSpecies, type SpeciesPicture } from "@ark-breeding/core";
 import { PawPrint } from "lucide-react";
 import { Link } from "react-router";
 import { Panel } from "~/components/layout/page";
@@ -35,11 +35,27 @@ export function SpeciesFigure({ species }: { species: SpeciesPageData }) {
 }
 
 /**
- * D-46: a creature out in the game with no stat or breeding value on the site yet. No picture exists
- * for it, so the figure is the neutral paw of the lists (the drawing manifest has no such name); the
- * notice takes the place of the Breeding panel and of the base stats, with no value made up.
+ * D-46: a creature out in the game with no stat or breeding value on the site yet; the notice takes
+ * the place of the Breeding panel and of the base stats, with no value made up. D-48: its picture is
+ * the dossier drawing of ARK, shown as it is (no colour regions, no mask, no tint), the stone
+ * background being part of it. With no picture, the figure is the neutral paw of the lists.
  */
-export function PendingFigure() {
+export function PendingFigure({ name, image }: { name: string; image: SpeciesPicture | null }) {
+  if (image) {
+    return (
+      <figure className="min-w-0 space-y-2">
+        <img
+          src={`/creatures/${encodeURIComponent(image.file)}`}
+          width={image.width}
+          height={image.height}
+          alt={`Dessin du dossier de ${name} dans ARK`}
+          decoding="async"
+          className={cn("mx-auto h-auto w-full max-w-lg border", PANEL_CUT)}
+        />
+        <figcaption className="text-sm text-muted-foreground">Dessin du dossier de la créature dans ARK, © Studio Wildcard.</figcaption>
+      </figure>
+    );
+  }
   return (
     <figure className="min-w-0 space-y-2">
       {/* the same grey paw as the tiles of the list, drawn in the pre-rendered page itself */}

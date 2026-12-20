@@ -195,19 +195,36 @@ le plan gardent `buildCatalog`. Si ASB publie l'espèce (même identifiant ou m�
 une fiche normale, sans doublon (testé) ; l'entrée `notInAsb` est alors à retirer de
 `taming-methods.ts` (le test de `taming.test.ts` le rappelle).
 
-- **Fiche** : à la place du dessin, la patte grise des tuiles (coins coupés, tirée dans le HTML
-  pré-rendu), légende « Pas encore de dessin pour cette créature » ; nom, ligne « Extension
+- **Fiche** : le dessin du dossier de la créature dans ARK (D-48, plus bas) ; à défaut, la patte
+  grise des tuiles (coins coupés, tirée dans le HTML pré-rendu), légende « Pas encore de dessin pour
+  cette créature » ; nom, ligne « Extension
   Dragontopia (sortie le 10/12/2026) » ; une seule action,
   « Apprivoiser un X » (`/apprivoiser?espece=<id>`), connecté ou non, sans phrase de connexion.
   Panneau « Stats et élevage pas encore publiés » à la place d'Élevage et des stats de base : les
   valeurs ne sont pas encore disponibles, elles arriveront avec une prochaine mise à jour des
   données. Ni Mes dinos, ni plan, ni minuteurs, ni ajout, ni régions de couleur ; aucune valeur
   inventée. Précédente / Toutes les espèces / Suivante comme les autres, dans l'ordre alphabétique.
-- **Liste** : tuile comme les autres, avec la ligne « Dragontopia · à venir » en petit sous le nom.
+- **Liste** : tuile comme les autres, avec la ligne « Dragontopia · stats à venir » en petit sous le
+  nom. Corrigé le 20/12/2026 : « Dragontopia · à venir » laissait croire que la créature n'était pas
+  sortie (l'extension l'est depuis le 10/12/2026) ; ce qui manque, ce sont les stats et le temps
+  d'élevage, comme le dit l'encadré de la fiche.
 - **SEO** : titre « X (Dragontopia) : apprivoisement dans ARK Survival Ascended », description qui
   annonce « Stats et élevage pas encore publiés » ; fil d'Ariane comme les autres fiches.
 - Les étapes d'apprivoisement (CC BY-NC-SA) restent sur `/apprivoiser`, qui ne renvoie pas encore vers
   ces fiches (son lien « fiche de l'espèce » parle d'incubation et de maturation).
+- **Images (20/12/2026, D-48)** : les 8 créatures ont chacune le dessin de leur dossier dans ARK
+  (ark.wiki.gg, `ASA_<Nom>_Doss.png`, © Studio Wildcard) : une créature façon vitrail sur un fond de
+  pierre grise, recadrée par nous, en WebP (≈ 640 px de large, 40 à 67 Ko), dans
+  `apps/web/public/creatures/<Nom>_ASA.webp`. Pas de masque `_m` : aucun coloriage par région, ni
+  filtre ni teinte, l'image telle quelle (le fond de pierre en fait partie). La donnée est un champ
+  `image { file, width, height }` de chaque méthode `notInAsb` (`taming-methods.ts`), repris par
+  `buildPublicCatalog` (`PublicSpeciesEntry.image`, null sinon) ; sans image, repli sur la patte grise.
+  Fiche : `<img>` avec `width`/`height` (pas de saut de mise en page), liseré aux coins coupés des
+  tuiles (ni ombre ni arrondi), `alt` « Dessin du dossier de X dans ARK », légende « Dessin du dossier
+  de la créature dans ARK, © Studio Wildcard. ». Liste : la même image dans le carré de la tuile,
+  `object-contain` (rien n'est coupé ; les images ne sont pas carrées, une bande grise de la tuile
+  reste au-dessus et en dessous), `loading="lazy"`. Crédit dans les mentions légales. La page
+  `/apprivoiser` n'affiche pas ces images (patte grise).
 - Non vérifié dans un navigateur (seulement le HTML pré-rendu et les tests).
 
 ## Choix de Dylan (01/11/2026, D-35)

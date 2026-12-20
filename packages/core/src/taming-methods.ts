@@ -4,6 +4,7 @@
 // quoted are the wiki's, on the page given in `sources`.
 //
 // Own entry point (through `taming-data.ts`): the library never loads these texts.
+import type { SpeciesPicture } from "./catalog";
 import type { TamingMethod, TamingMethodSource } from "./taming";
 
 const CONSULTED = "2026-12-14";
@@ -13,6 +14,12 @@ const wiki = (title: string): TamingMethodSource => ({
 });
 
 const DRAGONTOPIA = { dlc: "Dragontopia", released: "2026-12-10" } as const;
+
+/**
+ * D-48: the creature's dossier picture in ARK (ark.wiki.gg, ASA_<Name>_Doss.png, © Studio Wildcard),
+ * cropped by us and hosted in apps/web/public/creatures. No colour mask: shown as it is.
+ */
+const dossier = (name: string, width: number, height: number): SpeciesPicture => ({ file: `${name}_ASA.webp`, width, height });
 
 const WYVERN_STEPS = [
   "Une Wyvern adulte ne s'apprivoise pas : il faut voler un œuf fécondé dans un nid de Wyverns sauvages.",
@@ -344,6 +351,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Khoron")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Khoron", 640, 541),
   },
   {
     id: "ClassicDragon_Ice_Character_BP",
@@ -361,6 +369,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Nanuqo")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Nanuqo", 640, 514),
   },
   {
     id: "ClassicDragon_Fire_Character_BP",
@@ -377,6 +386,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Pyraxus")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Pyraxus", 640, 536),
   },
   {
     id: "ClassicDragon_Grass_Character_BP",
@@ -393,6 +403,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Silvanor")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Silvanor", 640, 538),
   },
   {
     id: "ClassicDragon_Crystal_Character_BP",
@@ -409,6 +420,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Vitryon")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Vitryon", 640, 568),
   },
   {
     id: "XWing_Character_BP",
@@ -428,6 +440,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Xeranox")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Xeranox", 640, 537),
   },
   {
     id: "DracoPorcupine_Character_BP",
@@ -445,6 +458,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Zuffin")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Zuffin", 628, 640),
   },
   {
     id: "Qilin_Character_BP",
@@ -461,6 +475,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Qilin")],
     consulted: CONSULTED,
     notInAsb: DRAGONTOPIA,
+    image: dossier("Qilin", 640, 479),
   },
 ];
 

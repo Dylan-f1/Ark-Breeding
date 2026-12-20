@@ -79,12 +79,23 @@ export function buildCatalog(all: readonly RawSpecies[]): CatalogEntry[] {
     .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
 
+/**
+ * A picture hosted with the site (`apps/web/public/creatures/<file>`), shown as it is, with its size
+ * so the page does not jump while it loads. Only the creatures with no coloured render have one (D-48).
+ */
+export interface SpeciesPicture {
+  file: string;
+  width: number;
+  height: number;
+}
+
 /** What `buildPublicCatalog` needs of a taming method: see `TamingMethod` (taming.ts). */
 export interface PublicSpeciesSource {
   id: string;
   /** English name, as in the game. */
   name: string;
   notInAsb?: { dlc: string; released: string };
+  image?: SpeciesPicture;
 }
 
 /**
@@ -101,6 +112,8 @@ export interface PublicSpeciesEntry {
   data: CatalogEntry | null;
   /** Set exactly when `data` is null: the DLC the creature comes with and its release day. */
   pending: { dlc: string; released: string } | null;
+  /** Picture of a creature with no data (D-48); null for the others, or when it has none yet. */
+  image: SpeciesPicture | null;
 }
 
 /**
@@ -119,6 +132,7 @@ export function buildPublicCatalog(all: readonly RawSpecies[], methods: readonly
     name: e.raw.name,
     data: e,
     pending: null,
+    image: null,
   }));
   for (const m of methods) {
     if (!m.notInAsb) continue;
@@ -126,7 +140,7 @@ export function buildPublicCatalog(all: readonly RawSpecies[], methods: readonly
     if (known.has(m.id) || known.has(slug)) continue;
     known.add(m.id);
     known.add(slug);
-    entries.push({ id: m.id, label: m.name, slug, name: m.name, data: null, pending: m.notInAsb });
+    entries.push({ id: m.id, label: m.name, slug, name: m.name, data: null, pending: m.notInAsb, image: m.image ?? null });
   }
   return entries.sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
