@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildCatalog, buildPublicCatalog, speciesSlug } from "./catalog";
 import { ASA_SPECIES } from "./species-data";
@@ -28,6 +29,25 @@ describe("buildPublicCatalog (D-46)", () => {
       expect(e.name).toBe(e.label);
     }
     for (const e of publicList.filter((e) => !e.pending)) expect(e.data?.id).toBe(e.id);
+  });
+
+  it("donne à chacune son image, présente dans public/creatures avec ses dimensions (D-48)", () => {
+    for (const e of pending) {
+      expect(e.image).toEqual({ file: `${e.name}_ASA.webp`, width: expect.any(Number), height: expect.any(Number) });
+      const file = new URL(`../../../apps/web/public/creatures/${e.image!.file}`, import.meta.url);
+      expect(existsSync(file), e.image!.file).toBe(true);
+      // WebP lossy (VP8): width and height are 14 bits at bytes 26 and 28
+      const bytes = readFileSync(file);
+      expect(bytes.toString("ascii", 12, 16)).toBe("VP8 ");
+      expect([bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff]).toEqual([e.image!.width, e.image!.height]);
+    }
+    // the others keep their coloured render: no picture field
+    for (const e of publicList.filter((e) => !e.pending)) expect(e.image).toBeNull();
+  });
+
+  it("une créature sans image reste gérée : image nulle", () => {
+    const list = buildPublicCatalog(ASA_SPECIES, [{ id: "Sans_Character_BP", name: "Sans", notInAsb: { dlc: "Test", released: "2026-12-10" } }]);
+    expect(list.find((e) => e.label === "Sans")?.image).toBeNull();
   });
 
   it("n'a ni doublon d'adresse ni d'identifiant, et reste trié par nom", () => {

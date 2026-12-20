@@ -28,8 +28,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   const entry = catalog[i]!;
   const around = { previous: near(i - 1), next: near(i + 1) };
   if (!entry.data) {
-    const { id, label, name, slug, pending } = entry;
-    return { kind: "pending" as const, species: { id, label, name, slug, dlc: pending!.dlc, released: pending!.released }, ...around };
+    const { id, label, name, slug, pending, image } = entry;
+    return { kind: "pending" as const, species: { id, label, name, slug, dlc: pending!.dlc, released: pending!.released, image }, ...around };
   }
   return {
     kind: "full" as const,
@@ -87,7 +87,7 @@ function PendingSpecies({ data }: { data: Extract<Route.ComponentProps["loaderDa
   return (
     <article className="space-y-6">
       <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
-        <PendingFigure />
+        <PendingFigure name={species.name} image={species.image} />
         <div className="min-w-0 space-y-5">
           <div>
             <PageTitle>{species.label}</PageTitle>
