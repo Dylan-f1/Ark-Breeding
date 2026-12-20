@@ -253,7 +253,7 @@ const exported = exportRes.ok ? JSON.parse(exportText) : null;
 check(
   "EF-21 H télécharge un fichier JSON daté",
   exportRes.status === 200 &&
-    /^attachment; filename="ark-breeding-\d{4}-\d{2}-\d{2}\.json"$/.test(exportRes.headers.get("content-disposition") ?? ""),
+    /^attachment; filename="way-of-ark-\d{4}-\d{2}-\d{2}\.json"$/.test(exportRes.headers.get("content-disposition") ?? ""),
   exportRes.headers.get("content-disposition") ?? String(exportRes.status),
 );
 check(

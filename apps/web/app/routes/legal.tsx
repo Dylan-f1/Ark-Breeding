@@ -2,11 +2,12 @@ import { Link } from "react-router";
 import asbLicense from "@ark-breeding/core/data/ASB-LICENSE.txt?raw";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { publicMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/legal";
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
-    title: "Mentions légales et crédits — Ark-breeding",
+    title: `Mentions légales et crédits — ${SITE_NAME}`,
     description:
       "Site de fans non officiel pour ARK Survival Ascended : éditeur, hébergement, données personnelles et crédits des sources utilisées (ARK Smart Breeding, wiki d'ARK, polices).",
     path: "/mentions-legales",
@@ -21,7 +22,7 @@ export default function Legal() {
 
       <Panel title="Site non officiel" bodyClassName="space-y-2">
         <p>
-          Ark-breeding est un site de fans, sans lien avec Studio Wildcard ni Snail Games. ARK: Survival
+          {SITE_NAME} est un site de fans, sans lien avec Studio Wildcard ni Snail Games. ARK: Survival
           Ascended et ARK: Survival Evolved sont des marques de leurs propriétaires respectifs.
         </p>
       </Panel>

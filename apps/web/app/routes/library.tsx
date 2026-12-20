@@ -25,10 +25,11 @@ import { applySettingsToLibrary, recomputeSummary } from "~/lib/recompute";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/library";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Bibliothèque — Ark-breeding");
+  return privateMeta(`Bibliothèque — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

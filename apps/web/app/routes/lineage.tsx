@@ -28,10 +28,11 @@ import { libraryMutations, type MutationInfo } from "~/lib/parents";
 import { useSpeciesData } from "~/lib/species";
 import { cn } from "~/lib/utils";
 import { privateMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/lineage";
 
 export function meta({}: Route.MetaArgs) {
-  return privateMeta("Plan d'élevage — Ark-breeding");
+  return privateMeta(`Plan d'élevage — ${SITE_NAME}`);
 }
 
 export async function clientLoader() {

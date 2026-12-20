@@ -2,6 +2,7 @@ import { BookOpen, Dna, Drumstick, Timer, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { SiteFooter } from "~/components/layout/site-footer";
+import { SITE_NAME } from "~/lib/site";
 
 const SECTIONS = [
   { to: "/bibliotheque", label: "Bibliothèque", Icon: BookOpen, signedIn: false },
@@ -28,12 +29,12 @@ export function AppShell({ signedIn, account }: { signedIn: boolean; account: Re
       <header className="flex items-center justify-between gap-3 border-b bg-card px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-8 md:border-r md:border-b-0 md:px-0 md:py-5">
         <Link
           to="/"
-          aria-label="Ark-breeding, accueil"
+          aria-label={`${SITE_NAME}, accueil`}
           className="text-xl font-bold whitespace-nowrap text-primary [font-stretch:62%] md:text-center lg:px-5 lg:text-left lg:text-2xl"
         >
-          <span className="md:hidden lg:inline">Ark-breeding</span>
+          <span className="md:hidden lg:inline">{SITE_NAME}</span>
           <span className="hidden md:inline lg:hidden" aria-hidden>
-            AB
+            WA
           </span>
         </Link>
         <nav

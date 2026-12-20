@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { WEBSITE_LD, publicMeta } from "~/lib/meta";
+import { SITE_NAME } from "~/lib/site";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
-    title: "Ark-breeding — de l'apprivoisement au dino parfait, sur ARK Survival Ascended",
+    title: `${SITE_NAME} — de l'apprivoisement au dino parfait, sur ARK Survival Ascended`,
     description:
       "Extracteur de stats, bibliothèque partagée par tribu, plan d'élevage et suivi des mutations pour ARK Survival Ascended. Sur mobile comme sur PC.",
     path: "/",

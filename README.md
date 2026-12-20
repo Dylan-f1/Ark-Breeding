@@ -1,8 +1,10 @@
-# Ark-Breeding
+# Way of Ark
 
 Outil web d'élevage pour **ARK: Survival Ascended** : extracteur de stats, bibliothèque
 partagée par tribu, plan d'élevage, généalogie et suivi des mutations. Utilisable sur mobile
-comme sur PC. Nom provisoire.
+comme sur PC. Le site s'appelle « Way of Ark » (D-45, domaines wayofark.fr et wayofark.com) ;
+le dépôt, les paquets npm (`@ark-breeding/*`), le Worker et la base D1 gardent le nom
+technique `ark-breeding`.
 
 > Site de fans non officiel, sans lien avec Studio Wildcard. Données d'espèces issues
 > d'[ARK Smart Breeding](https://github.com/cadon/ARKStatsExtractor) (licence MIT).

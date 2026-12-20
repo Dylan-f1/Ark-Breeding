@@ -4,4 +4,4 @@ import { normalizeSiteUrl } from "./site-url.ts";
 export const SITE_URL = normalizeSiteUrl(import.meta.env.VITE_SITE_URL);
 
 /** Name of the site, as written in titles and in the structured data. */
-export const SITE_NAME = "Ark-breeding";
+export const SITE_NAME = "Way of Ark";

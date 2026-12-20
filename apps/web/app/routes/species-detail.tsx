@@ -5,7 +5,7 @@ import { MySpeciesLine } from "~/components/species/my-line";
 import { BaseStats, BreedingPanel, PendingFigure, PendingNotice, SpeciesFigure, SpeciesNeighbours } from "~/components/species/sections";
 import { useSpeciesPlayer } from "~/components/species/use-species-player";
 import { publicMeta } from "~/lib/meta";
-import { SITE_URL } from "~/lib/site";
+import { SITE_NAME, SITE_URL } from "~/lib/site";
 import { formatDuration, speciesPageData } from "~/lib/species-page";
 import type { Route } from "./+types/species-detail";
 
@@ -41,21 +41,21 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export function meta({ data }: Route.MetaArgs) {
-  if (!data) return [{ title: "Espèce introuvable — Ark-breeding" }];
+  if (!data) return [{ title: `Espèce introuvable — ${SITE_NAME}` }];
   const { label, slug } = data.species;
   let title: string;
   let description: string;
   if (data.kind === "pending") {
     // D-46: no stat to promise; what the page does hold is the taming link and the DLC
-    title = `${label} (${data.species.dlc}) : apprivoisement dans ARK Survival Ascended — Ark-breeding`;
+    title = `${label} (${data.species.dlc}) : apprivoisement dans ARK Survival Ascended — ${SITE_NAME}`;
     description = `Le ${label}, créature de l'extension ${data.species.dlc} d'ARK Survival Ascended : étapes pour l'apprivoiser. Stats et élevage pas encore publiés.`;
   } else {
     const { breeding } = data.species;
     const times = breeding
       ? ` ${breeding.birth.kind === "egg" ? "Incubation" : "Gestation"} : ${formatDuration(breeding.birth.seconds)}, maturation : ${formatDuration(breeding.maturation)}.`
       : "";
-    title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — Ark-breeding`;
-    description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec Ark-breeding.`;
+    title = `${label} : stats, incubation et maturation (ARK Survival Ascended) — ${SITE_NAME}`;
+    description = `Stats de base et gain par niveau du ${label} dans ARK Survival Ascended.${times} Suis tes lignées, mutations et meilleurs couples avec ${SITE_NAME}.`;
   }
   return publicMeta({
     title,
