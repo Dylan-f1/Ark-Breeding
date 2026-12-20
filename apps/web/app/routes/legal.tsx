@@ -1,9 +1,13 @@
+import { Fragment } from "react";
 import { Link } from "react-router";
 import asbLicense from "@ark-breeding/core/data/ASB-LICENSE.txt?raw";
 import { PageHeader, Panel } from "~/components/layout/page";
 import { publicMeta } from "~/lib/meta";
 import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/legal";
+
+/** D-50: the wiki pages the stats of these creatures come from (packages/core/src/own-species.ts). */
+const DRAGONTOPIA_WIKI_PAGES = ["Khoron", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Xeranox", "Zuffin"];
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
@@ -85,6 +89,20 @@ export default function Legal() {
           </a>{" "}
           ; ces étapes sont partagées sous la même licence, sans usage commercial.
         </p>
+        <p>
+          Les valeurs de stats des 7 créatures de Dragontopia qu'ASB n'a pas encore viennent des tableaux de stats du wiki
+          d'ARK, pages{" "}
+          {DRAGONTOPIA_WIKI_PAGES.map((name, i) => (
+            <Fragment key={name}>
+              {i > 0 && (i === DRAGONTOPIA_WIKI_PAGES.length - 1 ? " et " : ", ")}
+              <a className="underline underline-offset-2" href={`https://ark.wiki.gg/wiki/${name}`} rel="noreferrer" target="_blank">
+                {name}
+              </a>
+            </Fragment>
+          ))}
+          , lues le 20/12/2026 (licence Creative Commons BY-NC-SA 4.0, mêmes conditions que ci-dessus). Celles du Vitryon
+          sont mesurées sur des exports du jeu et contrôlées sur sa page du wiki. Un relevé en jeu passe avant le wiki.
+        </p>
                 <pre className="overflow-x-auto border bg-card p-4 text-xs whitespace-pre-wrap">{asbLicense}</pre>
         <p>
           Les images des créatures, coloriées région par région comme dans ASB, viennent de{" "}
@@ -95,7 +113,7 @@ export default function Legal() {
           Studio Wildcard. Elles sont hébergées avec le site, avec leur licence (/creatures/LICENSE.txt).
         </p>
         <p>
-          Les dessins des 8 créatures de Dragontopia qui n'ont pas encore de stats sur le site (Khoron, Nanuqo, Pyraxus, Qilin,
+          Les dessins des 8 créatures de Dragontopia qu'ASB n'a pas encore (Khoron, Nanuqo, Pyraxus, Qilin,
           Silvanor, Vitryon, Xeranox, Zuffin) sont les images des dossiers de ces créatures dans ARK: Survival Ascended, ©
           Studio Wildcard. Nous les avons récupérées sur{" "}
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">

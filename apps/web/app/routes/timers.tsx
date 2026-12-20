@@ -258,9 +258,9 @@ function NewTimer({
   const [elapsed, setElapsed] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // only the species that breed
+  // only the species that breed and whose breeding times are known (not those of D-47 yet)
   const options = useMemo(() => {
-    const ids = new Set(speciesData.catalog.map((c) => c.id));
+    const ids = new Set(speciesData.catalog.filter((c) => c.raw.breeding).map((c) => c.id));
     return speciesData.options.filter((o) => ids.has(o.id));
   }, [speciesData]);
   const raw = speciesId ? speciesData.byId(speciesId)?.raw : undefined;

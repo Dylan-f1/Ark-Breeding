@@ -13,8 +13,6 @@ const wiki = (title: string): TamingMethodSource => ({
   url: `https://ark.wiki.gg/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
 });
 
-const DRAGONTOPIA = { dlc: "Dragontopia", released: "2026-12-10" } as const;
-
 /**
  * D-48: the creature's dossier picture in ARK (ark.wiki.gg, ASA_<Name>_Doss.png, © Studio Wildcard),
  * cropped by us and hosted in apps/web/public/creatures. No colour mask: shown as it is.
@@ -332,7 +330,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     sources: [wiki("Pulmonoscorpius Monarch")],
     consulted: CONSULTED,
   },
-  // --- Dragontopia (10/12/2026), not in ASB yet ---
+  // --- Dragontopia (10/12/2026), not in ASB yet: our values instead (own-species.ts, D-47, D-50) ---
   {
     id: "DracoHydra_Character_BP",
     name: "Khoron",
@@ -350,7 +348,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Khoron")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Khoron", 640, 541),
   },
   {
@@ -368,7 +366,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Nanuqo")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Nanuqo", 640, 514),
   },
   {
@@ -385,7 +383,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Pyraxus")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Pyraxus", 640, 536),
   },
   {
@@ -402,7 +400,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Silvanor")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Silvanor", 640, 538),
   },
   {
@@ -419,7 +417,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Vitryon")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-47: still not in ASB, but in the catalog with our own values (own-species.ts)
     image: dossier("Vitryon", 640, 568),
   },
   {
@@ -439,7 +437,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Xeranox")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Xeranox", 640, 537),
   },
   {
@@ -457,7 +455,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Zuffin")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Zuffin", 628, 640),
   },
   {
@@ -474,7 +472,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Qilin")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Qilin", 640, 479),
   },
 ];

@@ -288,12 +288,13 @@ describe("coverage of the catalog", () => {
     }
   });
 
-  it("with the hand-written steps (D-42): 113 calculable, 24 with steps, no special, 42 missing", () => {
+  // 32 with steps: the 8 creatures of Dragontopia ASB lacks joined the catalog with our own values (D-47, D-50)
+  it("with the hand-written steps (D-42): 113 calculable, 32 with steps, no special, 42 missing", () => {
     const groups: Record<string, string[]> = { calculable: [], steps: [], special: [], missing: [] };
     for (const e of entries) groups[tamingDisplay(findTamingSpecies(e.raw.blueprintPath), findTamingMethod(e.id))]!.push(e.label);
     expect(Object.values(groups).flat()).toHaveLength(entries.length);
     expect(groups.calculable).toHaveLength(113);
-    expect(groups.steps).toHaveLength(24);
+    expect(groups.steps).toHaveLength(32);
     // the Astral creatures, the only special ones, are left out of the catalog (D-39)
     expect(groups.special).toEqual([]);
     expect(groups.missing).toHaveLength(42);
@@ -338,7 +339,10 @@ describe("hand-written taming steps (D-42)", () => {
   });
 
   it("the 11 creatures of Dragontopia have their steps", () => {
-    const dragontopia = TAMING_METHODS.filter((m) => m.notInAsb?.dlc === "Dragontopia" || ["Umbra", "Lumina", "Gargantar"].includes(m.name));
+    // all in the catalog now (ASB's values, or ours: D-47, D-50), none marked "not in ASB"
+    expect(TAMING_METHODS.filter((m) => m.notInAsb)).toEqual([]);
+    const dragontopiaNames = ["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"];
+    const dragontopia = TAMING_METHODS.filter((m) => dragontopiaNames.includes(m.name));
     expect(dragontopia.map((m) => m.name).sort()).toEqual(
       ["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"],
     );

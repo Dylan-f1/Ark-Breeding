@@ -28,12 +28,14 @@ describe("sitemap.xml (ENF-05)", () => {
     expect(new Set(locs).size).toBe(locs.length);
   });
 
-  it("contient aussi une adresse par créature de Dragontopia sans données (D-46)", () => {
-    const slugs = ["khoron", "nanuqo", "pyraxus", "qilin", "silvanor", "vitryon", "xeranox", "zuffin"];
-    for (const slug of slugs) expect(locs).toContain(`${SITE}/especes/${slug}`);
-    // and none of them is in the catalog of the library
+  it("garde l'adresse des 8 créatures de Dragontopia, passées au catalogue avec nos valeurs (D-47, D-50), une seule fois", () => {
     const catalog = new Set(buildCatalog(ASA_SPECIES).map((e) => e.slug));
-    for (const slug of slugs) expect(catalog.has(slug)).toBe(false);
+    for (const slug of ["khoron", "nanuqo", "pyraxus", "qilin", "silvanor", "vitryon", "xeranox", "zuffin"]) {
+      expect(locs.filter((l) => l === `${SITE}/especes/${slug}`), slug).toHaveLength(1);
+      expect(catalog.has(slug), slug).toBe(true);
+    }
+    // same number of species pages as before D-50 (the 7 were "stats à venir" pages)
+    expect(locs.filter((l) => l!.startsWith(`${SITE}/especes/`))).toHaveLength(187);
   });
 
   it("ne liste aucune page privée", () => {
@@ -104,14 +106,13 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("la fiche d'une créature sans données annonce « pas encore publiés » et ne promet aucune stat (D-46)", () => {
+  it("la fiche du Khoron a ses stats (wiki, D-50), sans temps d'élevage promis", () => {
     const html = page("/especes/khoron");
-    expect(html).toContain("pas encore publiés");
-    expect(html).toContain("Dragontopia");
+    expect(html).not.toContain("pas encore publiés");
+    expect(html).toContain("Stats de base et gain par niveau");
+    expect(html).toContain("pas encore été relevés");
     expect(html).toContain('/apprivoiser?espece=');
-    expect(html).not.toContain("Stats de base et gain par niveau");
-    expect(html).not.toContain("Plan d&#x27;élevage");
-    expect(tag(html, /<title>([^<]+)<\/title>/)).not.toMatch(/stats, incubation/);
+    expect(tag(html, /<title>([^<]+)<\/title>/)).toMatch(/Khoron : stats et élevage/);
   });
 
   it("la fiche d'une créature de Dragontopia affiche le dessin de son dossier, tel quel (D-48)", () => {
@@ -125,10 +126,10 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
     expect(html).not.toContain("Pas encore de dessin");
   });
 
-  it("la liste des espèces ne laisse plus croire que ces créatures ne sont pas sorties (D-48)", () => {
+  it("la liste des espèces n'annonce plus de « stats à venir » (D-50) et garde les dessins des dossiers (D-48)", () => {
     const html = page("/especes");
     expect(html).not.toMatch(/Dragontopia(<!-- -->)? · à venir/);
-    expect(html).toContain("stats à venir");
+    expect(html).not.toContain("stats à venir");
     expect(html).toMatch(/<img[^>]*Zuffin_ASA\.webp[^>]*loading="lazy"/);
   });
 

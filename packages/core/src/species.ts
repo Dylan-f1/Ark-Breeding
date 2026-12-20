@@ -32,6 +32,11 @@ export interface RawSpecies {
     eggTempMin?: number;
     eggTempMax?: number;
   };
+  /**
+   * D-47: the species breeds, but its breeding times have not been measured yet (our values,
+   * own-species.ts): no `breeding` object, so no timer and no "Accoupler"; library and plan still work.
+   */
+  breedingTimesUnknown?: boolean;
   colorRegions?: (string | null)[];
 }
 
