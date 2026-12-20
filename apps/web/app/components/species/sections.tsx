@@ -10,8 +10,12 @@ import type { SpeciesPlayer } from "./use-species-player";
 
 // EF-18: the parts of a species page, as Dylan chose them on 19/12/2026 (docs/DESIGN.md, « Fiche espèce »).
 
-/** Choice 1 A and 5 C: the drawing on half the width, the colour regions as its caption. */
-export function SpeciesFigure({ species }: { species: SpeciesPageData }) {
+/**
+ * Choice 1 A and 5 C: the drawing on half the width, the colour regions as its caption. A species
+ * with no coloured render but a dossier picture (D-47, D-48: Vitryon) keeps that picture.
+ */
+export function SpeciesFigure({ species, image = null }: { species: SpeciesPageData; image?: SpeciesPicture | null }) {
+  if (image) return <PendingFigure name={species.name} image={image} />;
   return (
     <figure className="min-w-0 space-y-2">
       <TamingCreature name={species.name} className="mx-auto w-full max-w-lg" />
@@ -91,8 +95,10 @@ export function BreedingPanel(props: {
   values: Pick<RawSpecies, "breeding">;
   eggTemperature: [number, number] | null;
   player: SpeciesPlayer | null;
+  /** D-47: the species breeds, its times are not measured yet. */
+  timesUnknown?: boolean;
 }) {
-  const { values, eggTemperature, player } = props;
+  const { values, eggTemperature, player, timesUnknown = false } = props;
   const multipliers = player?.tribe.settings.multipliers ?? OFFICIAL_SERVER_MULTIPLIERS;
   const times = breedingTimes(values, multipliers);
   const tribe = player?.tribe;
@@ -119,6 +125,11 @@ export function BreedingPanel(props: {
             </>
           )}
         </dl>
+      ) : timesUnknown ? (
+        <p className="max-w-prose text-sm text-muted-foreground">
+          Cette créature se reproduit, mais ses temps d'incubation, de maturation et d'accouplement n'ont pas encore été relevés en
+          jeu. Ils arriveront avec une prochaine mise à jour ; d'ici là, pas de minuteur pour elle.
+        </p>
       ) : (
         <p className="text-sm text-muted-foreground">Cette créature ne se reproduit pas.</p>
       )}

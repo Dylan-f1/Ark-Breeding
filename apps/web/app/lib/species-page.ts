@@ -54,6 +54,8 @@ export interface SpeciesPageData {
     matingCooldown: [number, number];
     eggTemperature: [number, number] | null;
   } | null;
+  /** D-47: the species breeds, but its breeding times are not measured yet (`breeding` is null). */
+  breedingTimesUnknown: boolean;
   colorRegions: { index: number; name: string }[];
 }
 
@@ -90,6 +92,7 @@ export function speciesPageData(entry: CatalogEntry): SpeciesPageData {
             eggTemperature: b.gestationTime > 0 || b.eggTempMin === undefined ? null : [b.eggTempMin, b.eggTempMax ?? b.eggTempMin],
           }
         : null,
+    breedingTimesUnknown: !b && !!entry.raw.breedingTimesUnknown,
     colorRegions: (entry.raw.colorRegions ?? []).flatMap((name, index) => (name ? [{ index, name }] : [])),
   };
 }

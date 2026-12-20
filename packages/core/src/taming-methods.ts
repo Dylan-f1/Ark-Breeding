@@ -419,7 +419,7 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     toConfirm: false,
     sources: [wiki("Vitryon")],
     consulted: CONSULTED,
-    notInAsb: DRAGONTOPIA,
+    // D-47: still not in ASB, but in the catalog with our own values (own-species.ts)
     image: dossier("Vitryon", 640, 568),
   },
   {
