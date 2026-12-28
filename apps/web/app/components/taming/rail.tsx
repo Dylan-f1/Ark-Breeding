@@ -1,6 +1,7 @@
 import type { TamingRates } from "@ark-breeding/core";
 import { PANEL_CUT } from "~/components/taming/panel";
 import { SpeciesPicker, type SpeciesOption } from "~/components/taming/species-picker";
+import { STEP_BUTTON } from "~/components/taming/stepper";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
@@ -37,8 +38,6 @@ const RATE_FIELDS = [
 
 const parse = (t: string) => Number.parseFloat(t.replace(",", "."));
 
-const step = "grid size-11 shrink-0 place-items-center rounded-md border border-input text-xl hover:border-foreground disabled:opacity-40 lg:size-10";
-
 /** D-41 redesign: the input column. Species, level, then one line that says which settings are on. */
 export function TamingRail(p: RailProps) {
   const set = (v: number) => p.onLevelText(String(Math.min(MAX_LEVEL, Math.max(1, v))));
@@ -50,7 +49,7 @@ export function TamingRail(p: RailProps) {
           Niveau
         </label>
         <div className="flex items-center gap-2">
-          <button type="button" aria-label="Niveau moins un" disabled={p.level <= 1} onClick={() => set(p.level - 1)} className={step}>
+          <button type="button" aria-label="Niveau moins un" disabled={p.level <= 1} onClick={() => set(p.level - 1)} className={STEP_BUTTON}>
             −
           </button>
           <input
@@ -64,7 +63,7 @@ export function TamingRail(p: RailProps) {
             onBlur={() => p.onLevelText(String(p.level))}
             className="w-[4.5ch] border-b-2 border-primary bg-transparent text-center text-3xl font-semibold tabular-nums text-primary"
           />
-          <button type="button" aria-label="Niveau plus un" disabled={p.level >= MAX_LEVEL} onClick={() => set(p.level + 1)} className={step}>
+          <button type="button" aria-label="Niveau plus un" disabled={p.level >= MAX_LEVEL} onClick={() => set(p.level + 1)} className={STEP_BUTTON}>
             +
           </button>
         </div>

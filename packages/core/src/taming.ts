@@ -240,11 +240,9 @@ export interface TamingOptions {
  */
 export const tamedAwake = (species: TamingSpecies) => !!species.nonViolent && !species.violent;
 
-export interface FoodResult {
-  /** Pieces of this food (one piece = `quantity` items when the food is fed in groups). */
-  pieces: number;
-  quantity: number;
-  /** Time to eat them, in seconds. */
+/** How a taming goes, whatever the foods it is made of. */
+export interface TamedResult {
+  /** Time to eat everything, in seconds. */
   seconds: number;
   /** Torpor to add on top of the creature's own, to keep it asleep (knock-out taming). */
   torporNeeded: number;
@@ -262,47 +260,82 @@ export interface FoodResult {
   hunger: number;
 }
 
-/** What it takes to tame a creature of this level with one kind of food; null if it cannot eat it. */
-export function tameWithFood(
+/** One food of a mix, as fed. */
+export interface FedFood {
+  name: string;
+  /** Pieces of this food (one piece = `quantity` items when the food is fed in groups). */
+  pieces: number;
+  quantity: number;
+}
+
+export interface FoodResult extends TamedResult, Omit<FedFood, "name"> {}
+
+export interface MixResult extends TamedResult {
+  /** In the order they are fed. */
+  foods: FedFood[];
+}
+
+/** A food of a mix, and how many pieces of it at most. */
+export interface FoodPortion {
+  name: string;
+  /** Ignored for the last food of the list, which fills whatever is left. */
+  max?: number;
+}
+
+/**
+ * Foods fed one after the other, each up to its maximum, the last one without limit (ported from
+ * ASB, Taming.TamingTimes). Null if the list is empty or the species cannot eat one of them.
+ */
+export function tameWithFoods(
   species: TamingSpecies,
   defaults: FoodTable,
   level: number,
-  foodName: string,
+  portions: readonly FoodPortion[],
   rates: TamingRates = OFFICIAL_TAMING_RATES,
   { awake = false, sanguineElixir = false }: TamingOptions = {},
-): FoodResult | null {
-  if (tamingSupport(species) !== "calculable") return null;
-  const food = findFood(species, defaults, foodName);
-  if (!food) return null;
+): MixResult | null {
+  if (tamingSupport(species) !== "calculable" || portions.length === 0) return null;
 
   const affinityNeeded = (species.affinityNeeded0! + species.affinityIncreasePL! * level) * (sanguineElixir ? 0.7 : 1);
-  const quantity = food.q ?? 1;
-  let foodAffinity = food.a * quantity;
-  let foodValue = food.f;
-  if (awake) {
-    foodAffinity *= species.wakeAffinityMult ?? 1;
-    foodValue *= species.wakeFoodDeplMult ?? 1;
+  const consumption = species.foodConsumptionBase! * species.foodConsumptionMult! * rates.foodDrain * rates.wildFoodDrain;
+  let affinityLeft = affinityNeeded;
+  let seconds = 0;
+  let hunger = 0;
+  // sum of pieces / affinity of a piece, what the effectiveness is lost on
+  let ineffectiveFeeding = 0;
+  const foods: FedFood[] = [];
+  for (const [i, { name, max }] of portions.entries()) {
+    const food = findFood(species, defaults, name);
+    if (!food) return null;
+    const quantity = food.q ?? 1;
+    let foodAffinity = food.a * quantity;
+    let foodValue = food.f;
+    if (awake) {
+      foodAffinity *= species.wakeAffinityMult ?? 1;
+      foodValue *= species.wakeFoodDeplMult ?? 1;
+    }
+    foodAffinity *= rates.tamingSpeed * HARD_CODED_TAMING_MULTIPLIER;
+    if (!(foodAffinity > 0 && foodValue > 0)) return null;
+
+    const limit = i === portions.length - 1 ? undefined : max;
+    const pieces = Math.min(Math.ceil(affinityLeft / foodAffinity), limit ?? Infinity);
+    affinityLeft -= pieces * foodAffinity;
+    // a limited food that fills the whole affinity can leave a floating-point crumb behind, which
+    // the next food would round up to one piece
+    if (limit !== undefined && affinityLeft <= affinityNeeded * 1e-9) affinityLeft = 0;
+    // the Mantis eats every 3 minutes, whatever its level
+    seconds += species.name === "Mantis" ? pieces * 180 : Math.ceil((pieces * foodValue) / consumption);
+    ineffectiveFeeding += pieces / foodAffinity;
+    hunger += pieces * food.f;
+    foods.push({ name, pieces, quantity });
   }
-  foodAffinity *= rates.tamingSpeed * HARD_CODED_TAMING_MULTIPLIER;
-  if (!(foodAffinity > 0 && foodValue > 0)) return null;
 
-  const pieces = Math.ceil(affinityNeeded / foodAffinity);
-  // the Mantis eats every 3 minutes, whatever its level
-  const seconds =
-    species.name === "Mantis"
-      ? pieces * 180
-      : Math.ceil(
-          (pieces * foodValue) /
-            (species.foodConsumptionBase! * species.foodConsumptionMult! * rates.foodDrain * rates.wildFoodDrain),
-        );
   // 1 / (1 + ineffectiveness × pieces / affinity), https://forums.unrealengine.com (taming parameters)
-  const effectiveness = Math.max(0, 1 / (1 + species.tamingIneffectiveness! * (pieces / foodAffinity)));
-
+  const effectiveness = Math.max(0, 1 / (1 + species.tamingIneffectiveness! * ineffectiveFeeding));
   const depletion = awake ? 0 : torporDepletionPerSecond(species.torporDepletionPS0 ?? 0, level, rates.torporDrain);
   const torporNeeded = awake ? 0 : Math.max(0, depletion * seconds - totalTorpor(species, level));
   return {
-    pieces,
-    quantity,
+    foods,
     seconds,
     torporNeeded,
     narcoberries: Math.ceil(torporNeeded / (7.5 + 3 * depletion)),
@@ -312,8 +345,24 @@ export function tameWithFood(
     effectiveness,
     bonusLevels: bonusLevels(level, effectiveness),
     tamedLevel: tamedLevel(level, effectiveness),
-    hunger: pieces * food.f,
+    hunger,
   };
+}
+
+/** What it takes to tame a creature of this level with one kind of food; null if it cannot eat it. */
+export function tameWithFood(
+  species: TamingSpecies,
+  defaults: FoodTable,
+  level: number,
+  foodName: string,
+  rates: TamingRates = OFFICIAL_TAMING_RATES,
+  options: TamingOptions = {},
+): FoodResult | null {
+  const mix = tameWithFoods(species, defaults, level, [{ name: foodName }], rates, options);
+  if (!mix) return null;
+  const { foods, ...result } = mix;
+  const { pieces, quantity } = foods[0]!;
+  return { pieces, quantity, ...result };
 }
 
 /** Levels the game adds when the taming ends: half the wild level at 100 % effectiveness, rounded down. */
@@ -330,6 +379,54 @@ export function tamedLevel(wildLevel: number, effectiveness: number): number {
 export function secondsUntilWakingUp(species: TamingSpecies, level: number, torpor: number, rates: TamingRates): number {
   const depletion = torporDepletionPerSecond(species.torporDepletionPS0 ?? 0, level, rates.torporDrain);
   return depletion > 0 ? Math.floor(torpor / depletion) : 0;
+}
+
+// Body parts, told from the bone names of `boneDamageAdjusters`. The labels live here only: `label`
+// names a weak point, `target` and `pronoun` build the warning about a protected part. When two parts
+// give the same bonus, the first of the list wins (the neck often has the value of the head).
+const BODY_PARTS = [
+  { bones: /head|jaw|muzzle|snout/i, label: "Tête", protectable: { target: "la tête", pronoun: "elle" } },
+  { bones: /eye/i, label: "Yeux" },
+  { bones: /bait/i, label: "Leurre" },
+  { bones: /gill/i, label: "Branchies" },
+  { bones: /tail/i, label: "Queue" },
+  { bones: /neck/i, label: "Cou" },
+  { bones: /spine/i, label: "Dos", protectable: { target: "le dos", pronoun: "il" } },
+  { bones: /body/i, label: "Tronc", protectable: { target: "le tronc", pronoun: "il" } },
+] as const;
+
+/** A bone whose name says nothing: no body part is ever guessed. */
+const UNKNOWN_PART = "Point faible";
+
+export interface WeakPoint {
+  /** French name of the body part, or "Point faible" for a bone that cannot be named. */
+  label: string;
+  multiplier: number;
+}
+
+export interface ProtectedPart {
+  /** "la tête", "le dos" or "le tronc". */
+  target: string;
+  pronoun: "elle" | "il";
+  /** Share of the torpor it takes, below 1. */
+  multiplier: number;
+}
+
+/**
+ * Where a hit adds the most torpor (null if nowhere adds more than elsewhere), and the parts not to
+ * aim at. A part is protected only if all its bones are: one of them at ×1 or more is worth aiming.
+ */
+export function bodyParts(species: TamingSpecies): { weakPoint: WeakPoint | null; protectedParts: ProtectedPart[] } {
+  const bones = Object.entries(species.boneDamageAdjusters ?? {});
+  const best = Math.max(1, ...bones.map(([, multiplier]) => multiplier));
+  const part = BODY_PARTS.find((p) => bones.some(([bone, m]) => m === best && p.bones.test(bone)));
+  const protectedParts = BODY_PARTS.flatMap((p) => {
+    if (!("protectable" in p)) return [];
+    const values = bones.filter(([bone]) => p.bones.test(bone)).map(([, m]) => m);
+    // the highest of them: the most one can get by aiming there
+    return values.length > 0 && values.every((m) => m < 1) ? [{ ...p.protectable, multiplier: Math.max(...values) }] : [];
+  });
+  return { weakPoint: best > 1 ? { label: part?.label ?? UNKNOWN_PART, multiplier: best } : null, protectedParts };
 }
 
 /**

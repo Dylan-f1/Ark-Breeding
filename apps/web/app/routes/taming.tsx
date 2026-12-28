@@ -4,8 +4,10 @@ import {
   OFFICIAL_TAMING_RATES,
   WEAPON_DAMAGE_MAX,
   WEAPON_DAMAGE_MIN,
+  bodyParts,
   buildCatalog,
   clampWeaponDamage,
+  displayedTamingFoods,
   type KnockoutMethod,
   type KnockoutWeaponId,
   knockoutCounts,
@@ -24,6 +26,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { foodRows } from "~/components/taming/food-results";
+import { mixParams, mixPlan, parseMix } from "~/components/taming/mix";
 import { FoodPanel, KoPanel, ManualKoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
 import { MAX_LEVEL, TamingRail } from "~/components/taming/rail";
 import { fetchCurrentTribe } from "~/lib/api";
@@ -151,7 +154,9 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const [source, setSource] = useState("Taux officiels (×1)");
   const [awakeChoice, setAwakeChoice] = useState(false);
   const [elixir, setElixir] = useState(false);
-  const [aimed, setAimed] = useState(false);
+  // the number chosen of the picked food (null: everything) and what completes it (null: the first other one)
+  const [count, setCount] = useState<number | null>(null);
+  const [filler, setFiller] = useState<string | null>(null);
   // each weapon's damage as typed; it belongs to the player's weapons, so it stays when the species changes
   const [damageTexts, setDamageTexts] = useState<DamageTexts>({});
   const [ready, setReady] = useState(false);
@@ -164,8 +169,15 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     if (level && /^\d{1,3}$/.test(level)) setLevelText(level);
     setAwakeChoice(params.get("eveillee") === "1");
     setElixir(params.get("elixir") === "1");
-    setAimed(params.get("viser") === "1");
     setDamageTexts(parseDamages(params.get("degats")));
+    // a mix is only read for the foods of the species the page shows
+    const shown = (species.find((s) => s.id === id) ?? species.find((s) => s.id === speciesId))?.data;
+    const mix = shown && parseMix(params, displayedTamingFoods(shown, foods).map((f) => f.name));
+    if (mix) {
+      setPick(mix.food);
+      setCount(mix.count);
+      setFiller(mix.filler);
+    }
     // rates typed by hand travel in the link and win over the tribe's
     const typed = parseRates(params.get("taux"));
     if (typed) {
@@ -194,16 +206,6 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const data = entry.data;
   // EF-29: a creature knocked out by hand has no weapon anywhere, in the link either
   const byHand = !!entry.knockout;
-  useEffect(() => {
-    if (!ready) return;
-    const next: Record<string, string> = { espece: speciesId, niveau: String(level) };
-    if (awakeChoice) next.eveillee = "1";
-    if (elixir) next.elixir = "1";
-    if (aimed && !byHand) next.viser = "1";
-    if (manualRates) next.taux = manualRates;
-    if (damagesLink && !byHand) next.degats = damagesLink;
-    setParams(next, { replace: true, preventScrollReset: true });
-  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, damagesLink, byHand, setParams]);
 
   const awake = !!data && (tamedAwake(data) || (awakeChoice && !!data.nonViolent));
   const asleep = data && !awake ? secondsUntilWakingUp(data, level, totalTorpor(data, level), rates) : 0;
@@ -216,13 +218,35 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
     [data, foods, level, rates, awake, elixir],
   );
 
-  const zone = data ? Math.max(1, ...Object.values(data.boneDamageAdjusters ?? {})) : 1;
-  const counts = useMemo(
-    () => (data && !awake && !byHand ? knockoutCounts(data, level, aimed ? zone : 1, damages) : []),
-    [data, awake, byHand, level, aimed, zone, damages],
-  );
+  const { weakPoint, protectedParts } = useMemo(() => (data ? bodyParts(data) : { weakPoint: null, protectedParts: [] }), [data]);
+  const counts = useMemo(() => {
+    if (!data || awake || byHand) return [];
+    const weak = weakPoint && knockoutCounts(data, level, weakPoint.multiplier, damages);
+    return knockoutCounts(data, level, 1, damages).map((c, i) => ({ ...c, weakCount: weak?.[i]!.count }));
+  }, [data, awake, byHand, level, weakPoint, damages]);
   // the food picked in the panel; the first of the list (the most effective) until the player picks another
   const current = rows.find((r) => r.name === pick) ?? rows[0];
+  // the chosen number belongs to the picked food: never applied to another one
+  const plan =
+    data && current
+      ? mixPlan(data, foods, level, rates, { awake, sanguineElixir: elixir }, rows, current, current.name === pick ? count : null, filler)
+      : null;
+  const mixLink = new URLSearchParams(plan && current ? mixParams(current.name, plan) : {}).toString();
+  const resetMix = () => {
+    setCount(null);
+    setFiller(null);
+  };
+
+  useEffect(() => {
+    if (!ready) return;
+    const next: Record<string, string> = { espece: speciesId, niveau: String(level) };
+    if (awakeChoice) next.eveillee = "1";
+    if (elixir) next.elixir = "1";
+    if (manualRates) next.taux = manualRates;
+    if (damagesLink && !byHand) next.degats = damagesLink;
+    Object.assign(next, Object.fromEntries(new URLSearchParams(mixLink)));
+    setParams(next, { replace: true, preventScrollReset: true });
+  }, [ready, speciesId, level, awakeChoice, elixir, manualRates, damagesLink, byHand, mixLink, setParams]);
 
   return (
     <div className="space-y-4">
@@ -240,6 +264,7 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
           onSpecies={(id) => {
             setSpeciesId(id);
             setPick(null);
+            resetMix();
           }}
           levelText={levelText}
           onLevelText={setLevelText}
@@ -259,15 +284,35 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
         />
 
         <div className="space-y-4">
-          {entry.support === "calculable" && data && current ? (
+          {entry.support === "calculable" && data && current && plan ? (
             <>
               {awake ? (
                 <Notice>Pas de KO : la créature reste éveillée, donne-lui la nourriture jusqu'à la fin de la jauge.</Notice>
               ) : (
-                <Verdict result={current.result} asleep={asleep} byHand={byHand} />
+                <Verdict result={plan.result} asleep={asleep} byHand={byHand} />
               )}
               <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${awake ? "" : "xl:grid-cols-2 xl:items-start"}`}>
-                <FoodPanel rows={rows} current={current} onPick={setPick} species={data} title={awake ? "Nourriture (apprivoisement éveillé)" : "Nourriture"} />
+                <FoodPanel
+                  rows={rows}
+                  current={current}
+                  onPick={(name) => {
+                    setPick(name);
+                    resetMix();
+                  }}
+                  species={data}
+                  title={awake ? "Nourriture (apprivoisement éveillé)" : "Nourriture"}
+                  plan={plan}
+                  onCount={(chosen) => {
+                    // pinned: the ranking moves with the level and the rates
+                    setPick(current.name);
+                    setCount(chosen);
+                    if (chosen === null) setFiller(null);
+                  }}
+                  onFiller={(name) => {
+                    setPick(current.name);
+                    setFiller(name);
+                  }}
+                />
                 {!awake &&
                   (entry.knockout ? (
                     // the number follows the level only, not the taming speed
@@ -275,14 +320,13 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
                   ) : (
                     <KoPanel
                       counts={counts}
+                      weakPoint={weakPoint}
+                      protectedParts={protectedParts}
                       damageTexts={damageTexts}
                       onDamageText={(id, text) => setDamageTexts((t) => ({ ...t, [id]: text }))}
                       onDamageBlur={(id) => setDamageTexts((t) => ({ ...t, [id]: percentText(damages[id] ?? DEFAULT_WEAPON_DAMAGE) }))}
                       torpor={totalTorpor(data, level)}
                       asleep={asleep}
-                      zone={zone}
-                      aimed={aimed}
-                      onAimed={setAimed}
                     />
                   ))}
               </div>

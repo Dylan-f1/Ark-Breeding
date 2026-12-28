@@ -25,11 +25,12 @@ const [base, asa, foods, license] = await Promise.all([
   fetchText(`${RAW}/LICENSE`),
 ]);
 
-// Same fields and conditions as Species.LoadOverrides() in ASB.
+// Same conditions as Species.LoadOverrides() in ASB, for the properties the site uses. An object
+// is replaced as a whole, never merged: the ASA boneDamageAdjusters drop every ASE body part.
 function applyOverrides(target, o) {
   const copy = ["name", "nameFemale", "nameMale", "variants", "fullStatsRaw", "altBaseStats",
     "TamedBaseHealthMultiplier", "statImprintMult", "mutationMult", "colors", "taming", "breeding",
-    "statNames", "isFlyer", "noGender", "matesWith", "statLevelUpsAdditive", "statCaps"];
+    "statNames", "isFlyer", "noGender", "matesWith", "statLevelUpsAdditive", "statCaps", "boneDamageAdjusters"];
   for (const key of copy) if (o[key] != null) target[key] = o[key];
   if (o.displayedStats != null && o.displayedStats !== -1) target.displayedStats = o.displayedStats;
   if (o.skipWildLevelStats) target.skipWildLevelStats = o.skipWildLevelStats;
