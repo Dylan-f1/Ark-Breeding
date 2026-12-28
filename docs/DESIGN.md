@@ -233,6 +233,37 @@ panneau Élevage dit que les temps ne sont pas encore relevés en jeu.
   `/apprivoiser` n'affiche pas ces images (patte grise).
 - Non vérifié dans un navigateur (seulement le HTML pré-rendu et les tests).
 
+## Apprivoiser : grille de nourriture, mise KO à la main, « À lui donner » (28/12/2026)
+
+Choix de Dylan du 28/12/2026 (1 B, 2 A, 3 A), sur `/apprivoiser` (EF-29). Composants dans
+`apps/web/app/components/taming/`. Vu dans le navigateur le 28/12/2026 à 1552 et 375 px (Paléoctopus, Rex, Qilin,
+Vitryon ; Zuffin et Umbra sur ordinateur) : aucun débordement ni nom coupé, flèches du clavier et focus corrects.
+
+- **Grille de nourriture** (`food-grid.tsx`), comme l'inventaire du jeu : le panneau Nourriture garde en
+  tête la nourriture choisie (quantité, temps, efficacité, niveau une fois apprivoisée), puis une seule
+  grille remplace la liste et le menu du téléphone, la même sur tous les écrans. Colonnes de 5,5 rem au
+  moins, remplies d'après la largeur du panneau. Case : image, quantité en grand (« par N » si la
+  nourriture se donne par repas), temps en petit, nom français sur 2 lignes au plus (Saira étroite ;
+  entier dans le nom accessible et au survol). Éclair cyan devant le temps de la plus rapide. Ordre :
+  de la plus efficace à la moins efficace.
+  - Case choisie : bord cyan doublé vers l'intérieur, fond cyan léger et coche dans le coin (pas la
+    couleur seule). Boutons radio natifs : les flèches du clavier changent de case ; focus en contour
+    clair dessiné dans la case (les coins coupés du panneau rogneraient un contour extérieur).
+  - Une espèce à valeurs non vérifiées (`foodsToConfirm`) : « Quantités à confirmer en jeu » en tête du
+    panneau, filet ambre ; le pied de page dit d'où viennent les nourritures.
+- **Mise KO : à la main** (Paléoctopus) : à la place du panneau des armes, même place (à droite de la
+  nourriture). Icône et « 25 biotoxines au minimum » (selon le niveau, pas le multiplicateur), étapes
+  numérotées, « À éviter », source et date de lecture, comme le panneau des étapes (pièces communes dans
+  `steps.tsx`). Aucune arme ni nombre de coups, ni dégâts dans le lien partagé. La phrase des
+  anti-réveil au-dessus ne parle que de l'après-KO, pour ne pas dire « rien à prévoir » à côté des
+  biotoxines à donner.
+- **Bande « À lui donner »** : au-dessus des étapes, sur fond `panel-2` à coins coupés : chaque objet
+  (image et nom français) puis la note ; la note seule pour les dragons à tablette ; rien sans objet ni
+  note. Aucune quantité inventée.
+- **Sans image** (`item-icon.tsx`, images dans `public/items/`) : jamais d'image cassée ni de dessin de
+  remplacement. Dans la grille, le nom prend la place de l'image ; dans la bande « À lui donner » et les
+  anti-réveil, le nom ou le nombre restent seuls. Les images portent `alt=""` : le nom est écrit à côté.
+
 ## Choix de Dylan (01/11/2026, D-35)
 
 Lien de la combinaison : `/refonte?d=c&carte=2&bouton=2&stat=1&repere=1&anim=1&densite=1&couleurs=3`
