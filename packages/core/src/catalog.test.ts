@@ -51,6 +51,12 @@ describe("buildPublicCatalog (D-46)", () => {
     expect(withPicture).toEqual(DRAGONTOPIA_OURS);
   });
 
+  it("garde au catalogue une espèce qui se reproduit sans temps d'élevage connus (D-49)", () => {
+    const raw = { blueprintPath: "/Game/Test/Prochaine_Character_BP.Prochaine_Character_BP", name: "Prochaine", fullStatsRaw: [], skipWildLevelStats: 0 };
+    expect(buildCatalog([raw])).toEqual([]);
+    expect(buildCatalog([{ ...raw, breedingTimesUnknown: true }]).map((e) => e.label)).toEqual(["Prochaine"]);
+  });
+
   it("une créature sans image reste gérée : image nulle", () => {
     const list = buildPublicCatalog(ASA_SPECIES, [{ id: "Sans_Character_BP", name: "Sans", notInAsb: { dlc: "Test", released: "2026-12-10" } }]);
     expect(list.find((e) => e.label === "Sans")?.image).toBeNull();

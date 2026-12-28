@@ -145,20 +145,25 @@ describe("D-47 Vitryon : nos valeurs, mesurées sur les exports du jeu", () => {
     }
   });
 
-  it("un Vitryon né en élevage, imprégné à 50 %, s'extrait sans temps de maturation connu", () => {
+  it.each([
+    { cas: "avec son temps de maturation", breeding: true },
+    { cas: "sans temps de maturation connu (D-49)", breeding: false },
+  ])("un Vitryon né en élevage, imprégné à 50 %, s'extrait $cas", ({ breeding }) => {
     // Given un bébé devenu adulte, niveaux connus, imprégnation 50 %
-    const species = prepareSpecies(findSpeciesById("ClassicDragon_Crystal_Character_BP")!, OFFICIAL_SERVER_SETTINGS.multipliers);
-    expect(species.maturationTimeAdjusted).toBeNull();
+    const vitryon = findSpeciesById("ClassicDragon_Crystal_Character_BP")!;
+    const raw = breeding ? vitryon : { ...vitryon, breeding: undefined, breedingTimesUnknown: true };
+    const species = prepareSpecies(raw, OFFICIAL_SERVER_SETTINGS.multipliers);
+    expect(species.maturationTimeAdjusted !== null).toBe(breeding);
     const wild = perStat([30, 31, 32, 33, 34, 35], 195);
     const values = wild.map((w, s) => calculateStatValue(species, s, { wild: w, dom: 0 }, { tamed: true, tamingEffectiveness: 1, imprintingBonus: 0.5, round: false }));
     // When il est extrait comme un export d'élevage
     const result = extractCreature({ species, level: 196, statValues: values, kind: "bred", imprintingBonus: 0.5, highPrecisionInputs: true, maxWildLevel: 150 });
-    // Then ses niveaux et son imprégnation sont retrouvés (l'imprégnation par câlin vaut 0 : aucun minuteur)
+    // Then ses niveaux et son imprégnation sont retrouvés (sans temps de maturation, un câlin vaut 0)
     expect(result.valid).toBe(true);
     expect(result.unique).toBe(true);
     expect(SIX.map((s) => result.results[s]![result.chosen[s]!]!.levelWild)).toEqual([30, 31, 32, 33, 34, 35]);
     expect(result.imprintingBonus).toBeCloseTo(0.5, 6);
-    expect(imprintingGainPerCuddle(species)).toBe(0);
+    expect(imprintingGainPerCuddle(species) > 0).toBe(breeding);
   });
 
   it("D-50 : avec le gain domestique de mêlée du wiki (0,1), les niveaux des jumelles de F Vitryon 1 sont impossibles", () => {
@@ -288,15 +293,60 @@ describe("D-50 les 7 autres créatures de Dragontopia, valeurs du wiki", () => {
   });
 });
 
-describe("D-49 nos espèces se reproduisent, sans temps d'élevage inventés", () => {
-  it.each(OWN_SPECIES.map((s) => [s.name, s] as const))("%s : pas de minuteur, pas de régions de couleur", (_, own) => {
+/** "3:20:35:33" or "4:59:58" in seconds. */
+const clock = (text: string) =>
+  text
+    .split(":")
+    .reverse()
+    .reduce((total, n, i) => total + Number(n) * [1, 60, 3600, 86400][i]!, 0);
+
+// Times and egg temperatures of wikily.gg, read on 28/12/2026 (own-species.ts).
+const EGG_TEMPERATURES: Record<string, [number, number]> = {
+  Vitryon: [70, 80],
+  Khoron: [50, 60],
+  Nanuqo: [0, 5],
+  Pyraxus: [120, 130],
+  Qilin: [24, 28],
+  Silvanor: [30, 36],
+  Xeranox: [10, 14],
+  Zuffin: [36, 40],
+};
+
+describe("ENF-08 temps d'élevage de nos 8 espèces", () => {
+  it.each(OWN_SPECIES.map((s) => [s.name, s] as const))("%s : incubation, maturation, température, pas de régions de couleur", (name, own) => {
     const raw = findSpeciesByBlueprint(own.blueprintPath)!;
     expect(raw).toBe(own);
-    expect(raw.breeding).toBeUndefined();
-    expect(raw.breedingTimesUnknown).toBe(true);
-    expect(breedingTimes(raw, OFFICIAL_SERVER_SETTINGS.multipliers)).toBeNull();
+    expect(raw.breedingTimesUnknown).toBeUndefined();
+    const times = breedingTimes(raw, OFFICIAL_SERVER_SETTINGS.multipliers)!;
+    expect(times.birth.kind).toBe("incubation");
+    expect(Math.abs(times.birth.seconds - clock("4:59:58"))).toBeLessThanOrEqual(1);
+    expect(Math.abs(times.maturation - clock(name === "Zuffin" ? "1:01:01:30" : "3:20:35:33"))).toBeLessThanOrEqual(1);
+    // the hypothesis: Umbra's, Lumina's and Gargantar's
+    expect(times.matingCooldown).toEqual([64800, 172800]);
+    expect([raw.breeding!.eggTempMin, raw.breeding!.eggTempMax]).toEqual(EGG_TEMPERATURES[name]);
     expect(raw.colorRegions).toBeUndefined();
     expect(raw.variants).toBeUndefined();
+  });
+
+  it("à ×2 : Vitryon 2 h 29 min 59 s d'incubation, 46 h 17 min 46 s de maturation ; Zuffin 12 h 30 min 45 s", () => {
+    const doubled = { ...OFFICIAL_SERVER_SETTINGS.multipliers, eggHatchSpeedMultiplier: 2, babyMatureSpeedMultiplier: 2 };
+    const vitryon = breedingTimes(findSpeciesById("ClassicDragon_Crystal_Character_BP")!, doubled)!;
+    expect(Math.abs(vitryon.birth.seconds - clock("2:29:59"))).toBeLessThanOrEqual(1);
+    expect(Math.abs(vitryon.maturation - clock("46:17:46"))).toBeLessThanOrEqual(1);
+    const zuffin = breedingTimes(findSpeciesById("DracoPorcupine_Character_BP")!, doubled)!;
+    expect(Math.abs(zuffin.maturation - clock("12:30:45"))).toBeLessThanOrEqual(1);
+  });
+
+  it.each(["Umbra", "Lumina", "Gargantar"])("%s (témoin d'ASB) a les valeurs communes reprises pour les nôtres", (name) => {
+    const b = ASA_SPECIES.find((s) => s.name === name)!.breeding!;
+    expect([b.gestationTime, b.incubationTime, b.matingCooldownMin, b.matingCooldownMax]).toEqual([0, 17998.5601, 64800, 172800]);
+    expect(b.maturationTime).toBe(333333.333);
+  });
+
+  it("les 8 sont proposées par les minuteurs (espèces du catalogue avec des temps d'élevage)", () => {
+    // the same filter as the timers page (apps/web, timers.tsx)
+    const offered = buildCatalog(ASA_SPECIES).filter((c) => c.raw.breeding).map((c) => c.label);
+    for (const own of OWN_SPECIES) expect(offered).toContain(own.name);
   });
 });
 

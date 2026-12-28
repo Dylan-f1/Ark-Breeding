@@ -6,8 +6,10 @@ import {
   WEAPON_DAMAGE_MIN,
   buildCatalog,
   clampWeaponDamage,
+  type KnockoutMethod,
   type KnockoutWeaponId,
   knockoutCounts,
+  knockoutItemCount,
   secondsUntilWakingUp,
   tamedAwake,
   totalTorpor,
@@ -22,7 +24,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { foodRows } from "~/components/taming/food-results";
-import { FoodPanel, KoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
+import { FoodPanel, KoPanel, ManualKoPanel, MethodPanel, Notice, Unavailable, Verdict, rankRows } from "~/components/taming/panels";
 import { MAX_LEVEL, TamingRail } from "~/components/taming/rail";
 import { fetchCurrentTribe } from "~/lib/api";
 import { publicMeta } from "~/lib/meta";
@@ -111,12 +113,14 @@ interface TamingEntry {
   method: TamingMethod | null;
   /** Public species page (breeding times); null for a creature ASB does not have yet. */
   slug: string | null;
+  /** Its own way of being put to sleep, instead of the weapons (EF-29). */
+  knockout: KnockoutMethod | null;
 }
 
 // D-41: built at compile time (pre-rendered page). Only the catalog's species and, for those that
 // can be computed, their values reach the browser: ~100 kB instead of the 1 MB of ASB files.
 export async function loader() {
-  const [{ ASA_SPECIES }, { DEFAULT_FOODS, TAMING_METHODS, findTamingMethod, findTamingSpecies }] = await Promise.all([
+  const [{ ASA_SPECIES }, { DEFAULT_FOODS, TAMING_METHODS, findKnockoutMethod, findTamingMethod, findTamingSpecies }] = await Promise.all([
     import("@ark-breeding/core/species-data"),
     import("@ark-breeding/core/taming-data"),
   ]);
@@ -124,13 +128,14 @@ export async function loader() {
     const data = findTamingSpecies(e.raw.blueprintPath);
     const method = findTamingMethod(e.id) ?? null;
     const support = tamingDisplay(data, method ?? undefined);
-    return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null, method, slug: e.slug };
+    const knockout = findKnockoutMethod(e.id) ?? null;
+    return { id: e.id, label: e.label, imageName: e.raw.name, support, data: support === "calculable" ? data! : null, method, slug: e.slug, knockout };
   });
   // D-42: creatures out in the game that ASB does not have yet (Dragontopia): steps only; never
   // twice, once the catalog has them (our own values, D-47)
   const listed = new Set(species.map((s) => s.id));
   for (const m of TAMING_METHODS)
-    if (m.notInAsb && !listed.has(m.id)) species.push({ id: m.id, label: m.name, imageName: m.name, support: "steps", data: null, method: m, slug: null });
+    if (m.notInAsb && !listed.has(m.id)) species.push({ id: m.id, label: m.name, imageName: m.name, support: "steps", data: null, method: m, slug: null, knockout: null });
   return { species, foods: DEFAULT_FOODS as FoodTable };
 }
 
@@ -185,19 +190,21 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
   const manualRates = source === "Taux saisis ici" ? ratesTuple(rates).join(",") : null;
   const damages = useMemo(() => weaponDamages(damageTexts), [damageTexts]);
   const damagesLink = damagesParam(damages);
+  const entry = species.find((s) => s.id === speciesId)!;
+  const data = entry.data;
+  // EF-29: a creature knocked out by hand has no weapon anywhere, in the link either
+  const byHand = !!entry.knockout;
   useEffect(() => {
     if (!ready) return;
     const next: Record<string, string> = { espece: speciesId, niveau: String(level) };
     if (awakeChoice) next.eveillee = "1";
     if (elixir) next.elixir = "1";
-    if (aimed) next.viser = "1";
+    if (aimed && !byHand) next.viser = "1";
     if (manualRates) next.taux = manualRates;
-    if (damagesLink) next.degats = damagesLink;
+    if (damagesLink && !byHand) next.degats = damagesLink;
     setParams(next, { replace: true, preventScrollReset: true });
-  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, damagesLink, setParams]);
+  }, [ready, speciesId, level, awakeChoice, elixir, aimed, manualRates, damagesLink, byHand, setParams]);
 
-  const entry = species.find((s) => s.id === speciesId)!;
-  const data = entry.data;
   const awake = !!data && (tamedAwake(data) || (awakeChoice && !!data.nonViolent));
   const asleep = data && !awake ? secondsUntilWakingUp(data, level, totalTorpor(data, level), rates) : 0;
   const options = useMemo(
@@ -211,8 +218,8 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
 
   const zone = data ? Math.max(1, ...Object.values(data.boneDamageAdjusters ?? {})) : 1;
   const counts = useMemo(
-    () => (data && !awake ? knockoutCounts(data, level, aimed ? zone : 1, damages) : []),
-    [data, awake, level, aimed, zone, damages],
+    () => (data && !awake && !byHand ? knockoutCounts(data, level, aimed ? zone : 1, damages) : []),
+    [data, awake, byHand, level, aimed, zone, damages],
   );
   // the food picked in the panel; the first of the list (the most effective) until the player picks another
   const current = rows.find((r) => r.name === pick) ?? rows[0];
@@ -257,23 +264,27 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
               {awake ? (
                 <Notice>Pas de KO : la créature reste éveillée, donne-lui la nourriture jusqu'à la fin de la jauge.</Notice>
               ) : (
-                <Verdict result={current.result} asleep={asleep} />
+                <Verdict result={current.result} asleep={asleep} byHand={byHand} />
               )}
               <div className={`grid grid-cols-[minmax(0,1fr)] gap-4 ${awake ? "" : "xl:grid-cols-2 xl:items-start"}`}>
                 <FoodPanel rows={rows} current={current} onPick={setPick} species={data} title={awake ? "Nourriture (apprivoisement éveillé)" : "Nourriture"} />
-                {!awake && (
-                  <KoPanel
-                    counts={counts}
-                    damageTexts={damageTexts}
-                    onDamageText={(id, text) => setDamageTexts((t) => ({ ...t, [id]: text }))}
-                    onDamageBlur={(id) => setDamageTexts((t) => ({ ...t, [id]: percentText(damages[id] ?? DEFAULT_WEAPON_DAMAGE) }))}
-                    torpor={totalTorpor(data, level)}
-                    asleep={asleep}
-                    zone={zone}
-                    aimed={aimed}
-                    onAimed={setAimed}
-                  />
-                )}
+                {!awake &&
+                  (entry.knockout ? (
+                    // the number follows the level only, not the taming speed
+                    <ManualKoPanel method={entry.knockout} count={knockoutItemCount(data, level, entry.knockout.item)} />
+                  ) : (
+                    <KoPanel
+                      counts={counts}
+                      damageTexts={damageTexts}
+                      onDamageText={(id, text) => setDamageTexts((t) => ({ ...t, [id]: text }))}
+                      onDamageBlur={(id) => setDamageTexts((t) => ({ ...t, [id]: percentText(damages[id] ?? DEFAULT_WEAPON_DAMAGE) }))}
+                      torpor={totalTorpor(data, level)}
+                      asleep={asleep}
+                      zone={zone}
+                      aimed={aimed}
+                      onAimed={setAimed}
+                    />
+                  ))}
               </div>
             </>
           ) : entry.method ? (
@@ -285,8 +296,10 @@ export default function Taming({ loaderData }: Route.ComponentProps) {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Calculs tirés d'ARK Smart Breeding (licence MIT) et relus sur le wiki d'ARK. Une seule croquette est listée : la plus
-        basse qui donne à l'espèce sa pleine affinité.
+        {data?.foodsToConfirm
+          ? "Les nourritures de cette espèce viennent de wikily.gg (valeurs déduites de son calculateur), pas d'ARK Smart Breeding ; les formules et la torpeur viennent d'ARK Smart Breeding (licence MIT)."
+          : "Calculs tirés d'ARK Smart Breeding (licence MIT) et relus sur le wiki d'ARK."}{" "}
+        Une seule croquette est listée : la plus basse qui donne à l'espèce sa pleine affinité.
       </p>
     </div>
   );
