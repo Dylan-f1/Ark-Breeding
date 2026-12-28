@@ -280,6 +280,25 @@ Avec les composants existants, sans nouvelle direction artistique.
 - **Phrase d'élevage** : dans le panneau « Élevage » des 11 dragons de Dragontopia, en tête, filet
   ambre : « Pour les accoupler, il te faut la compétence « Dragon Mating ». » Nulle part ailleurs.
 
+## Apprivoiser : point faible à côté du corps, nombre et complément (28/12/2026)
+
+Choix de Dylan du 28/12/2026 (1 A, 2 A, 3 A), sur `/apprivoiser` (EF-29).
+
+- **Mise KO à deux nombres** : la case à cocher « Viser la zone la plus sensible » disparaît. Chaque
+  arme montre côte à côte, à la même taille, « Corps » et le point faible (« Tête ×1,5 », en cyan).
+  Sans point faible, un seul nombre sans étiquette. Os au nom inconnu : « Point faible », jamais une
+  partie du corps devinée. Les armes restent sur deux colonnes : sur téléphone, les deux nombres sont
+  un peu plus petits pour rester côte à côte jusqu'à 3 chiffres ; au-delà, le second passe dessous avec
+  son étiquette. Zones et noms : `bodyParts` dans `packages/core/src/taming.ts`.
+- **Zone protégée** : sous les armes, filet ambre, une phrase par zone (tête, dos, tronc) : « Ne vise
+  pas la tête : elle ne prend que 15 % de la torpeur. »
+- **Nombre et complément** : en tête du panneau Nourriture, le nom de la nourriture choisie avec
+  « − 8 + / 17 » (boutons de 44 px au doigt, champ saisissable). Sous le total : « Je complète avec »
+  (liste native) et « Il t'en faut », le nom à côté du nombre. Puis Temps, Efficacité, Une fois
+  apprivoisée. Au total, rien ne change. « La plus efficace » et « le plus rapide » sont cachés pendant
+  un mélange. Une espèce à une seule nourriture n'a pas de réglage. La grille garde les chiffres de
+  chaque nourriture seule. Le lien partagé ne porte le mélange que s'il y en a un.
+
 ## Choix de Dylan (01/11/2026, D-35)
 
 Lien de la combinaison : `/refonte?d=c&carte=2&bouton=2&stat=1&repere=1&anim=1&densite=1&couleurs=3`

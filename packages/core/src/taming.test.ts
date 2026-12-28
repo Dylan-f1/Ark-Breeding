@@ -158,17 +158,12 @@ describe("knockoutCounts with the weapon damage (19/12/2026)", () => {
     for (const w of KNOCKOUT_WEAPONS) expect(doubled[w.id], w.id).toBe(Math.ceil(base[w.id]! / 2));
   });
 
-  it("200 % combined with the most sensitive body part", () => {
-    // the first species of the catalog with a body part above ×1 (the Rex has none)
-    const s = buildCatalog(ASA_SPECIES)
-      .map((e) => findTamingSpecies(e.raw.blueprintPath))
-      .find((t) => t && tamingSupport(t) === "calculable" && Math.max(1, ...Object.values(t.boneDamageAdjusters ?? {})) > 1)!;
-    const z = Math.max(...Object.values(s.boneDamageAdjusters!));
-    expect(z).toBeGreaterThan(1);
-    const aimed = byId(knockoutCounts(s, 150, z));
-    const both = byId(knockoutCounts(s, 150, z, { crossbow: 200, dart: 200 }));
+  it("200 % combined with the most sensitive body part (the Rex's head, ×1.5)", () => {
+    expect(zone()).toBe(1.5);
+    const aimed = byId(knockoutCounts(rex(), 150, zone()));
+    const both = byId(knockoutCounts(rex(), 150, zone(), { crossbow: 200, dart: 200 }));
     // aiming changes the counts, and the weapon damage comes on top of it
-    expect(aimed.club).toBeLessThan(byId(knockoutCounts(s, 150)).club!);
+    expect(aimed.club).toBeLessThan(byId(knockoutCounts(rex(), 150)).club!);
     expect(both.crossbow).toBe(Math.ceil(aimed.crossbow! / 2));
     expect(both.dart).toBe(Math.ceil(aimed.dart! / 2));
     // the other weapons keep 100 %

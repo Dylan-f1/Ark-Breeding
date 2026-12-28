@@ -5,6 +5,19 @@ Mis à jour le 28/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
+- **Mise KO au point faible et mélange de nourritures, 28/12/2026 : D-53 (CDC v1.34), mise en ligne demandée par Dylan le même jour.**
+  Branches `docs/D-53-ko-melange` puis `feature/EF-29-ko-tete-melange`. Page de choix : https://claude.ai/artifact/GmmC3TFryZFeFx3hjz9hpN
+  (choix de Dylan : 1 A, 2 A, 3 A).
+  - Mise KO : corps et point faible côte à côte, plus de case à cocher ; avertissement pour une tête, un dos ou un tronc protégé
+    (le dos et le tronc sont un ajout de Claude au choix 2 A, annoncé à Dylan).
+  - Mélange : nombre réglable de la nourriture choisie, une seconde complète. Bison niveau 150 : 8 croquettes + 81 légumes, 2 h 27, 61 %, niveau 195.
+  - Données : `build-species.mjs` oubliait `boneDamageAdjusters` d'ASA (48 espèces sur 85 fausses). `immobilizedBy` manque aussi dans
+    `applyOverrides`, pas corrigé : à regarder si le site s'en sert un jour.
+  - Sur téléphone, au-delà de 3 chiffres le second nombre passe dessous.
+  - Types, build et tests passent (core 296, web 57, api 46).
+  - **Attendu de Dylan** : 10 images dans `Downloads/icones-ark` (Basic, Simple, Regular et Superior Kibble, Vegetables, Mejoberry, Berries,
+    Archelon Algae, Sweet Vegetable Cake, Ascerbic Mushroom). Aucune source libre trouvée, le wiki bloque les accès automatiques.
+
 - **Drathorak, bison, « Dragon Mating », 28/12/2026 : D-52 (CDC v1.33), mise en ligne demandée par Dylan le même jour.**
   Branches `docs/D-52-drathorak-bison` (PR #96) puis `feature/EF-29-drathorak-bison`.
   - Drathorak (boss de Dragontopia) : fiche publique et étapes avec tableau du tribut, d'après le wiki d'ARK. Hors bibliothèque,
