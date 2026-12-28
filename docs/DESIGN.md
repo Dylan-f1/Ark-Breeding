@@ -199,7 +199,7 @@ Depuis le 20/12/2026 (D-47), le Vitryon a nos propres valeurs (`packages/core/sr
 fiche complète ; les 7 autres ont suivi avec les valeurs du wiki d'ARK (D-50). Plus aucune fiche « stats à venir », le code
 de D-46 reste pour une prochaine créature. Une espèce sans temps d'élevage relevés
 (`breedingTimesUnknown`) a une fiche et entre dans le plan d'élevage, mais pas dans les minuteurs ; son
-panneau Élevage dit que les temps ne sont pas encore relevés en jeu.
+panneau Élevage dit que les temps ne sont pas encore relevés en jeu. Plus aucune espèce dans ce cas depuis le 28/12/2026 (D-51).
 
 - **Fiche** : le dessin du dossier de la créature dans ARK (D-48, plus bas) ; à défaut, la patte
   grise des tuiles (coins coupés, tirée dans le HTML pré-rendu), légende « Pas encore de dessin pour
@@ -232,6 +232,37 @@ panneau Élevage dit que les temps ne sont pas encore relevés en jeu.
   reste au-dessus et en dessous), `loading="lazy"`. Crédit dans les mentions légales. La page
   `/apprivoiser` n'affiche pas ces images (patte grise).
 - Non vérifié dans un navigateur (seulement le HTML pré-rendu et les tests).
+
+## Apprivoiser : grille de nourriture, mise KO à la main, « À lui donner » (28/12/2026)
+
+Choix de Dylan du 28/12/2026 (1 B, 2 A, 3 A), sur `/apprivoiser` (EF-29). Composants dans
+`apps/web/app/components/taming/`. Vu dans le navigateur le 28/12/2026 à 1552 et 375 px (Paléoctopus, Rex, Qilin,
+Vitryon ; Zuffin et Umbra sur ordinateur) : aucun débordement ni nom coupé, flèches du clavier et focus corrects.
+
+- **Grille de nourriture** (`food-grid.tsx`), comme l'inventaire du jeu : le panneau Nourriture garde en
+  tête la nourriture choisie (quantité, temps, efficacité, niveau une fois apprivoisée), puis une seule
+  grille remplace la liste et le menu du téléphone, la même sur tous les écrans. Colonnes de 5,5 rem au
+  moins, remplies d'après la largeur du panneau. Case : image, quantité en grand (« par N » si la
+  nourriture se donne par repas), temps en petit, nom français sur 2 lignes au plus (Saira étroite ;
+  entier dans le nom accessible et au survol). Éclair cyan devant le temps de la plus rapide. Ordre :
+  de la plus efficace à la moins efficace.
+  - Case choisie : bord cyan doublé vers l'intérieur, fond cyan léger et coche dans le coin (pas la
+    couleur seule). Boutons radio natifs : les flèches du clavier changent de case ; focus en contour
+    clair dessiné dans la case (les coins coupés du panneau rogneraient un contour extérieur).
+  - Une espèce à valeurs non vérifiées (`foodsToConfirm`) : « Quantités à confirmer en jeu » en tête du
+    panneau, filet ambre ; le pied de page dit d'où viennent les nourritures.
+- **Mise KO : à la main** (Paléoctopus) : à la place du panneau des armes, même place (à droite de la
+  nourriture). Icône et « 25 biotoxines au minimum » (selon le niveau, pas le multiplicateur), étapes
+  numérotées, « À éviter », source et date de lecture, comme le panneau des étapes (pièces communes dans
+  `steps.tsx`). Aucune arme ni nombre de coups, ni dégâts dans le lien partagé. La phrase des
+  anti-réveil au-dessus ne parle que de l'après-KO, pour ne pas dire « rien à prévoir » à côté des
+  biotoxines à donner.
+- **Bande « À lui donner »** : au-dessus des étapes, sur fond `panel-2` à coins coupés : chaque objet
+  (image et nom français) puis la note ; la note seule pour les dragons à tablette ; rien sans objet ni
+  note. Aucune quantité inventée.
+- **Sans image** (`item-icon.tsx`, images dans `public/items/`) : jamais d'image cassée ni de dessin de
+  remplacement. Dans la grille, le nom prend la place de l'image ; dans la bande « À lui donner » et les
+  anti-réveil, le nom ou le nombre restent seuls. Les images portent `alt=""` : le nom est écrit à côté.
 
 ## Choix de Dylan (01/11/2026, D-35)
 

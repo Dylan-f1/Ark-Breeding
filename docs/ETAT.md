@@ -1,9 +1,33 @@
 # État du projet
 
-Mis à jour le 20/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
+Mis à jour le 28/12/2026. Le journal des décisions est le cahier des charges (§ Décisions,
 `CAHIER-DES-CHARGES.md`) ; ce fichier dit où on en est.
 
 ## Reprendre ici
+
+- **Paléoctopus, temps d'élevage des dragons et images des objets, 28/12/2026 : codé et vérifié en local, pas déployé.** Branche
+  `feature/EF-29-paleoctopus-dragons`, PR vers `dev`. Décision D-51 dans une PR à part (`docs/D-51-paleoctopus-dragons`), à valider
+  et fusionner d'abord.
+  Page de choix (3 points) : https://claude.ai/artifact/EQcH4FUkQQYcAGbW9j72Hh.
+  - Choix de Dylan, 28/12/2026 (confirmés dans le chat) : 1 B, nourritures en grille d'images comme l'inventaire du jeu ;
+    2 A, Paléoctopus avec les étapes « Mise KO : à la main » et le compte de biotoxines à la place des armes ; 3 A, bande
+    « À lui donner » en haut des fiches de dragons, avec les quantités quand elles sont connues.
+  - Nourriture des dragons, d'après Dylan : Qilin, des rocarottes ; Vitryon, Pyraxus, Nanuqo, Silvanor, rien à part leur
+    tablette (l'offrande de nos étapes, confirmé) ; Zuffin, de la viande crue ou cuite, de choix ou mouton (« je crois »,
+    le wiki dit pareil), mini-jeux dans l'ordre vol, couleurs, lancer (confirmé par Dylan). Aucune quantité fiable : « plusieurs, selon le niveau et le multiplicateur d'apprivoisement du serveur » (Dylan).
+  - Paléoctopus : ASB a ses valeurs mais pas sa liste de nourriture (`eats`), d'où « Pas encore de calcul ». wikily.gg donne
+    11 nourritures au niveau 150 ; affinités déduites, notre formule redonne les quantités (1 près) et les efficacités
+    (0,3 point près). À afficher « à confirmer en jeu » (D-41). Mise KO à la main (wiki d'ARK) : se laisser attraper, donner une
+    biotoxine à la vraie morsure, 800 de torpeur chacune, soit 25 au minimum au niveau 150. Ni fléchette ni arbalète.
+  - 8 dragons : wikily.gg donne incubation (4 h 59 min 58 s), maturation (3 j 20 h 35 min 33 s ; Zuffin 1 j 1 h 1 min 30 s) et
+    température d'œuf. Contrôle : identique à ASB pour Umbra, Lumina, Gargantar et Paléoctopus. Intervalle d'accouplement
+    absent, à reprendre des trois témoins (hypothèse). Étapes complétées sur le wiki depuis le 14/12/2026.
+  - Icônes : ark.wiki.gg (© Studio Wildcard, même régime que D-48). Le wiki bloque les requêtes automatiques depuis le
+    28/12/2026 (403), à ne pas contourner : 10 images récupérées avant, les autres restent à fournir. `!/items/*` est ajouté à `run_worker_first` (ENF-06).
+  - Types, build et tests passent (core 261, api 46, web 41) ; pages vues à 1552 et 375 px. Pas vu : page Minuteurs connecté.
+    À 343 px utiles et niveau 600, « il manque 16 h 53 min » est rogné (déjà le cas avant).
+  - Reste : validation des deux PR par Dylan ; 63 images manquantes sur 73 (`node apps/web/scripts/build-item-icons.mjs <dossier de PNG>`) ;
+    valeurs de wikily.gg à remplacer par des relevés en jeu (conditions lues le 28/12/2026, mise en ligne décidée par Dylan, D-51) ; compétence « Dragon Mating » (wikily.gg) à confirmer.
 
 - **Vitryon, nos propres valeurs (D-47), branche `feature/ENF-08-vitryon`, 20/12/2026.** Calculées sur 3 exports
   de Dylan (Way of Survivors, multiplicateurs officiels) et ses relevés aux jumelles Tek, fichiers dans
@@ -11,7 +35,7 @@ Mis à jour le 20/12/2026. Le journal des décisions est le cahier des charges (
   (54 points en attaque) : niveaux exacts parmi les solutions proposées, pas par défaut (efficacité
   d'apprivoisement absente de l'export, même cas que Lumina et Gargantar ; précision de D-47 dans le CDC).
   Hypothèses à lever par des relevés : gain domestiqué hors attaque, base et gain sauvage de l'attaque
-  (repris de Lumina/Umbra), temps d'élevage (Vitryon hors minuteurs tant qu'ils manquent).
+  (repris de Lumina/Umbra), temps d'élevage (repris de wikily.gg le 28/12/2026, D-51 : le Vitryon est dans les minuteurs).
   Les 7 autres (Khoron, Nanuqo, Pyraxus, Qilin, Silvanor, Xeranox, Zuffin) : valeurs du wiki d'ARK (D-50),
   branche `feature/ENF-08-dragons-wiki`. **Non contrôlées en jeu** : le wiki se trompe sur la mêlée domestique
   du Vitryon (0,1 au lieu de 0,12 mesuré) et sur la vie de Lumina (contre ASB). Contrôle à faire : 1 export par

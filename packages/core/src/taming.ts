@@ -35,6 +35,8 @@ export interface TamingSpecies {
   immobilizedBy?: string[];
   eats?: string[];
   specialFoodValues?: Record<string, TamingFood>;
+  /** D-41: the foods are not ASB's and have not been checked in game (see own-taming.ts). */
+  foodsToConfirm?: boolean;
 }
 
 /** The server settings that change taming (Game.ini names in the comments). */
@@ -109,6 +111,34 @@ export interface TamingMethod {
   notInAsb?: { dlc: string; released: string };
   /** Picture of the creature for its public page, when it has no coloured render (D-48). */
   image?: SpeciesPicture;
+  /** Things to give to the creature that its steps name (English names of ASB and the wiki, as food keys). */
+  items?: string[];
+  /** Short sentence in French shown under these items, or instead of them when there is nothing else to give. */
+  itemsNote?: string;
+}
+
+/**
+ * A species that is fed like the others once asleep, but that the usual weapons cannot knock out
+ * (EF-29, see own-taming.ts). Not a TamingMethod: that would replace the food calculation.
+ */
+export interface KnockoutMethod {
+  /** Species id of the catalog. */
+  id: string;
+  name: string;
+  summary: string;
+  steps: string[];
+  watchOut: string[];
+  sources: TamingMethodSource[];
+  /** Day the sources were read (YYYY-MM-DD). */
+  consulted: string;
+  /** What puts the creature to sleep, and the torpor one of them adds. */
+  item: { name: string; torpor: number };
+}
+
+/** Items needed to fill the whole torpor of a creature of this level, the bare minimum. */
+export function knockoutItemCount(species: TamingSpecies, level: number, item: KnockoutMethod["item"]): number {
+  // the margin keeps an exact multiple from being rounded up by the floating point
+  return Math.ceil(totalTorpor(species, level) / item.torpor - 1e-9);
 }
 
 /**

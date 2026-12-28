@@ -68,7 +68,7 @@ export interface CatalogEntry {
 export function buildCatalog(all: readonly RawSpecies[]): CatalogEntry[] {
   const byName = new Map<string, RawSpecies>();
   for (const raw of all) {
-    // D-47: a species of ours breeds even when its breeding times are not measured yet
+    // D-49: a species of ours breeds even when its breeding times are not known yet
     const breeds = !!raw.breeding || !!raw.breedingTimesUnknown;
     if (!isOwnSpecies(raw) || !breeds || NOT_OWNABLE.has(speciesIdFromBlueprint(raw.blueprintPath))) continue;
     const label = speciesLabel(raw);

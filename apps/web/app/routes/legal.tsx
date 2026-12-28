@@ -75,11 +75,12 @@ export default function Legal() {
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
             wiki d'ARK
           </a>
-          . La licence ci-dessous les couvre.
+          . La licence ci-dessous les couvre. Exception : les nourritures du Paléoctopus, qu'ASB ne liste pas (voir wikily.gg
+          plus bas).
         </p>
         <p>
           Les étapes d'apprivoisement des créatures qui ne se mettent pas KO (œufs à voler, mini-jeux, offrandes, créatures de
-          Dragontopia…) sont écrites avec nos mots d'après les pages du{" "}
+          Dragontopia…) et la mise KO à la main du Paléoctopus sont écrites avec nos mots d'après les pages du{" "}
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
             wiki d'ARK
           </a>{" "}
@@ -120,6 +121,22 @@ export default function Legal() {
             ark.wiki.gg
           </a>{" "}
           et recadrées, sans autre retouche. Elles sont retirées sur simple demande de Studio Wildcard.
+        </p>
+        <p>
+          Les icônes d'objets du calculateur d'apprivoisement (nourritures, narcotiques, biotoxine) sont des images d'ARK:
+          Survival Ascended, © Studio Wildcard. Nous les avons récupérées sur{" "}
+          <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
+            ark.wiki.gg
+          </a>{" "}
+          et réduites, sans autre retouche. Elles sont retirées sur simple demande de Studio Wildcard.
+        </p>
+        <p>
+          Les temps d'élevage et les températures d'œuf des 8 créatures de Dragontopia, ainsi que les quantités de
+          nourriture du Paléoctopus dont nos valeurs sont déduites, viennent de{" "}
+          <a className="underline underline-offset-2" href="https://wikily.gg" rel="noreferrer" target="_blank">
+            wikily.gg
+          </a>
+          , lu le 28/12/2026. Ils n'ont pas été relevés en jeu.
         </p>
         <p>
           La police{" "}
