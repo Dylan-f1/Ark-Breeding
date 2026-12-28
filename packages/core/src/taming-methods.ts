@@ -492,6 +492,67 @@ export const TAMING_METHODS: readonly TamingMethod[] = [
     // D-50: still not in ASB, but in the catalog with the wiki's values (own-species.ts)
     image: dossier("Qilin", 640, 479),
   },
+  // --- Dragontopia's final boss: not in ASB, and no value of ours (the wiki has no per-level gain) ---
+  {
+    id: "TitanDragon_Character_BP",
+    name: "Drathorak",
+    kind: "boss",
+    summary: "Le boss final de Dragontopia : tu n'en obtiens un apprivoisé qu'en le battant.",
+    tribute: {
+      rows: [
+        {
+          difficulty: "Gamma",
+          playerLevel: 55,
+          items: ["3 cristaux d'alchimie corrompus", "25 lingots d'or", "5 écailles de Zuffin", "5 écailles de Qilin", "5 écailles de Silvanor"],
+          chance: 25,
+        },
+        {
+          difficulty: "Bêta",
+          playerLevel: 70,
+          items: [
+            "8 cristaux d'alchimie corrompus",
+            "50 lingots d'or",
+            "10 écailles de Pyraxus",
+            "10 écailles de Lumina",
+            "10 écailles de Nanuqo",
+            "10 écailles de Vitryon",
+          ],
+          chance: 50,
+        },
+        {
+          difficulty: "Alpha",
+          playerLevel: 95,
+          items: [
+            "15 cristaux d'alchimie corrompus",
+            "100 lingots d'or",
+            "10 écailles d'Umbra",
+            "10 écailles de Xeranox",
+            "5 écailles de quartz de Khoron",
+            "5 écailles toxiques de Khoron",
+          ],
+          chance: 75,
+        },
+      ],
+      note: "En solo, la chance est de 100 %.",
+    },
+    steps: [
+      "Monte une armée de dragons : seules les créatures volantes entrent dans son arène.",
+      "Rassemble le tribut de la difficulté voulue, puis ouvre à un terminal de boss le portail vers l'arène du Drathorak.",
+      "Sers-toi de tes dragons pour casser les trois plaques de pierre qui le protègent.",
+      "Les trois plaques détruites, il ne bouge plus et n'attaque plus. Frappe alors son cristal d'énergie avec l'épée Tek draconique (Draconic Tek Sword) : rien d'autre ne le blesse.",
+      "À chaque victoire, tu as une chance de recevoir un Drathorak apprivoisé (tableau ci-dessus). Sinon, il faut recommencer.",
+      "Celui que tu reçois se monte, avec une selle à plateforme. Il est plus faible que le boss.",
+    ],
+    watchOut: [
+      "Des constructs de pierre gardent le cristal d'énergie.",
+      "Des nuées de dragons débordent vite : n'y va pas sans une armée de dragons bien montés.",
+    ],
+    // the wiki page is still being written, and Dylan has not confirmed its figures in game
+    toConfirm: true,
+    sources: [wiki("Drathorak")],
+    consulted: CONSULTED_UPDATE,
+    notInAsb: { dlc: "Dragontopia", released: "2026-12-10", breedingUnknown: true },
+  },
 ];
 
 const byId = new Map(TAMING_METHODS.map((m) => [m.id, m]));

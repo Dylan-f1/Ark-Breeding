@@ -90,6 +90,37 @@ describe("EF-29 page « Apprivoiser » : grille des nourritures", () => {
   });
 });
 
+describe("EF-29 page « Apprivoiser » : Bison", () => {
+  it("computes its foods, to confirm in game, with its own provenance and the usual weapons", () => {
+    const html = render("Bison");
+    expect(html).toContain("Quantités à confirmer en jeu");
+    expect(html.match(/name="nourriture"/g)).toHaveLength(6);
+    expect(text(html)).toContain("herbivores à croquette supérieure (Mammouth, Rhinocéros laineux)");
+    expect(html).not.toContain("wikily");
+    expect(html).not.toContain("à la main");
+    for (const w of KNOCKOUT_WEAPONS) expect(html, w.id).toContain(w.label.replace(/'/g, "&#x27;"));
+  });
+});
+
+describe("EF-29 page « Apprivoiser » : Drathorak", () => {
+  it("shows the boss with its tribute table above the numbered steps, and no food nor breeding", () => {
+    const html = render("Drathorak");
+    expect(html).toContain("Boss à battre");
+    expect(html).toContain("<caption");
+    expect(html.match(/<th scope="row"/g)).toHaveLength(3);
+    for (const chance of ["25 %", "50 %", "75 %"]) expect(text(html)).toContain(chance);
+    expect(text(html)).toContain("En solo, la chance est de 100 %.");
+    expect(html.indexOf("<table")).toBeLessThan(html.indexOf("<ol"));
+    expect(html).toContain("À éviter");
+    expect(text(html)).toContain("On ne sait pas encore si elle se reproduit.");
+    expect(text(html)).toContain("lu le 28/12/2026");
+    expect(text(html)).toContain("À confirmer en jeu");
+    expect(html).not.toContain("Incubation et maturation");
+    expect(html).not.toContain('name="nourriture"');
+    expect(html).not.toContain("À lui donner");
+  });
+});
+
 describe("EF-29 page « Apprivoiser » : bande « À lui donner »", () => {
   it("gives a tablet dragon its note alone, no item and no weapon", () => {
     const html = render("Nanuqo");

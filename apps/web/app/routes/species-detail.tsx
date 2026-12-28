@@ -1,4 +1,4 @@
-import { buildPublicCatalog } from "@ark-breeding/core";
+import { DRAGON_MATING_SPECIES, buildPublicCatalog } from "@ark-breeding/core";
 import { PageTitle } from "~/components/layout/page";
 import { SpeciesActions } from "~/components/species/actions";
 import { MySpeciesLine } from "~/components/species/my-line";
@@ -29,7 +29,8 @@ export async function loader({ params }: Route.LoaderArgs) {
   const around = { previous: near(i - 1), next: near(i + 1) };
   if (!entry.data) {
     const { id, label, name, slug, pending, image } = entry;
-    return { kind: "pending" as const, species: { id, label, name, slug, dlc: pending!.dlc, released: pending!.released, image }, ...around };
+    const { dlc, released, breedingUnknown = false } = pending!;
+    return { kind: "pending" as const, species: { id, label, name, slug, dlc, released, breedingUnknown, image }, ...around };
   }
   return {
     kind: "full" as const,
@@ -50,7 +51,9 @@ export function meta({ data }: Route.MetaArgs) {
   if (data.kind === "pending") {
     // D-46: no stat to promise; what the page does hold is the taming link and the DLC
     title = `${label} (${data.species.dlc}) : apprivoisement dans ARK Survival Ascended — ${SITE_NAME}`;
-    description = `Le ${label}, créature de l'extension ${data.species.dlc} d'ARK Survival Ascended : étapes pour l'apprivoiser. Stats et élevage pas encore publiés.`;
+    description = data.species.breedingUnknown
+      ? `Le ${label}, boss de l'extension ${data.species.dlc} d'ARK Survival Ascended : comment en obtenir un apprivoisé. On ne sait pas encore s'il se reproduit.`
+      : `Le ${label}, créature de l'extension ${data.species.dlc} d'ARK Survival Ascended : étapes pour l'apprivoiser. Stats et élevage pas encore publiés.`;
   } else {
     const { breeding } = data.species;
     const times = breeding
@@ -105,7 +108,7 @@ function PendingSpecies({ data }: { data: Extract<Route.ComponentProps["loaderDa
           <SpeciesActions speciesId={species.id} label={species.label} breeds={false} player={null} tamingOnly />
         </div>
       </div>
-      <PendingNotice label={species.label} />
+      <PendingNotice label={species.label} breedingUnknown={species.breedingUnknown} />
       <SpeciesNeighbours previous={previous} next={next} />
     </article>
   );
@@ -142,6 +145,7 @@ function FullSpecies({ data }: { data: Extract<Route.ComponentProps["loaderData"
           eggTemperature={species.breeding?.eggTemperature ?? null}
           player={player}
           timesUnknown={species.breedingTimesUnknown}
+          dragonMating={DRAGON_MATING_SPECIES.has(species.id)}
         />
         <BaseStats stats={species.stats} />
       </div>

@@ -34,8 +34,10 @@ describe("sitemap.xml (ENF-05)", () => {
       expect(locs.filter((l) => l === `${SITE}/especes/${slug}`), slug).toHaveLength(1);
       expect(catalog.has(slug), slug).toBe(true);
     }
-    // same number of species pages as before D-50 (the 7 were "stats à venir" pages)
-    expect(locs.filter((l) => l!.startsWith(`${SITE}/especes/`))).toHaveLength(187);
+    // same number of species pages as before D-50 (the 7 were "stats à venir" pages), plus the boss
+    expect(locs.filter((l) => l!.startsWith(`${SITE}/especes/`))).toHaveLength(catalog.size + 1);
+    expect(catalog.size).toBe(187);
+    expect(locs).toContain(`${SITE}/especes/drathorak`);
   });
 
   it("ne liste aucune page privée", () => {
@@ -128,6 +130,22 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
     expect(img).toContain('alt="Dessin du dossier de Qilin dans ARK"');
     expect(img).not.toContain("<canvas");
     expect(html).not.toContain("Pas encore de dessin");
+  });
+
+  it("la fiche du Drathorak ne promet ni stats à venir ni élevage (EF-29)", () => {
+    const html = page("/especes/drathorak").replace(/<!-- -->/g, "");
+    expect(html).toMatch(/On ne sait pas encore s(&#x27;|')il se reproduit/);
+    expect(html).not.toContain("pas encore publiés");
+    expect(html).not.toContain("pas encore publiées");
+    expect(html).not.toContain("prochaine mise à jour");
+    expect(html).not.toContain("Stats de base et gain par niveau");
+    expect(html).not.toContain("Dragon Mating");
+    expect(html).toContain("/apprivoiser?espece=TitanDragon_Character_BP");
+  });
+
+  it("la phrase « Dragon Mating » est sur la fiche des dragons de Dragontopia, pas ailleurs", () => {
+    for (const slug of ["khoron", "umbra", "zuffin"]) expect(page(`/especes/${slug}`), slug).toContain("Dragon Mating");
+    expect(page("/especes/rex")).not.toContain("Dragon Mating");
   });
 
   it("la liste des espèces n'annonce plus de « stats à venir » (D-50) et garde les dessins des dossiers (D-48)", () => {

@@ -5,9 +5,18 @@ Mis à jour le 28/12/2026. Le journal des décisions est le cahier des charges (
 
 ## Reprendre ici
 
-- **Paléoctopus, temps d'élevage des dragons et images des objets, 28/12/2026 : codé et vérifié en local, pas déployé.** Branche
-  `feature/EF-29-paleoctopus-dragons`, PR vers `dev`. Décision D-51 dans une PR à part (`docs/D-51-paleoctopus-dragons`), à valider
-  et fusionner d'abord.
+- **Drathorak, bison, « Dragon Mating », 28/12/2026 : D-52 (CDC v1.33), mise en ligne demandée par Dylan le même jour.**
+  Branches `docs/D-52-drathorak-bison` (PR #96) puis `feature/EF-29-drathorak-bison`.
+  - Drathorak (boss de Dragontopia) : fiche publique et étapes avec tableau du tribut, d'après le wiki d'ARK. Hors bibliothèque,
+    plan et minuteurs. Chiffres « à confirmer en jeu » (page du wiki en chantier). Reproduction : Dylan ne sait pas, la fiche le dit. Pas d'image (patte grise).
+  - Bison : nourritures = celles des herbivores d'ASB à croquette supérieure, avec les valeurs d'ASB, « à confirmer en jeu ». Au niveau
+    150 : 17 croquettes supérieures, 54 min.
+  - « Dragon Mating » : nécessaire pour les 11 dragons de Dragontopia (Dylan), dit dans leur panneau Élevage.
+  - **Bloqué** : stats et temps d'élevage du bison, faux d'après Dylan ; mêmes valeurs dans ASB (97.0.1). Il faut un export avec ses
+    niveaux aux jumelles Tek, et la gestation et la maturation lues en jeu avec les réglages du serveur.
+  - Types, build et tests passent (core 276, web 45, api 46). Vu à 360 et 1440 px par mesure de la page, pas en capture d'écran.
+
+- **Paléoctopus, temps d'élevage des dragons et images des objets, 28/12/2026 : en ligne (PR #93, #94 et livraison #95, D-51).**
   Page de choix (3 points) : https://claude.ai/artifact/EQcH4FUkQQYcAGbW9j72Hh.
   - Choix de Dylan, 28/12/2026 (confirmés dans le chat) : 1 B, nourritures en grille d'images comme l'inventaire du jeu ;
     2 A, Paléoctopus avec les étapes « Mise KO : à la main » et le compte de biotoxines à la place des armes ; 3 A, bande
@@ -26,8 +35,8 @@ Mis à jour le 28/12/2026. Le journal des décisions est le cahier des charges (
     28/12/2026 (403), à ne pas contourner : 10 images récupérées avant, les autres restent à fournir. `!/items/*` est ajouté à `run_worker_first` (ENF-06).
   - Types, build et tests passent (core 261, api 46, web 41) ; pages vues à 1552 et 375 px. Pas vu : page Minuteurs connecté.
     À 343 px utiles et niveau 600, « il manque 16 h 53 min » est rogné (déjà le cas avant).
-  - Reste : validation des deux PR par Dylan ; 63 images manquantes sur 73 (`node apps/web/scripts/build-item-icons.mjs <dossier de PNG>`) ;
-    valeurs de wikily.gg à remplacer par des relevés en jeu (conditions lues le 28/12/2026, mise en ligne décidée par Dylan, D-51) ; compétence « Dragon Mating » (wikily.gg) à confirmer.
+  - Reste : 63 images manquantes sur 73 (`node apps/web/scripts/build-item-icons.mjs <dossier de PNG>`) ;
+    valeurs de wikily.gg à remplacer par des relevés en jeu (conditions lues le 28/12/2026, mise en ligne décidée par Dylan, D-51).
 
 - **Vitryon, nos propres valeurs (D-47), branche `feature/ENF-08-vitryon`, 20/12/2026.** Calculées sur 3 exports
   de Dylan (Way of Survivors, multiplicateurs officiels) et ses relevés aux jumelles Tek, fichiers dans

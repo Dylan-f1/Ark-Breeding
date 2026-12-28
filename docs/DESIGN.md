@@ -264,6 +264,22 @@ Vitryon ; Zuffin et Umbra sur ordinateur) : aucun débordement ni nom coupé, fl
   remplacement. Dans la grille, le nom prend la place de l'image ; dans la bande « À lui donner » et les
   anti-réveil, le nom ou le nombre restent seuls. Les images portent `alt=""` : le nom est écrit à côté.
 
+## Boss et élevage des dragons (28/12/2026)
+
+Avec les composants existants, sans nouvelle direction artistique.
+
+- **Tribut d'un boss** (Drathorak, sur « Apprivoiser ») : au-dessus des étapes, sur fond `panel-2` à
+  coins coupés, un vrai tableau avec légende et en-têtes, une ligne par difficulté (Gamma, Bêta,
+  Alpha) et trois colonnes seulement : difficulté (niveau de joueur dessous), tribut (un objet par
+  ligne), chance. La chance en solo est écrite sous le tableau. Le texte passe à la ligne dans les
+  cases, pour que la page ne défile pas de côté sur un téléphone. En tête du panneau : « Boss à
+  battre ».
+- **Sa fiche publique** : celle d'une créature sans données, avec un panneau « Pas de stats pour
+  l'instant » qui dit « On ne sait pas encore s'il se reproduit », sans promesse d'élevage ; dans la
+  liste des espèces, « Dragontopia · boss ».
+- **Phrase d'élevage** : dans le panneau « Élevage » des 11 dragons de Dragontopia, en tête, filet
+  ambre : « Pour les accoupler, il te faut la compétence « Dragon Mating ». » Nulle part ailleurs.
+
 ## Choix de Dylan (01/11/2026, D-35)
 
 Lien de la combinaison : `/refonte?d=c&carte=2&bouton=2&stat=1&repere=1&anim=1&densite=1&couleurs=3`
