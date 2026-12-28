@@ -102,6 +102,36 @@ describe("EF-29 page « Apprivoiser » : Bison", () => {
   });
 });
 
+describe("EF-29 page « Apprivoiser » : point faible et zones protégées", () => {
+  /** The weapon slots, one per weapon, in the order shown. */
+  const slots = (html: string) => [...html.matchAll(/<li><div class="h-full[^"]*">(.*?)<\/div><\/li>/g)].map((m) => m[1]!);
+  const pairs = (slot: string) => [...slot.matchAll(/<dt[^>]*>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map((m) => [text(m[1]!), m[2]!]);
+
+  it("gives the Rex two numbers per weapon, body then head, each with its label, and no checkbox to aim", () => {
+    const html = render("Rex");
+    expect(slots(html)).toHaveLength(KNOCKOUT_WEAPONS.length);
+    for (const slot of slots(html)) expect(pairs(slot).map(([label]) => label)).toEqual(["Corps", "Tête ×1,5"]);
+    const club = pairs(slots(html).find((s) => s.includes("Massue"))!);
+    expect(club.map(([, count]) => count.replace(/\s/g, ""))).toEqual(["1541", "1028"]);
+    expect(html).not.toContain("Viser la zone");
+    expect(html).not.toContain("Ne vise pas");
+  });
+
+  it("warns about a protected head, with the percentage of the data", () => {
+    expect(text(render("Triceratops"))).toMatch(/Ne vise pas la tête : elle ne prend que 15\s%\s?de la torpeur\./);
+    expect(text(render("Pachy"))).toMatch(/Ne vise pas la tête : elle ne prend que 12,5\s%\s?de la torpeur\./);
+    expect(text(render("Stegosaurus"))).toMatch(/Ne vise pas le dos : il ne prend que 70\s%\s?de la torpeur\./);
+  });
+
+  it("keeps a single number, without a label, for a species with no weak point", () => {
+    const bare = data.species.find((s) => s.data?.violent && !s.knockout && !Object.values(s.data.boneDamageAdjusters ?? {}).some((m) => m > 1))!;
+    const html = render(bare.label);
+    expect(slots(html)).toHaveLength(KNOCKOUT_WEAPONS.length);
+    expect(html).not.toContain("<dl");
+    expect(html).not.toContain("Corps");
+  });
+});
+
 describe("EF-29 page « Apprivoiser » : Drathorak", () => {
   it("shows the boss with its tribute table above the numbered steps, and no food nor breeding", () => {
     const html = render("Drathorak");
