@@ -27,7 +27,7 @@ Mis à jour le 28/12/2026. Le journal des décisions est le cahier des charges (
   - Types, build et tests passent (core 261, api 46, web 41) ; pages vues à 1552 et 375 px. Pas vu : page Minuteurs connecté.
     À 343 px utiles et niveau 600, « il manque 16 h 53 min » est rogné (déjà le cas avant).
   - Reste : validation des deux PR par Dylan ; 63 images manquantes sur 73 (`node apps/web/scripts/build-item-icons.mjs <dossier de PNG>`) ;
-    conditions d'utilisation de wikily.gg à lire avant la mise en production ; compétence « Dragon Mating » (wikily.gg) à confirmer.
+    valeurs de wikily.gg à remplacer par des relevés en jeu (conditions lues le 28/12/2026, mise en ligne décidée par Dylan, D-51) ; compétence « Dragon Mating » (wikily.gg) à confirmer.
 
 - **Vitryon, nos propres valeurs (D-47), branche `feature/ENF-08-vitryon`, 20/12/2026.** Calculées sur 3 exports
   de Dylan (Way of Survivors, multiplicateurs officiels) et ses relevés aux jumelles Tek, fichiers dans
