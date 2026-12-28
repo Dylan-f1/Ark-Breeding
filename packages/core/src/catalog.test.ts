@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildCatalog, buildPublicCatalog, speciesSlug } from "./catalog";
+import { DRAGON_MATING_SPECIES, buildCatalog, buildPublicCatalog, speciesSlug } from "./catalog";
 import { ASA_SPECIES } from "./species-data";
 import { TAMING_METHODS } from "./taming-methods";
 
 // D-46: the public pages list the creatures ASB does not have yet; nothing else does. The 8 creatures
 // of Dragontopia ASB lacks left this list for the catalog with our own values (D-47: Vitryon; D-50:
-// the 7 others, own-species.test.ts), so it is empty today; the mechanism stays for the next ones.
+// the 7 others, own-species.test.ts); today it only holds the Drathorak, a boss with no value at all.
 const DRAGONTOPIA_OURS = ["Khoron", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Vitryon", "Xeranox", "Zuffin"];
 const PENDING = { id: "Prochaine_Character_BP", name: "Prochaine", notInAsb: { dlc: "Test", released: "2026-12-10" } };
 
@@ -15,12 +15,20 @@ describe("buildPublicCatalog (D-46)", () => {
   const publicList = buildPublicCatalog(ASA_SPECIES, TAMING_METHODS);
   const pending = publicList.filter((e) => e.pending);
 
-  it("n'a plus de créature sans données : les 8 de Dragontopia sont au catalogue (D-50)", () => {
-    expect(pending).toEqual([]);
-    expect(publicList).toHaveLength(catalog.length);
+  it("n'a qu'une créature sans données, le Drathorak : les 8 de Dragontopia sont au catalogue (D-50)", () => {
+    expect(pending.map((e) => e.label)).toEqual(["Drathorak"]);
+    expect(pending[0]!.pending?.breedingUnknown).toBe(true);
+    expect(publicList).toHaveLength(catalog.length + 1);
     for (const name of DRAGONTOPIA_OURS) expect(catalog.filter((e) => e.label === name || e.slug === speciesSlug(name))).toHaveLength(1);
     // the others come as they are, in the order of the catalog
-    expect(publicList.map((e) => e.data)).toEqual(catalog);
+    expect(publicList.filter((e) => e.data).map((e) => e.data)).toEqual(catalog);
+    expect(catalog.filter((e) => e.label === "Drathorak")).toEqual([]);
+  });
+
+  it("demande la compétence « Dragon Mating » aux 11 dragons de Dragontopia, et à eux seuls", () => {
+    const labels = publicList.filter((e) => DRAGON_MATING_SPECIES.has(e.id)).map((e) => e.label);
+    expect(labels).toEqual(["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"]);
+    expect(DRAGON_MATING_SPECIES.size).toBe(11);
   });
 
   it("ajoute une créature sans données au catalogue, marquée avec son extension, sans toucher à celui-ci", () => {

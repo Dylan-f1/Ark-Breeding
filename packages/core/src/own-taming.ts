@@ -1,11 +1,17 @@
 // Taming values ASB does not have, added on top of data/taming-asa.json (which is generated and
-// never edited by hand). Today: the Palaeoctopus (EF-29), whose food list ASB lacks. It is fed like
-// any knocked-out creature; only its knock-out is its own.
+// never edited by hand). Today: the Palaeoctopus and the Bison (EF-29), whose food lists ASB lacks.
+// Both are fed like any knocked-out creature; only the Palaeoctopus has a knock-out of its own.
+// Neither list has been checked in game (`foodsToConfirm`, D-41), and each carries the sentence that
+// says where it comes from (`foodsSource`, shown under the calculator).
 //
-// Its food values {a: affinity, f: food value} are DEDUCED from the calculator of wikily.gg, read on
-// 28/12/2026 at level 150 only, and not checked in game (`foodsToConfirm`, D-41). The pieces and the
-// times they give are therefore partly circular; the effectiveness is an independent check. The ARK
-// wiki confirms Exceptional Kibble and Raw Prime Fish Meat as its preferred foods.
+// Palaeoctopus: its food values {a: affinity, f: food value} are DEDUCED from the calculator of
+// wikily.gg, read on 28/12/2026 at level 150 only. The pieces and the times they give are therefore
+// partly circular; the effectiveness is an independent check. The ARK wiki confirms Exceptional
+// Kibble and Raw Prime Fish Meat as its preferred foods.
+//
+// Bison: a hypothesis, with no new value. The list is the one ASB gives its Superior Kibble
+// herbivores (Mammoth, Woolly Rhino; only that kibble kept, D-44 shows one), with ASB's default
+// values; the Sweet Vegetable Cake is not in that table and has the value ASB gives those two.
 //
 // The knock-out text is written by hand, in our own words, from the ARK wiki (ark.wiki.gg, CC BY-NC-SA
 // 4.0, shared under the same licence, like taming-methods.ts).
@@ -15,7 +21,12 @@ import type { KnockoutMethod, TamingFood, TamingSpecies } from "./taming";
 export interface OwnTamingFoods {
   /** Exact blueprint of the species in ASB's data. */
   blueprintPath: string;
+  /** What it eats; left out when it is exactly the foods that have values of their own. */
+  eats?: string[];
+  /** Values of its own; the other foods of `eats` keep ASB's default values. */
   foods: Record<string, TamingFood>;
+  /** Where the list comes from, in French, as the page shows it. */
+  foodsSource: string;
 }
 
 export const OWN_TAMING_FOODS: readonly OwnTamingFoods[] = [
@@ -35,16 +46,26 @@ export const OWN_TAMING_FOODS: readonly OwnTamingFoods[] = [
       "Cooked Meat": { a: 50.4, f: 25 },
       "Cooked Fish Meat": { a: 20.1, f: 12.5 },
     },
+    foodsSource:
+      "Les nourritures de cette espèce viennent de wikily.gg (valeurs déduites de son calculateur), pas d'ARK Smart Breeding ; les formules et la torpeur viennent d'ARK Smart Breeding (licence MIT).",
+  },
+  {
+    blueprintPath: "/Game/ASA/Dinos/Bison/Bison_Character_BP.Bison_Character_BP",
+    eats: ["Superior Kibble", "Archelon Algae (ASA)", "Vegetables", "Mejoberry", "Berries", "Sweet Vegetable Cake"],
+    foods: { "Sweet Vegetable Cake": { a: 20, f: 20 } },
+    foodsSource:
+      "ARK Smart Breeding ne liste pas les nourritures de cette espèce : ce sont celles de ses herbivores à croquette supérieure (Mammouth, Rhinocéros laineux), avec les valeurs qu'ARK Smart Breeding leur donne. Les formules et la torpeur viennent d'ARK Smart Breeding (licence MIT).",
   },
 ];
 
 /** ASB's taming species, completed with our foods as long as ASB has no food list (`eats`) for them. */
 export function withOwnTaming(asb: readonly TamingSpecies[], own: readonly OwnTamingFoods[] = OWN_TAMING_FOODS): TamingSpecies[] {
-  const ours = new Map(own.map((s) => [s.blueprintPath, s.foods]));
+  const ours = new Map(own.map((s) => [s.blueprintPath, s]));
   return asb.map((s) => {
-    const foods = ours.get(s.blueprintPath);
-    if (!foods || s.eats?.length) return s;
-    return { ...s, eats: Object.keys(foods), specialFoodValues: foods, foodsToConfirm: true };
+    const mine = ours.get(s.blueprintPath);
+    if (!mine || s.eats?.length) return s;
+    const eats = mine.eats ?? Object.keys(mine.foods);
+    return { ...s, eats, specialFoodValues: mine.foods, foodsToConfirm: true, foodsSource: mine.foodsSource };
   });
 }
 

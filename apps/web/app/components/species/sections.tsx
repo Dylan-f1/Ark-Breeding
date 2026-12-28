@@ -74,7 +74,18 @@ export function PendingFigure({ name, image }: { name: string; image: SpeciesPic
   );
 }
 
-export function PendingNotice({ label }: { label: string }) {
+export function PendingNotice({ label, breedingUnknown = false }: { label: string; breedingUnknown?: boolean }) {
+  // a boss: whether it breeds is not known, so no breeding and no update is promised
+  if (breedingUnknown) {
+    return (
+      <Panel title="Pas de stats pour l'instant">
+        <p className="max-w-prose text-sm">
+          Les stats du {label} ne sont pas sur le site. On ne sait pas encore s'il se reproduit. La façon d'en obtenir un
+          apprivoisé est sur la page Apprivoiser.
+        </p>
+      </Panel>
+    );
+  }
   return (
     <Panel title="Stats et élevage pas encore publiés">
       <p className="max-w-prose text-sm">
@@ -97,8 +108,10 @@ export function BreedingPanel(props: {
   player: SpeciesPlayer | null;
   /** D-47: the species breeds, its times are not measured yet. */
   timesUnknown?: boolean;
+  /** Dragontopia dragons only breed with the "Dragon Mating" skill. */
+  dragonMating?: boolean;
 }) {
-  const { values, eggTemperature, player, timesUnknown = false } = props;
+  const { values, eggTemperature, player, timesUnknown = false, dragonMating = false } = props;
   const multipliers = player?.tribe.settings.multipliers ?? OFFICIAL_SERVER_MULTIPLIERS;
   const times = breedingTimes(values, multipliers);
   const tribe = player?.tribe;
@@ -106,6 +119,7 @@ export function BreedingPanel(props: {
   const official = BREEDING_KEYS.every((k) => multipliers[k] === OFFICIAL_SERVER_MULTIPLIERS[k]);
   return (
     <Panel title="Élevage" description={tribe && official ? `${source} : multiplicateurs d'élevage officiels (x1)` : source}>
+      {dragonMating && <p className="mb-3 border-l-2 border-mut pl-3 text-sm">Pour les accoupler, il te faut la compétence « Dragon Mating ».</p>}
       {times ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm tabular-nums">
           <dt className="text-muted-foreground">{times.birth.kind === "incubation" ? "Incubation" : "Gestation"}</dt>

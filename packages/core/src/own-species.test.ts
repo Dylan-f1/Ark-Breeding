@@ -434,9 +434,11 @@ describe("D-50 les 7 autres créatures de Dragontopia dans le catalogue", () => 
   });
 
   it("plus aucune fiche « stats à venir », et autant de pages publiques qu'avant (sitemap)", () => {
-    expect(publicList.filter((e) => e.pending)).toEqual([]);
-    expect(publicList).toHaveLength(catalog.length);
+    // the Drathorak came after: a boss with no value, not one of the 7 (catalog.test.ts)
+    const pages = publicList.filter((e) => e.id !== "TitanDragon_Character_BP");
+    expect(pages.filter((e) => e.pending)).toEqual([]);
+    expect(pages).toHaveLength(catalog.length);
     // the 7 moved from "stats à venir" to the catalog: same number of pages
-    expect(publicList).toHaveLength(PUBLIC_PAGES_BEFORE_D50);
+    expect(pages).toHaveLength(PUBLIC_PAGES_BEFORE_D50);
   });
 });

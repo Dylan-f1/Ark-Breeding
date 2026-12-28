@@ -38,6 +38,24 @@ const NOT_OWNABLE = new Set([
   "Yeti_Character_BP",
 ]);
 
+/**
+ * Creatures that only breed once the player has the "Dragon Mating" skill: every Dragontopia dragon,
+ * by catalog id. Confirmed by Dylan on 28/12/2026. The Drathorak, a boss, is not one of them.
+ */
+export const DRAGON_MATING_SPECIES: ReadonlySet<string> = new Set([
+  "Umbra_Character_BP",
+  "Lumina_Character_BP",
+  "Gargantar_Character_BP",
+  "DracoHydra_Character_BP", // Khoron
+  "ClassicDragon_Ice_Character_BP", // Nanuqo
+  "ClassicDragon_Fire_Character_BP", // Pyraxus
+  "Qilin_Character_BP",
+  "ClassicDragon_Grass_Character_BP", // Silvanor
+  "ClassicDragon_Crystal_Character_BP", // Vitryon
+  "XWing_Character_BP", // Xeranox
+  "DracoPorcupine_Character_BP", // Zuffin
+]);
+
 /** A species of its own (not a mission, boss or aberrant variant). */
 export const isOwnSpecies = (raw: RawSpecies) => (raw.variants ?? []).every((v) => MAP_TAGS.has(v));
 
@@ -96,7 +114,8 @@ export interface PublicSpeciesSource {
   id: string;
   /** English name, as in the game. */
   name: string;
-  notInAsb?: { dlc: string; released: string };
+  /** `breedingUnknown`: nobody knows yet whether it breeds (a boss), so no breeding is promised. */
+  notInAsb?: { dlc: string; released: string; breedingUnknown?: boolean };
   image?: SpeciesPicture;
 }
 
@@ -113,7 +132,7 @@ export interface PublicSpeciesEntry {
   name: string;
   data: CatalogEntry | null;
   /** Set exactly when `data` is null: the DLC the creature comes with and its release day. */
-  pending: { dlc: string; released: string } | null;
+  pending: { dlc: string; released: string; breedingUnknown?: boolean } | null;
   /**
    * Picture of a creature with no coloured render (D-48): those with no data, and those whose values
    * are ours (D-47, Vitryon) and that keep their dossier drawing; null for the others.
