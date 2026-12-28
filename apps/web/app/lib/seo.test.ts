@@ -106,13 +106,17 @@ describe.skipIf(!existsSync(new URL("sitemap.xml", built)))("pages pré-rendues 
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("la fiche du Khoron a ses stats (wiki, D-50), sans temps d'élevage promis", () => {
-    const html = page("/especes/khoron");
+  it("la fiche du Khoron a ses stats (wiki, D-50) et ses temps d'élevage (ENF-08)", () => {
+    // React separates the adjacent texts of the pre-rendered page with empty comments
+    const html = page("/especes/khoron").replace(/<!-- -->/g, "");
     expect(html).not.toContain("pas encore publiés");
+    expect(html).not.toContain("pas encore été relevés");
     expect(html).toContain("Stats de base et gain par niveau");
-    expect(html).toContain("pas encore été relevés");
+    expect(html).toMatch(/>Incubation<\/dt><dd>5 h<\/dd>/);
+    expect(html).toMatch(/>Maturation<\/dt><dd>3 j 20 h 36 min<\/dd>/);
+    expect(html).toMatch(/>Température de l&#x27;œuf<\/dt><dd>50 à 60 °C<\/dd>|>Température de l'œuf<\/dt><dd>50 à 60 °C<\/dd>/);
     expect(html).toContain('/apprivoiser?espece=');
-    expect(tag(html, /<title>([^<]+)<\/title>/)).toMatch(/Khoron : stats et élevage/);
+    expect(tag(html, /<title>([^<]+)<\/title>/)).toMatch(/Khoron : stats, incubation et maturation/);
   });
 
   it("la fiche d'une créature de Dragontopia affiche le dessin de son dossier, tel quel (D-48)", () => {

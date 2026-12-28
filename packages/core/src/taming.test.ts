@@ -289,15 +289,16 @@ describe("coverage of the catalog", () => {
   });
 
   // 32 with steps: the 8 creatures of Dragontopia ASB lacks joined the catalog with our own values (D-47, D-50)
-  it("with the hand-written steps (D-42): 113 calculable, 32 with steps, no special, 42 missing", () => {
+  it("with the hand-written steps (D-42): 114 calculable, 32 with steps, no special, 41 missing", () => {
     const groups: Record<string, string[]> = { calculable: [], steps: [], special: [], missing: [] };
     for (const e of entries) groups[tamingDisplay(findTamingSpecies(e.raw.blueprintPath), findTamingMethod(e.id))]!.push(e.label);
     expect(Object.values(groups).flat()).toHaveLength(entries.length);
-    expect(groups.calculable).toHaveLength(113);
+    // 114 with the Palaeoctopus, whose foods are ours (own-taming.test.ts)
+    expect(groups.calculable).toHaveLength(114);
     expect(groups.steps).toHaveLength(32);
     // the Astral creatures, the only special ones, are left out of the catalog (D-39)
     expect(groups.special).toEqual([]);
-    expect(groups.missing).toHaveLength(42);
+    expect(groups.missing).toHaveLength(41);
   });
 
   it("a method wins over ASB's values: Umbra is never computed", () => {
@@ -336,6 +337,29 @@ describe("hand-written taming steps (D-42)", () => {
         expect(m.toConfirm, m.name).toBe(false);
       } else expect(catalogIds.has(m.id), m.name).toBe(true);
     }
+  });
+
+  // confirmed by Dylan on 28/12/2026: they are given their offering (the "tablette") and nothing else
+  it.each(["Vitryon", "Pyraxus", "Nanuqo", "Silvanor"])("%s: nothing to give but its tablet", (name) => {
+    const m = TAMING_METHODS.find((x) => x.name === name)!;
+    expect(m.items).toBeUndefined();
+    expect(m.itemsNote).toBe("Aucune nourriture : il lui faut seulement sa tablette (l'offrande).");
+    expect(m.steps.join(" ")).toContain("tablette");
+  });
+
+  it("names the things to give where the steps are clear about them", () => {
+    const items = (name: string) => TAMING_METHODS.find((x) => x.name === name)!.items;
+    expect(items("Umbra")).toEqual(["Extraordinary Kibble", "Cooked Lamb Chop"]);
+    expect(items("Lumina")).toEqual(["Superior Kibble"]);
+    expect(items("Qilin")).toEqual(["Rockarrot", "Vegetables", "Berries", "Archelon Algae (ASA)"]);
+    expect(items("Zuffin")).toEqual(["Raw Meat", "Cooked Meat", "Raw Prime Meat", "Cooked Prime Meat", "Raw Mutton", "Cooked Lamb Chop"]);
+    expect(items("Tidepup (Small)")).toEqual(["Cooked Lamb Chop", "Raw Meat", "Raw Mutton", "Simple Kibble"]);
+    for (const season of ["Autumn", "Spring", "Summer", "Winter"]) expect(items(`Drakeling (${season})`)).toEqual(["Exceptional Kibble"]);
+  });
+
+  it("dates from 28/12/2026 the sheets completed from the wiki, and only them", () => {
+    const updated = TAMING_METHODS.filter((m) => m.consulted === "2026-12-28").map((m) => m.name);
+    expect(updated.sort()).toEqual(["Nanuqo", "Qilin", "Silvanor", "Vitryon", "Zuffin"]);
   });
 
   it("the 11 creatures of Dragontopia have their steps", () => {

@@ -4,9 +4,10 @@
 // kept and the witness test (own-species.test.ts) fails until the difference is explained (D-43).
 //
 // Every number says where it comes from: "measured" (which exports), "wiki" (D-50: the stats table
-// of the creature's page on the ARK wiki, ark.wiki.gg, CC BY-NC-SA 4.0) or "hypothesis, not measured"
-// (copied from which species, because neither the readings nor the wiki tell it). Nothing is guessed
-// silently. A reading in game always wins over the wiki (D-50: see the melee of the Vitryon).
+// of the creature's page on the ARK wiki, ark.wiki.gg, CC BY-NC-SA 4.0), "wikily.gg" (breeding, see
+// below) or "hypothesis, not measured" (copied from which species, because no source tells it).
+// Nothing is guessed silently. A reading in game always wins over the wiki (D-50: see the melee of
+// the Vitryon).
 //
 // Reading the wiki's `CreatureStats` table in the ASB format [base, wild, dom, Ta, Tm] (checked on the
 // Vitryon, whose measured values it gives, and on Lumina, which ASB has):
@@ -25,10 +26,17 @@
 // oxygen, food, weight, melee, speed), wild-level exceptions (512: speed), imprinting share per stat:
 // hypothesis, not measured, copied from Lumina, Umbra and Gargantar (ASB), the Dragontopia creatures
 // ASB has, which all share them. `isFlyer`: the wiki puts all eight in the group "Aerial", not measured;
-// it only matters on a server that allows speed levelling. Not known at all: incubation, maturation,
-// mating interval, egg temperature (no `breeding` object, `breedingTimesUnknown` instead, D-49),
-// colour regions (none). Every one of them breeds (`breedable = Yes` on its wiki page). No `variants`:
-// the wiki's "Variants" lists the other elemental dragons, not variants in ASB's sense.
+// it only matters on a server that allows speed levelling. Not known at all: colour regions (none).
+// Every one of them breeds (`breedable = Yes` on its wiki page). No `variants`: the wiki's "Variants"
+// lists the other elemental dragons, not variants in ASB's sense.
+//
+// Breeding (`breeding`), at the official rates: incubation, maturation and egg temperature come from
+// wikily.gg (the creature's /information page, read on 28/12/2026), not measured in game. Check of
+// the source: for Umbra, Lumina, Gargantar and Palaeoctopus it gives exactly ASB's times and egg
+// temperatures. It shows whole hours, minutes and seconds: the decimals of 17998.5601 and 333333.333
+// are ASB's figures for the same durations. The mating interval is not in that source: hypothesis, not measured, copied from
+// Umbra, Lumina and Gargantar (ASB). A species whose times are not known gets no `breeding` object
+// but `breedingTimesUnknown` instead (D-49).
 
 import type { RawSpecies } from "./species";
 
@@ -38,8 +46,34 @@ const DRAGONTOPIA_COMMON = {
   skipWildLevelStats: 512,
   statImprintMult: [0.2, 0, 0.2, 0, 0.2, 0.2, 0, 0.2, 0.2, 0, 0, 0],
   isFlyer: true,
-  breedingTimesUnknown: true,
 } satisfies Partial<RawSpecies>;
+
+/**
+ * Times in seconds, egg temperature in °C (sources at the top of this file). Incubation 4 h 59 min 58 s;
+ * maturation 3 d 20 h 35 min 33 s unless another one is given.
+ */
+function eggBreeding(eggTempMin: number, eggTempMax: number, maturationTime = 333333.333): NonNullable<RawSpecies["breeding"]> {
+  return {
+    gestationTime: 0,
+    incubationTime: 17998.5601, // wikily.gg, ASB's exact figure for the witnesses
+    maturationTime, // wikily.gg
+    matingCooldownMin: 64800, // hypothesis: Umbra, Lumina, Gargantar (ASB)
+    matingCooldownMax: 172800, // hypothesis: Umbra, Lumina, Gargantar (ASB)
+    eggTempMin, // wikily.gg
+    eggTempMax, // wikily.gg
+  };
+}
+
+const BREEDING = {
+  Vitryon: eggBreeding(70, 80),
+  Khoron: eggBreeding(50, 60),
+  Nanuqo: eggBreeding(0, 5),
+  Pyraxus: eggBreeding(120, 130),
+  Qilin: eggBreeding(24, 28),
+  Silvanor: eggBreeding(30, 36),
+  Xeranox: eggBreeding(10, 14),
+  Zuffin: eggBreeding(36, 40, 90090), // 1 d 1 h 1 min 30 s
+};
 
 /**
  * Vitryon (Dragontopia, 10/12/2026). Measured on three creatures tamed in the wild by Dylan on Way of
@@ -91,6 +125,7 @@ const VITRYON: RawSpecies = {
     null, // fortitude
     null, // crafting
   ],
+  breeding: BREEDING.Vitryon,
   ...DRAGONTOPIA_COMMON,
 };
 
@@ -106,8 +141,8 @@ const VITRYON: RawSpecies = {
  * Ta 0.5 in ASB; the measured Vitryon follows ASB's pattern): the first export of each of the seven
  * should be checked as the Vitryon's were.
  */
-function fromWiki(name: string, blueprintPath: string, stats: RawSpecies["fullStatsRaw"]): RawSpecies {
-  return { blueprintPath, name, fullStatsRaw: stats, ...DRAGONTOPIA_COMMON };
+function fromWiki(name: keyof typeof BREEDING, blueprintPath: string, stats: RawSpecies["fullStatsRaw"]): RawSpecies {
+  return { blueprintPath, name, fullStatsRaw: stats, breeding: BREEDING[name], ...DRAGONTOPIA_COMMON };
 }
 
 // Columns: [base, wild, dom, Ta, Tm]. Row order: health, stamina, torpidity, oxygen, food, water,

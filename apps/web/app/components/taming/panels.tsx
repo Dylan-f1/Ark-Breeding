@@ -1,4 +1,4 @@
-import { hasTrustedEffectiveness, type FoodResult, type KnockoutWeaponId, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
+import { hasTrustedEffectiveness, type FoodResult, type KnockoutMethod, type KnockoutWeaponId, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
 import { PawPrint } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
@@ -8,7 +8,10 @@ import { foodLabel } from "~/lib/food-names";
 import { formatDuration as fd } from "~/lib/species-page";
 import { cn } from "~/lib/utils";
 import { TamingCreature } from "./creature";
+import { FoodGrid } from "./food-grid";
 import type { FoodRow } from "./food-results";
+import { ItemIcon } from "./item-icon";
+import { Steps, WatchOut, WikiCredit, day } from "./steps";
 
 const n = (v: number) => v.toLocaleString("fr-FR");
 const percent = (v: number) => `${(v * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`;
@@ -31,28 +34,43 @@ export function Notice({ children }: { children: ReactNode }) {
   );
 }
 
-/** An inventory slot of the game: what it is, then how many. */
-function Slot({ label, value, tone }: { label: string; value: string; tone?: "mut" | "clean" }) {
+/** An inventory slot of the game: what it is, then how many, with the item's picture when it has one. */
+function Slot({ label, item, value, tone }: { label: string; item: string; value: string; tone?: "mut" | "clean" }) {
   return (
     <div className={cn("min-h-20 border bg-card p-3", PANEL_CUT)}>
       <p className="text-sm text-muted-foreground first-letter:uppercase">{label}</p>
-      <p className={cn("text-3xl font-semibold tabular-nums", tone === "mut" && "text-mut", tone === "clean" && "text-clean")}>{value}</p>
+      {/* wraps: a narrow slot puts a long number under the picture, the cut corners would clip it */}
+      <div className="flex flex-wrap items-center gap-x-2">
+        <ItemIcon name={item} size={32} />
+        <p className={cn("text-3xl font-semibold tabular-nums", tone === "mut" && "text-mut", tone === "clean" && "text-clean")}>{value}</p>
+      </div>
     </div>
   );
 }
 
 // the four items are alternatives: any one of them alone keeps the creature asleep
 const NARCOTICS = [
-  ["narcoberries", "baies narcotiques"],
-  ["ascerbicMushrooms", "champignons acerbes"],
-  ["narcotics", "narcotiques"],
-  ["bioToxins", "biotoxines"],
+  ["narcoberries", "baies narcotiques", "Narcoberry"],
+  ["ascerbicMushrooms", "champignons acerbes", "Ascerbic Mushroom"],
+  ["narcotics", "narcotiques", "Narcotic"],
+  ["bioToxins", "biotoxines", "Bio Toxin"],
 ] as const;
 
-/** Does the knocked-out creature sleep long enough to eat everything? A state, one line, then the four items (0 when nothing is needed). */
-export function Verdict({ result, asleep }: { result: FoodResult; asleep: number }) {
+/**
+ * Does the knocked-out creature sleep long enough to eat everything? A state, one line, then the four
+ * items (0 when nothing is needed). `byHand`: a creature knocked out its own way (EF-29) has items to
+ * give before this, so the sentence only speaks of what keeps it asleep afterwards.
+ */
+export function Verdict({ result, asleep, byHand = false }: { result: FoodResult; asleep: number; byHand?: boolean }) {
   const short = result.torporNeeded > 0;
   const gap = fd(Math.abs(asleep - result.seconds));
+  const advice = byHand
+    ? short
+      ? "Une fois endormie, prévois l'un de ces objets pour la garder endormie, un seul suffit :"
+      : "Une fois endormie, rien de plus à prévoir pour la garder endormie :"
+    : short
+      ? "Prévois l'un de ces objets, un seul suffit :"
+      : "Rien à prévoir, aucun de ces objets n'est nécessaire :";
   return (
     <Panel>
       <div aria-live="polite" className="space-y-2">
@@ -67,10 +85,10 @@ export function Verdict({ result, asleep }: { result: FoodResult; asleep: number
           Le repas dure {fd(result.seconds)}, elle dort {fd(asleep)} sans narcotique.
         </p>
       </div>
-      <p className="text-sm text-muted-foreground">{short ? "Prévois l'un de ces objets, un seul suffit :" : "Rien à prévoir, aucun de ces objets n'est nécessaire :"}</p>
+      <p className="text-sm text-muted-foreground">{advice}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {NARCOTICS.map(([key, name]) => (
-          <Slot key={key} label={name} value={short ? n(result[key]) : "0"} tone={short ? "mut" : "clean"} />
+        {NARCOTICS.map(([key, name, item]) => (
+          <Slot key={key} label={name} item={item} value={short ? n(result[key]) : "0"} tone={short ? "mut" : "clean"} />
         ))}
       </div>
     </Panel>
@@ -132,52 +150,15 @@ function FoodDetail({ row, species, best }: { row: FoodRow; species: TamingSpeci
   );
 }
 
-/** Foods from the most to the least effective (already ranked); the one picked is detailed above. */
+/** The food picked, in figures, above the inventory of all the foods (already ranked). */
 export function FoodPanel({ rows, current, onPick, species, title }: { rows: FoodRow[]; current: FoodRow; onPick: (name: string) => void; species: TamingSpecies; title: string }) {
-  const mostEffective = rows[0];
-  const longest = Math.max(...rows.map((r) => r.result.seconds));
-  const item = (row: FoodRow) => (
-    <li key={row.name} className="relative">
-      <button
-        type="button"
-        aria-pressed={row === current}
-        onClick={() => onPick(row.name)}
-        className={cn("flex min-h-11 w-full items-center justify-between gap-3 border-l-2 px-3 py-2 text-left text-sm hover:bg-accent lg:min-h-0", row === current ? "border-primary bg-primary/10 font-semibold" : "border-transparent")}
-      >
-        <span className="min-w-0 break-words">{foodLabel(row.name)}</span>
-        <span className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">{fd(row.result.seconds)}</span>
-      </button>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 block h-0.5 bg-muted">
-        <span className={cn("block h-0.5", row.fastest ? "bg-primary" : "bg-muted-foreground/50")} style={{ width: `${Math.max(2, (row.result.seconds / longest) * 100)}%` }} />
-      </span>
-    </li>
-  );
   return (
     <Panel title={title}>
-      {rows.length > 1 && (
-        // on a phone: a menu, as chosen on 09/12/2026; the list is for wide screens
-        <label className="block space-y-1 text-sm lg:hidden">
-          <span className="text-muted-foreground">Nourriture</span>
-          <select value={current.name} onChange={(e) => onPick(e.target.value)} className="h-11 w-full rounded-md border bg-background px-2 text-base [&>*]:bg-card">
-            {rows.map((r) => (
-              <option key={r.name} value={r.name}>
-                {foodLabel(r.name)} · {fd(r.result.seconds)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      {species.foodsToConfirm && <p className="border-l-2 border-mut pl-3 text-sm">Quantités à confirmer en jeu</p>}
       <div aria-live="polite">
-        <FoodDetail row={current} species={species} best={current === mostEffective} />
+        <FoodDetail row={current} species={species} best={current === rows[0]} />
       </div>
-      {rows.length > 1 && (
-        <div className="hidden space-y-1 lg:block">
-          <p className="text-sm text-muted-foreground">Toutes les nourritures, de la plus efficace à la moins efficace</p>
-          <div className="border lg:max-h-72 lg:overflow-y-auto">
-            <ul>{rows.map(item)}</ul>
-          </div>
-        </div>
-      )}
+      {rows.length > 1 && <FoodGrid rows={rows} current={current} onPick={onPick} />}
     </Panel>
   );
 }
@@ -258,6 +239,27 @@ export function KoPanel({ counts, damageTexts, onDamageText, onDamageBlur, torpo
   );
 }
 
+/** EF-29: a creature no weapon knocks out. What to give and how, in the place of the weapons. */
+export function ManualKoPanel({ method, count }: { method: KnockoutMethod; count: number }) {
+  return (
+    <Panel title="Mise KO : à la main">
+      <p>{method.summary}</p>
+      <div className={cn("flex items-center gap-3 border bg-card p-3", PANEL_CUT)}>
+        <ItemIcon name={method.item.name} size={48} />
+        <p aria-live="polite" className="min-w-0 text-lg">
+          <span className="text-3xl font-semibold tabular-nums">{n(count)}</span>
+          {` ${foodLabel(method.item.name).toLowerCase()}${count > 1 ? "s" : ""} au minimum`}
+        </p>
+      </div>
+      <Steps steps={method.steps} />
+      <WatchOut traps={method.watchOut} />
+      <div className="text-xs text-muted-foreground">
+        <WikiCredit sources={method.sources} consulted={method.consulted} />
+      </div>
+    </Panel>
+  );
+}
+
 /** A species with no figure here: no data, or a method other than KO or feeding. */
 export function Unavailable({ special, label, imageName }: { special: boolean; label: string; imageName: string }) {
   return (
@@ -298,7 +300,26 @@ const KIND_LABELS: Record<TamingMethodKind, string> = {
   "not-tameable": "Ne s'apprivoise pas",
 };
 
-const day = (iso: string) => iso.split("-").reverse().join("/");
+/** What the steps say to give: each item with its picture when it has one, then the note. */
+function ToGive({ items = [], note }: { items?: string[]; note?: string }) {
+  if (items.length === 0 && !note) return null;
+  return (
+    <div className={cn("space-y-2 bg-panel-2 p-4", PANEL_CUT)}>
+      <h3 className="text-lg font-semibold">À lui donner</h3>
+      {items.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {items.map((name) => (
+            <li key={name} className="flex min-h-11 items-center gap-2 border bg-card px-3 py-1 text-sm">
+              <ItemIcon name={name} size={32} />
+              {foodLabel(name)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {note && <p className="text-sm">{note}</p>}
+    </div>
+  );
+}
 
 /** D-42: a creature tamed another way, with its steps written from the ARK wiki (no figure computed). */
 export function MethodPanel({ method, label, imageName, speciesSlug }: { method: TamingMethod; label: string; imageName: string; speciesSlug: string | null }) {
@@ -322,48 +343,18 @@ export function MethodPanel({ method, label, imageName, speciesSlug }: { method:
         </p>
       )}
 
-      {method.steps.length > 0 && (
-        <ol className="space-y-3">
-          {method.steps.map((step, i) => (
-            <li key={i} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3">
-              <span aria-hidden="true" className={cn("grid size-9 place-items-center border border-primary text-lg font-semibold text-primary tabular-nums", PANEL_CUT)}>
-                {i + 1}
-              </span>
-              <span className="pt-1.5">{step}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ToGive items={method.items} note={method.itemsNote} />
 
-      {method.watchOut && method.watchOut.length > 0 && (
-        <div className="space-y-1">
-          <h3 className="text-lg font-semibold">À éviter</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {method.watchOut.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Steps steps={method.steps} />
+
+      <WatchOut traps={method.watchOut} />
 
       {method.toConfirm && (
         <p className="text-sm font-semibold">À confirmer en jeu : la page du wiki est récente ou se contredit.</p>
       )}
 
       <div className="space-y-1 text-xs text-muted-foreground">
-        <p>
-          Écrit avec nos mots d'après le wiki d'ARK (
-          {method.sources.map((src, i) => (
-            <span key={src.url}>
-              {i > 0 && ", "}
-              <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                {src.title}
-                <span className="sr-only"> (nouvel onglet)</span>
-              </a>
-            </span>
-          ))}
-          ), lu le {day(method.consulted)}, licence CC BY-NC-SA 4.0.
-        </p>
+        <WikiCredit sources={method.sources} consulted={method.consulted} />
         {speciesSlug && method.kind !== "not-tameable" && (
           <p>
             <Link to={`/especes/${speciesSlug}`} className="underline underline-offset-2">
