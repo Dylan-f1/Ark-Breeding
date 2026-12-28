@@ -199,7 +199,7 @@ Depuis le 20/12/2026 (D-47), le Vitryon a nos propres valeurs (`packages/core/sr
 fiche complète ; les 7 autres ont suivi avec les valeurs du wiki d'ARK (D-50). Plus aucune fiche « stats à venir », le code
 de D-46 reste pour une prochaine créature. Une espèce sans temps d'élevage relevés
 (`breedingTimesUnknown`) a une fiche et entre dans le plan d'élevage, mais pas dans les minuteurs ; son
-panneau Élevage dit que les temps ne sont pas encore relevés en jeu.
+panneau Élevage dit que les temps ne sont pas encore relevés en jeu. Plus aucune espèce dans ce cas depuis le 28/12/2026 (D-51).
 
 - **Fiche** : le dessin du dossier de la créature dans ARK (D-48, plus bas) ; à défaut, la patte
   grise des tuiles (coins coupés, tirée dans le HTML pré-rendu), légende « Pas encore de dessin pour
