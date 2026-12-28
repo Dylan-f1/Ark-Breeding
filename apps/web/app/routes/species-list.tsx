@@ -12,7 +12,7 @@ import { SITE_NAME } from "~/lib/site";
 import type { Route } from "./+types/species-list";
 
 const DESCRIPTION =
-  "Toutes les créatures d'ARK Survival Ascended que l'on peut apprivoiser et élever : stats de base, temps d'incubation et de maturation.";
+  "Toutes les créatures d'ARK Survival Ascended que l'on peut apprivoiser : stats de base, temps d'incubation et de maturation.";
 
 export function meta({}: Route.MetaArgs) {
   return publicMeta({
@@ -35,6 +35,8 @@ export async function loader() {
       slug,
       name,
       dlc: pending?.dlc ?? null,
+      // a boss: nothing says its stats or breeding are coming
+      boss: !!pending?.breedingUnknown,
       image,
     })),
   };
@@ -71,7 +73,7 @@ export default function SpeciesList({ loaderData }: Route.ComponentProps) {
               {s.image ? <DossierPicture name={s.name} image={s.image} /> : <LazyCreature name={s.name} />}
               <span className="block break-words">{s.label}</span>
               {/* D-46: the creature is out; it is the stats and breeding times that are not on the site yet */}
-              {s.dlc && <span className="block text-xs text-muted-foreground">{s.dlc} · stats à venir</span>}
+              {s.dlc && <span className="block text-xs text-muted-foreground">{s.dlc} · {s.boss ? "boss" : "stats à venir"}</span>}
             </Link>
           </li>
         ))}

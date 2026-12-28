@@ -75,12 +75,14 @@ export default function Legal() {
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
             wiki d'ARK
           </a>
-          . La licence ci-dessous les couvre. Exception : les nourritures du Paléoctopus, qu'ASB ne liste pas (voir wikily.gg
-          plus bas).
+          . La licence ci-dessous les couvre. Exceptions, pour deux espèces dont ASB ne liste pas les nourritures : celles
+          du Paléoctopus viennent de wikily.gg (voir plus bas) ; celles du Bison sont notre hypothèse, à confirmer en jeu,
+          avec les valeurs qu'ASB donne à ces nourritures (la liste de ses herbivores à croquette supérieure, Mammouth et
+          Rhinocéros laineux).
         </p>
         <p>
-          Les étapes d'apprivoisement des créatures qui ne se mettent pas KO (œufs à voler, mini-jeux, offrandes, créatures de
-          Dragontopia…) et la mise KO à la main du Paléoctopus sont écrites avec nos mots d'après les pages du{" "}
+          Les étapes d'apprivoisement des créatures qui ne se mettent pas KO (œufs à voler, mini-jeux, offrandes, boss à
+          battre, créatures de Dragontopia…) et la mise KO à la main du Paléoctopus sont écrites avec nos mots d'après les pages du{" "}
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
             wiki d'ARK
           </a>{" "}
@@ -91,7 +93,7 @@ export default function Legal() {
           ; ces étapes sont partagées sous la même licence, sans usage commercial.
         </p>
         <p>
-          Les valeurs de stats des 7 créatures de Dragontopia qu'ASB n'a pas encore viennent des tableaux de stats du wiki
+          Les valeurs de stats de 7 créatures de Dragontopia qu'ASB n'a pas encore viennent des tableaux de stats du wiki
           d'ARK, pages{" "}
           {DRAGONTOPIA_WIKI_PAGES.map((name, i) => (
             <Fragment key={name}>
@@ -114,7 +116,7 @@ export default function Legal() {
           Studio Wildcard. Elles sont hébergées avec le site, avec leur licence (/creatures/LICENSE.txt).
         </p>
         <p>
-          Les dessins des 8 créatures de Dragontopia qu'ASB n'a pas encore (Khoron, Nanuqo, Pyraxus, Qilin,
+          Les dessins de 8 créatures de Dragontopia qu'ASB n'a pas encore (Khoron, Nanuqo, Pyraxus, Qilin,
           Silvanor, Vitryon, Xeranox, Zuffin) sont les images des dossiers de ces créatures dans ARK: Survival Ascended, ©
           Studio Wildcard. Nous les avons récupérées sur{" "}
           <a className="underline underline-offset-2" href="https://ark.wiki.gg" rel="noreferrer" target="_blank">
@@ -131,7 +133,7 @@ export default function Legal() {
           et réduites, sans autre retouche. Elles sont retirées sur simple demande de Studio Wildcard.
         </p>
         <p>
-          Les temps d'élevage et les températures d'œuf des 8 créatures de Dragontopia, ainsi que les quantités de
+          Les temps d'élevage et les températures d'œuf de 8 créatures de Dragontopia, ainsi que les quantités de
           nourriture du Paléoctopus dont nos valeurs sont déduites, viennent de{" "}
           <a className="underline underline-offset-2" href="https://wikily.gg" rel="noreferrer" target="_blank">
             wikily.gg

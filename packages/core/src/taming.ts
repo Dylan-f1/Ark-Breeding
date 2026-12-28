@@ -35,8 +35,10 @@ export interface TamingSpecies {
   immobilizedBy?: string[];
   eats?: string[];
   specialFoodValues?: Record<string, TamingFood>;
-  /** D-41: the foods are not ASB's and have not been checked in game (see own-taming.ts). */
+  /** D-41: the food list is not ASB's for this species and has not been checked in game (see own-taming.ts). */
   foodsToConfirm?: boolean;
+  /** With `foodsToConfirm`: where the list comes from, in French, shown under the calculator. */
+  foodsSource?: string;
 }
 
 /** The server settings that change taming (Game.ini names in the comments). */
@@ -79,7 +81,20 @@ export function tamingSupport(species: TamingSpecies): TamingSupport {
  * How a creature is obtained when it is not knocked out and fed (D-42): the steps are written by
  * hand from the ARK wiki (see `taming-methods.ts`), never computed.
  */
-export type TamingMethodKind = "egg" | "minigame" | "offering" | "passive" | "altar" | "evolution" | "not-tameable";
+export type TamingMethodKind = "egg" | "minigame" | "offering" | "passive" | "altar" | "evolution" | "boss" | "not-tameable";
+
+/** What a boss asks and gives, per difficulty (the Drathorak), in French as shown. */
+export interface BossTribute {
+  rows: {
+    difficulty: "Gamma" | "Bêta" | "Alpha";
+    playerLevel: number;
+    items: string[];
+    /** Chance of receiving the tamed creature after a win, in %. */
+    chance: number;
+  }[];
+  /** Short sentence under the table. */
+  note?: string;
+}
 
 export interface TamingMethodSource {
   /** Page title, shown as the link text. */
@@ -105,10 +120,13 @@ export interface TamingMethod {
   /** Day the sources were read (YYYY-MM-DD). */
   consulted: string;
   /**
-   * The creature is out in the game but ARK Smart Breeding has no values for it yet: it is shown on
-   * the taming page only, not in the library (no stats to extract, no breeding times).
+   * The creature is out in the game but ARK Smart Breeding has no values for it yet: it has its steps
+   * on the taming page and a public page with no stat (D-46), and stays out of the library (no stats to
+   * extract, no breeding times). `breedingUnknown`: nobody knows yet whether it breeds (a boss).
    */
-  notInAsb?: { dlc: string; released: string };
+  notInAsb?: { dlc: string; released: string; breedingUnknown?: boolean };
+  /** Tribute and drop chance of a boss to beat. */
+  tribute?: BossTribute;
   /** Picture of the creature for its public page, when it has no coloured render (D-48). */
   image?: SpeciesPicture;
   /** Things to give to the creature that its steps name (English names of ASB and the wiki, as food keys). */

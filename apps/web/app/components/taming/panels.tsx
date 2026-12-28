@@ -1,4 +1,4 @@
-import { hasTrustedEffectiveness, type FoodResult, type KnockoutMethod, type KnockoutWeaponId, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
+import { hasTrustedEffectiveness, type BossTribute, type FoodResult, type KnockoutMethod, type KnockoutWeaponId, type TamingMethod, type TamingMethodKind, type TamingSpecies } from "@ark-breeding/core";
 import { PawPrint } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
@@ -297,8 +297,53 @@ const KIND_LABELS: Record<TamingMethodKind, string> = {
   passive: "Sans mise KO",
   altar: "Autel et combats",
   evolution: "Par évolution",
+  boss: "Boss à battre",
   "not-tameable": "Ne s'apprivoise pas",
 };
+
+/** A boss: one line per difficulty, three columns only so a phone never scrolls sideways. */
+function Tribute({ tribute }: { tribute: BossTribute }) {
+  const cell = "border-b border-border/50 py-2 align-top";
+  return (
+    <div className={cn("space-y-2 bg-panel-2 p-4", PANEL_CUT)}>
+      <table className="w-full text-sm tabular-nums">
+        <caption className="pb-2 text-left text-lg font-semibold">Tribut et chance par difficulté</caption>
+        <thead className="text-left text-xs text-muted-foreground">
+          <tr className="border-b">
+            <th scope="col" className="py-1 pr-3 font-normal">
+              Difficulté
+            </th>
+            <th scope="col" className="py-1 pr-3 font-normal">
+              Tribut
+            </th>
+            <th scope="col" className="py-1 text-right font-normal">
+              Chance
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {tribute.rows.map((r) => (
+            <tr key={r.difficulty}>
+              <th scope="row" className={cn(cell, "pr-3 text-left")}>
+                <span className="block text-base font-semibold">{r.difficulty}</span>
+                <span className="block text-xs font-normal text-muted-foreground">joueur niveau {r.playerLevel}</span>
+              </th>
+              <td className={cn(cell, "pr-3")}>
+                <ul>
+                  {r.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </td>
+              <td className={cn(cell, "text-right text-base font-semibold whitespace-nowrap")}>{r.chance} %</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {tribute.note && <p className="text-sm">{tribute.note}</p>}
+    </div>
+  );
+}
 
 /** What the steps say to give: each item with its picture when it has one, then the note. */
 function ToGive({ items = [], note }: { items?: string[]; note?: string }) {
@@ -339,9 +384,12 @@ export function MethodPanel({ method, label, imageName, speciesSlug }: { method:
       {method.notInAsb && (
         <p className="border-l-2 border-mut pl-3 text-sm">
           Nouveauté de {method.notInAsb.dlc}, sortie le {day(method.notInAsb.released)}. ARK Smart Breeding n'a pas encore ses
-          valeurs : ni stats ni temps d'élevage ici, et elle n'entre pas encore dans la bibliothèque.
+          valeurs : ni stats ni élevage ici, et cette créature n'entre pas encore dans la bibliothèque.
+          {method.notInAsb.breedingUnknown && " On ne sait pas encore si elle se reproduit."}
         </p>
       )}
+
+      {method.tribute && <Tribute tribute={method.tribute} />}
 
       <ToGive items={method.items} note={method.itemsNote} />
 

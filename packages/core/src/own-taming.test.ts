@@ -4,6 +4,9 @@ import { buildCatalog } from "./catalog";
 import { OWN_TAMING_FOODS, withOwnTaming } from "./own-taming";
 import { ASA_SPECIES } from "./species-data";
 import {
+  OFFICIAL_TAMING_RATES,
+  displayedTamingFoods,
+  findFood,
   knockoutItemCount,
   preferredKibble,
   tameWithFood,
@@ -15,6 +18,7 @@ import {
 import { DEFAULT_FOODS, KNOCKOUT_METHODS, findKnockoutMethod, findTamingMethod, findTamingSpecies } from "./taming-data";
 
 const BLUEPRINT = "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/Palaeoctopus_Character_BP.Palaeoctopus_Character_BP";
+const BISON_BLUEPRINT = "/Game/ASA/Dinos/Bison/Bison_Character_BP.Bison_Character_BP";
 const asbSpecies = asb.species as TamingSpecies[];
 const asbOctopus = asbSpecies.find((s) => s.blueprintPath === BLUEPRINT)!;
 const entry = buildCatalog(ASA_SPECIES).find((e) => e.label === "Palaeoctopus")!;
@@ -30,10 +34,11 @@ describe("EF-29 Paléoctopus : nos nourritures", () => {
     expect(preferredKibble(octopus(), DEFAULT_FOODS)?.name).toBe("Exceptional Kibble");
   });
 
-  it("marks these foods « à confirmer en jeu », and only them", () => {
+  it("marks these foods « à confirmer en jeu », and only ours, with where they come from", () => {
     expect(octopus().foodsToConfirm).toBe(true);
+    expect(octopus().foodsSource).toContain("viennent de wikily.gg");
     const marked = asbSpecies.filter((s) => findTamingSpecies(s.blueprintPath)?.foodsToConfirm);
-    expect(marked.map((s) => s.blueprintPath)).toEqual([BLUEPRINT]);
+    expect(marked.map((s) => s.blueprintPath).sort()).toEqual([BISON_BLUEPRINT, BLUEPRINT].sort());
   });
 
   // wikily.gg's calculator, level 150, official rates, read on 28/12/2026: food, pieces, seconds,
@@ -100,5 +105,61 @@ describe("EF-29 Paléoctopus : sa mise KO", () => {
     for (let level = 1; level <= 600; level++) {
       expect(knockoutItemCount(octopus(), level, method.item), `level ${level}`).toBe(Math.ceil((2000 + 120 * (level - 1)) / 800));
     }
+  });
+});
+
+describe("EF-29 Bison : la liste des herbivores à croquette supérieure", () => {
+  const bisonEntry = buildCatalog(ASA_SPECIES).find((e) => e.label === "Bison")!;
+  const asbBison = asbSpecies.find((s) => s.blueprintPath === BISON_BLUEPRINT)!;
+  const bison = () => findTamingSpecies(BISON_BLUEPRINT)!;
+  const FOODS = ["Superior Kibble", "Archelon Algae (ASA)", "Vegetables", "Mejoberry", "Berries", "Sweet Vegetable Cake"];
+  /** The two herbivores the list is taken from, the base game ones (several variants share their names). */
+  const models = ["/Mammoth/Mammoth_Character_BP.Mammoth_Character_BP", "/WoollyRhino/Rhino_Character_BP.Rhino_Character_BP"].map(
+    (end) => asbSpecies.find((s) => s.blueprintPath.endsWith(end))!,
+  );
+
+  it("is the catalog's species, computed with these six foods and the usual weapons", () => {
+    expect(bisonEntry.raw.blueprintPath).toBe(BISON_BLUEPRINT);
+    expect(tamingDisplay(bison(), findTamingMethod(bisonEntry.id))).toBe("calculable");
+    expect(tamingFoods(bison(), DEFAULT_FOODS).map((f) => f.name)).toEqual(FOODS);
+    expect(findKnockoutMethod(bisonEntry.id)).toBeUndefined();
+  });
+
+  it("has no new value: ASB's, the ones it gives the Mammoth and the Woolly Rhino", () => {
+    for (const name of FOODS) {
+      for (const model of models) {
+        expect(model.eats, model.name).toContain(name);
+        expect(findFood(bison(), DEFAULT_FOODS, name), `${name} / ${model.name}`).toEqual(findFood(model, DEFAULT_FOODS, name));
+      }
+    }
+    // only the cake is written down, the others come from ASB's default table
+    for (const name of FOODS.filter((n) => n !== "Sweet Vegetable Cake")) expect(findFood(bison(), DEFAULT_FOODS, name)).toBe(DEFAULT_FOODS[name]);
+  });
+
+  it("shows the superior kibble as its only one, and says where its list comes from", () => {
+    expect(preferredKibble(bison(), DEFAULT_FOODS)?.name).toBe("Superior Kibble");
+    expect(displayedTamingFoods(bison(), DEFAULT_FOODS).filter((f) => /kibble/i.test(f.name))).toHaveLength(1);
+    expect(bison().foodsToConfirm).toBe(true);
+    expect(bison().foodsSource).toContain("Mammouth, Rhinocéros laineux");
+    expect(bison().foodsSource).not.toContain("wikily");
+  });
+
+  it("goes away by itself as soon as ASB gives its own food list", () => {
+    expect(asbBison.eats).toBeUndefined();
+    expect(asbBison.specialFoodValues).toBeUndefined();
+    const published: TamingSpecies = { ...asbBison, eats: ["Berries"] };
+    expect(withOwnTaming([published])[0]).toBe(published);
+  });
+
+  it.each(FOODS)("level 150 with %s: whole quantities above 0, fewer as the taming speed goes up", (food) => {
+    const pieces = [1, 2, 5].map(
+      (tamingSpeed) => tameWithFood(bison(), DEFAULT_FOODS, 150, food, { ...OFFICIAL_TAMING_RATES, tamingSpeed })!.pieces,
+    );
+    for (const p of pieces) {
+      expect(Number.isInteger(p)).toBe(true);
+      expect(p).toBeGreaterThan(0);
+    }
+    expect(pieces[0]).toBeGreaterThan(pieces[1]!);
+    expect(pieces[1]).toBeGreaterThan(pieces[2]!);
   });
 });

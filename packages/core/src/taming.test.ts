@@ -289,16 +289,16 @@ describe("coverage of the catalog", () => {
   });
 
   // 32 with steps: the 8 creatures of Dragontopia ASB lacks joined the catalog with our own values (D-47, D-50)
-  it("with the hand-written steps (D-42): 114 calculable, 32 with steps, no special, 41 missing", () => {
+  it("with the hand-written steps (D-42): 115 calculable, 32 with steps, no special, 40 missing", () => {
     const groups: Record<string, string[]> = { calculable: [], steps: [], special: [], missing: [] };
     for (const e of entries) groups[tamingDisplay(findTamingSpecies(e.raw.blueprintPath), findTamingMethod(e.id))]!.push(e.label);
     expect(Object.values(groups).flat()).toHaveLength(entries.length);
-    // 114 with the Palaeoctopus, whose foods are ours (own-taming.test.ts)
-    expect(groups.calculable).toHaveLength(114);
+    // 115 with the Palaeoctopus and the Bison, whose food lists are ours (own-taming.test.ts)
+    expect(groups.calculable).toHaveLength(115);
     expect(groups.steps).toHaveLength(32);
     // the Astral creatures, the only special ones, are left out of the catalog (D-39)
     expect(groups.special).toEqual([]);
-    expect(groups.missing).toHaveLength(41);
+    expect(groups.missing).toHaveLength(40);
   });
 
   it("a method wins over ASB's values: Umbra is never computed", () => {
@@ -331,10 +331,12 @@ describe("hand-written taming steps (D-42)", () => {
   });
 
   it("a species of the catalog, or a new one that ASB does not have yet", () => {
+    // new creatures are shown as confirmed only once Dylan has confirmed them in game
+    const unconfirmed = ["Drathorak"];
     for (const m of TAMING_METHODS) {
       if (m.notInAsb) {
         expect(asbIds.has(m.id), `${m.name} is in ASB now: move it to the catalog`).toBe(false);
-        expect(m.toConfirm, m.name).toBe(false);
+        expect(m.toConfirm, m.name).toBe(unconfirmed.includes(m.name));
       } else expect(catalogIds.has(m.id), m.name).toBe(true);
     }
   });
@@ -359,16 +361,63 @@ describe("hand-written taming steps (D-42)", () => {
 
   it("dates from 28/12/2026 the sheets completed from the wiki, and only them", () => {
     const updated = TAMING_METHODS.filter((m) => m.consulted === "2026-12-28").map((m) => m.name);
-    expect(updated.sort()).toEqual(["Nanuqo", "Qilin", "Silvanor", "Vitryon", "Zuffin"]);
+    expect(updated.sort()).toEqual(["Drathorak", "Nanuqo", "Qilin", "Silvanor", "Vitryon", "Zuffin"]);
   });
 
   it("the 11 creatures of Dragontopia have their steps", () => {
-    // all in the catalog now (ASB's values, or ours: D-47, D-50), none marked "not in ASB"
-    expect(TAMING_METHODS.filter((m) => m.notInAsb)).toEqual([]);
+    // all in the catalog now (ASB's values, or ours: D-47, D-50); only the boss is not in ASB
+    expect(TAMING_METHODS.filter((m) => m.notInAsb).map((m) => m.name)).toEqual(["Drathorak"]);
     const dragontopiaNames = ["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"];
     const dragontopia = TAMING_METHODS.filter((m) => dragontopiaNames.includes(m.name));
     expect(dragontopia.map((m) => m.name).sort()).toEqual(
       ["Gargantar", "Khoron", "Lumina", "Nanuqo", "Pyraxus", "Qilin", "Silvanor", "Umbra", "Vitryon", "Xeranox", "Zuffin"],
     );
+  });
+});
+
+// ARK wiki, page « Drathorak », read on 28/12/2026
+describe("EF-29 Drathorak : le boss de Dragontopia", () => {
+  const drathorak = findTamingMethod("TitanDragon_Character_BP")!;
+
+  it("is a boss to beat, not in ASB, with no food and no picture", () => {
+    expect(drathorak.name).toBe("Drathorak");
+    expect(drathorak.kind).toBe("boss");
+    expect(drathorak.notInAsb).toEqual({ dlc: "Dragontopia", released: "2026-12-10", breedingUnknown: true });
+    expect(drathorak.items).toBeUndefined();
+    expect(drathorak.image).toBeUndefined();
+    expect(drathorak.sources).toEqual([{ title: "Drathorak", url: "https://ark.wiki.gg/wiki/Drathorak" }]);
+  });
+
+  it("is to confirm in game: the wiki page is still being written", () => {
+    expect(drathorak.toConfirm).toBe(true);
+  });
+
+  it("asks the wiki's tribute and gives its chance, per difficulty", () => {
+    const rows = drathorak.tribute!.rows;
+    expect(rows.map((r) => [r.difficulty, r.playerLevel, r.chance])).toEqual([
+      ["Gamma", 55, 25],
+      ["Bêta", 70, 50],
+      ["Alpha", 95, 75],
+    ]);
+    expect(rows.map((r) => r.items)).toEqual([
+      ["3 cristaux d'alchimie corrompus", "25 lingots d'or", "5 écailles de Zuffin", "5 écailles de Qilin", "5 écailles de Silvanor"],
+      [
+        "8 cristaux d'alchimie corrompus",
+        "50 lingots d'or",
+        "10 écailles de Pyraxus",
+        "10 écailles de Lumina",
+        "10 écailles de Nanuqo",
+        "10 écailles de Vitryon",
+      ],
+      [
+        "15 cristaux d'alchimie corrompus",
+        "100 lingots d'or",
+        "10 écailles d'Umbra",
+        "10 écailles de Xeranox",
+        "5 écailles de quartz de Khoron",
+        "5 écailles toxiques de Khoron",
+      ],
+    ]);
+    expect(drathorak.tribute!.note).toBe("En solo, la chance est de 100 %.");
   });
 });
